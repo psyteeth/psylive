@@ -41,11 +41,12 @@ button:focus-visible,.tooth:focus-visible,.p:focus-visible{outline:3px solid var
 /* телефон: по умолчанию вся формула двумя рядами, уменьшенная под экран; «⤢ крупнее» — четыре ряда по 8 */
 .tw{position:relative}
 .tzoom{display:none;position:absolute;right:6px;top:4px;z-index:5;min-height:36px;padding:0 10px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
-@media(max-width:600px){.teeth{min-width:0;padding:42px 2px 0}.teeth .num{font-size:44px}.teeth .cnt circle{r:22px}.teeth .cnt text{font-size:26px}
+@media(max-width:600px){.teeth{min-width:0;padding:34px 2px 0;overflow:visible}.teeth .num{font-size:44px}.teeth .cnt circle{r:22px}.teeth .cnt text{font-size:26px}
   .tzoom{display:inline-flex;align-items:center}
   /* «крупнее»: та же формула в полный размер, листается пальцем влево-вправо */
   .tbig .teeth{min-width:980px;padding-top:42px}.tbig .teeth .num{font-size:21px}.tbig .teeth .cnt text{font-size:17px}.tbig .teeth .cnt circle{r:14px}
-  .tzoom{position:sticky;left:calc(100% - 120px);float:right}
+  .tzoom{position:sticky;left:calc(100% - 110px);float:right;min-height:28px;padding:0 9px;font-size:12px;border-width:1.5px}
+  .tw:not(.tbig) .tzoom{position:absolute;top:0;right:4px;float:none} /* кнопка не занимает отдельную строку: формула выше */
   .tbig::after{content:"← листайте →";position:sticky;left:8px;display:block;width:max-content;font:600 12px Inter,system-ui,sans-serif;color:var(--mute);padding:2px 8px}}
 .tooth{cursor:pointer}
 .tooth path{fill:var(--tooth);stroke:var(--tink);stroke-width:var(--tw);stroke-linejoin:round}
@@ -219,7 +220,7 @@ body[data-v="1"] .b,body[data-v="2"] .b{border-radius:22px 16px 20px 14px}
 .site:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 body[data-v="1"] .site svg,body[data-v="2"] .site svg{filter:url(#rough)}
 .stw{position:relative}
-.r18{font-size:.62em;vertical-align:.25em;margin-left:.15em}
+.r18{font-size:.97em;line-height:1;vertical-align:.07em;margin-left:-.06em}
 .allw{display:flex;justify-content:center;margin:2px 0 4px}
 .allb{min-height:32px;padding:0 14px;border:1.5px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 body.focus .allw{display:none}
