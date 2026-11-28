@@ -210,7 +210,7 @@ body[data-v="1"] .b,body[data-v="2"] .b{border-radius:22px 16px 20px 14px}
 .card p{margin:0}.card .ch{display:flex;gap:8px;align-items:center;font-size:18px}.card .ch i{width:14px;height:14px;border-radius:50%}
 .card .x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:transparent;color:inherit;font-size:22px;cursor:pointer}
 .card .note{color:inherit;opacity:.7}
-/* «Статистика»: цифры с сайта расписания (тот же адрес psyteeth.github.io), карточка под кнопкой в шапке */
+/* «Статистика»: цифры с сайта расписания (psyteeth.github.io/schedule, по полному адресу), карточка под кнопкой в шапке */
 .hr{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:flex-end;align-items:center}
 .hact{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .site{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 15px 0 12px;border:2px solid var(--ink);border-radius:var(--r,999px);color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap;transition:background .15s,color .15s}
@@ -1202,7 +1202,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden){set(false);B.focu
 const J=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
 const pl=(n,a,b,c)=>{const m=n%10,h=n%100;return m==1&&h!=11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
 const MON=['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'];
-Promise.all([J('../schedule/data/stats.json'),J('../schedule/data/topics.json')]).then(([st,tp])=>{
+const SCH='https://psyteeth.github.io/schedule/data/'; // полный адрес: сайт живёт на live.psyteeth.ru, а schedule — на github.io
+Promise.all([J(SCH+'stats.json'),J(SCH+'topics.json')]).then(([st,tp])=>{
   const rows=[];const n=v=>typeof v==='number'&&v>=0;
   if(st){
     const mon=st.updated?MON[+st.updated.slice(5,7)-1]:'';
