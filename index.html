@@ -122,7 +122,7 @@ body[data-v="1"] .hd,body[data-v="2"] .hd{fill:var(--bg);stroke:var(--c);stroke-
 .p.fighter svg{transition:transform .8s}
 /* бабл над увеличенным человечком: поднимаем на его рост, чтобы не закрывал лицо */
 .p.fighter .b{bottom:calc(84px*var(--s,1)*1.3 + 12px);transition:bottom .8s}.p.big.fighter .b{bottom:calc(84px*var(--s,1)*1.55 + 12px)}.p.fighter.small .b{bottom:calc(84px*var(--s,1)*.85 + 12px)}@media(max-width:600px){.p.fighter .b{max-width:44vw!important}}.p.fighter.small svg{transform:scale(calc(var(--s,1)*.85))!important}
-.scene-on .p:not(.cast):not(.old){opacity:.22;transition:opacity .8s}.p{transition:opacity .8s}
+.scene-on .p:not(.cast):not(.old){opacity:.22;transition:opacity .8s}.story-on .p:not(.cast){opacity:0!important;pointer-events:none} /* в стычке толпа на время уходит совсем, не толпится в углу */.p{transition:opacity .8s}
 .p.tuck:not(.cast){opacity:0!important;transition:opacity .25s!important} /* в диалоге: кто оказался в центре сценки или за баблом — не виден */
 .p.kick .nm{display:none!important}
 /* атака: необычный человечек (пунктирная голова), иногда прикрывается предметом */
@@ -564,6 +564,19 @@ const storyScene=(C,done)=>{const [i,role,f0,said,a,fa,aa,faa,b,fb,portal,tooth]
     // трое триггеров встают в ряд с одной стороны — первый ближе к участнику, ему нужно место
     cx=many?(side=='l'?.4:.6):side=='l'?(narrow?.84:.64):(narrow?.16:.36);
   const sp0=p.sp,toys=[],proofs=[],timers=[],fans=[];
+  // бабл никого не закрывает: поднимаем его над чужими головами и подписями (не выше 110px); если он задевает
+  // чужой бабл — старый убираем (на телефоне места мало). Пока баблы висят, проверяем каждые 0,3 с: все переминаются
+  const ucAll=()=>[p,...SS,...fans].filter(o=>o&&o.el.isConnected);
+  const fit=who=>{if(!who.el.classList.contains('talk'))return;
+    const B=who.b,hit=(a,b)=>b&&b.width&&a.left<b.right-2&&b.left<a.right-2&&a.top<b.bottom-2&&b.top<a.bottom-2,others=ucAll().filter(o=>o!==who),
+      head=o=>o.el.querySelector('svg circle')?.getBoundingClientRect(),nm=o=>{const n=o.el.querySelector('.nm');return n&&getComputedStyle(n).display!='none'?n.getBoundingClientRect():null};
+    let up=0;B.style.marginBottom='0px';
+    for(;up<=110;up+=4){B.style.marginBottom=up+'px';const r=B.getBoundingClientRect();if(!others.some(o=>hit(r,head(o))||hit(r,nm(o))))break}
+    if(up>110)B.style.marginBottom='0px';
+    const r=B.getBoundingClientRect();others.forEach(o=>{if(o.el.classList.contains('talk')&&hit(r,o.b.getBoundingClientRect())){
+      if((o.t0||0)<=(who.t0||0))o.el.classList.remove('talk');else who.el.classList.remove('talk')}})};
+  const unclash=who=>{who.t0=Date.now();requestAnimationFrame(()=>requestAnimationFrame(()=>fit(who)))};
+  const ucT=setInterval(()=>ucAll().forEach(fit),300);
   // «показывает рукой»: рука-палочка участника вытягивается и чуть поднимается в сторону триггера (без эмоджи)
   const point=on=>{const g=p.el.querySelector('svg');let a=g.querySelector('.pt');if(!on){if(a)a.remove();return}
     still();if(!a){a=document.createElementNS('http://www.w3.org/2000/svg','path');a.setAttribute('class','bd pt');g.append(a)}g.style.overflow='visible';
@@ -572,7 +585,7 @@ const storyScene=(C,done)=>{const [i,role,f0,said,a,fa,aa,faa,b,fb,portal,tooth]
     // длинный монолог — несколькими баблами подряд, по предложениям
     parts=txt=>{const out=[];String(txt).split(/(?<=[.!?…])\s+/).forEach(x=>{if(out.length&&(out[out.length-1]+' '+x).length<=170)out[out.length-1]+=' '+x;else out.push(x)});return out},
     // реплики идут быстрее, а бабл висит дольше
-    line=(who,txt,kind)=>parts(txt).forEach(x=>{const ms=readMs(x,'dialog');at(t,()=>{if(SS.includes(who))SS.forEach(o=>{if(o!==who)o.el.classList.remove('talk')}); /* заговорил другой триггер — бабл соседа убираем, чтобы не наложились */say(who,x,ms+2600,kind)});t+=ms+700}),
+    line=(who,txt,kind)=>parts(txt).forEach(x=>{const ms=readMs(x,'dialog');at(t,()=>{if(SS.includes(who))SS.forEach(o=>{if(o!==who)o.el.classList.remove('talk')}); /* заговорил другой триггер — бабл соседа убираем, чтобы не наложились */say(who,x,ms+2600,kind);unclash(who)});t+=ms+700}),
     // реплики триггеров — одним баблом у первого, остальные стоят рядом («они вместе») и вздрагивают;
     // «Да ты… ; Ты вообще…» — одна за другой в том же бабле
     sLine=txt=>String(txt).split(/\s*;\s*/).filter(Boolean).forEach(x=>{
@@ -582,7 +595,7 @@ const storyScene=(C,done)=>{const [i,role,f0,said,a,fa,aa,faa,b,fb,portal,tooth]
     still=()=>{clearTimeout(run);run=null};
   // 1. все бегают и улыбаются
   act.forEach(o=>{if(!o.lock)setFace(o,'улыбка')});
-  A.classList.add('scene-on');p.el.classList.add('cast'); // в центре только двое, остальные уходят на задний план
+  A.classList.add('scene-on','story-on');p.el.classList.add('cast'); // в центре только двое, остальные уходят на задний план
   // 2. участник отбивается в сторону, входит триггер
   p.lock=true;p.side=side;p.tx=cx+(side=='l'?-.16:.16);p.ty=cy;p.el.classList.add('fighter');setFace(p,'улыбка');
   const L=side=='l'?Math.max(.02,cx-.5):cx-.12,Rr=side=='l'?cx+.12:Math.min(.98,cx+.5);
@@ -632,7 +645,7 @@ const storyScene=(C,done)=>{const [i,role,f0,said,a,fa,aa,faa,b,fb,portal,tooth]
       const spots=L.map((l,k)=>Math.max(.04,Math.min(.96,px+dT*stp*(k+1)))),who=[];
       at(t,()=>spots.forEach(x=>{const o=W.filter(o=>!who.includes(o)).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(!o)return;who.push(o);fans.push(o);
         o.lock=true;o.el.classList.add('cast');setFace(o,'восторг');o.sp=.0004;o.tx=x;o.ty=cy}));wait(3200);
-      L.forEach((l,k)=>at(t+k*2900,()=>{const o=who[k];if(o)say(o,l,2700,'react')}));wait(L.length*2900+800);return}
+      L.forEach((l,k)=>at(t+k*2900,()=>{const o=who[k];if(o){say(o,l,2700,'react');unclash(o)}}));wait(L.length*2900+800);return}
     L.forEach((l,k)=>at(t+k*1500,()=>{const w=act.filter(o=>!o.lock&&!o.old&&!o.el.classList.contains('talk'));if(!w.length)return;
       // кричат с разных концов площадки, чтобы баблы не налезали друг на друга
       const far=o=>Math.min(9,...used.map(u=>Math.abs(u.x-o.x)+Math.abs(u.y-o.y)*.5),Math.abs(o.x-s.x),Math.abs(o.x-p.x));
@@ -747,7 +760,7 @@ const storyScene=(C,done)=>{const [i,role,f0,said,a,fa,aa,faa,b,fb,portal,tooth]
   if(PORTAL&&portal){const tp=t;at(tp,()=>{portalEl().classList.add('on');
       zone={l:.12,r:.88,t:0,b:.97};act.filter(o=>o!==p&&!o.lock).forEach(o=>{o.next=0;target(o)})});
     at(tp+4200,()=>portalEl().classList.remove('on'));t+=4600}
-  const wrap=()=>{point(false);A.classList.remove('scene-on');p.el.classList.remove('cast','kick','talk');still();clearInterval(blink);clearInterval(pace);clearInterval(follow);clearInterval(fid);gone=true;p.sp=sp0;p.side=null;p.el.classList.remove('fighter','small');setFace(p,'');
+  const wrap=()=>{point(false);A.classList.remove('scene-on','story-on');p.el.classList.remove('cast','kick','talk');still();clearInterval(blink);clearInterval(pace);clearInterval(follow);clearInterval(fid);clearInterval(ucT);gone=true;p.sp=sp0;p.side=null;p.el.classList.remove('fighter','small');setFace(p,'');
     const g=p.el.querySelector('svg');g.style.transition=g.style.translate=g.style.rotate='';
     act.forEach(o=>{if(!o.lock)setFace(o,'')});fans.forEach(o=>{o.lock=false;o.next=0;o.el.classList.remove('cast','talk','react');setFace(o,'')});toys.forEach(e=>e.style.opacity=0);SS.forEach(o=>{o.tx=side=='l'?1.14:-.14;o.sp=Math.max(o.sp,.0002)});release([p])};
   const fin=()=>{curScene=null;toys.concat(proofs).forEach(e=>e.remove());SS.forEach(o=>{o.el.remove();if(P.includes(o))P.splice(P.indexOf(o),1)})};
