@@ -196,6 +196,10 @@ body[data-v="1"] .tb,body[data-v="2"] .tb{border-radius:22px 16px 20px 14px}
 .botem svg{overflow:visible}
 .p.pb .b{background:#ffe9a6;color:#2a1d00;border-color:#d9a400;border-width:3px;font-weight:700}
 .p.pb .b::after{background:#ffe9a6;border-color:#d9a400}
+/* тема — мысль вслух: облачко поднято над головой, кружочки идут от головы вверх-вправо к облачку */
+.p.think .b{bottom:calc(84px*var(--s,1) + 34px);border-radius:22px;border-style:dashed;font-style:italic;max-width:220px}
+.p.think .b::after{width:11px;height:11px;left:44px;bottom:-17px;border:2px solid var(--bubl);border-radius:50%;transform:none;box-shadow:-9px 14px 0 -2px var(--bub),-9px 14px 0 0 var(--bubl)}
+.r.p.think .b::after{left:auto;right:-3px}
 .p.pb .b::before{content:"точка Б";display:block;font-size:11px;font-weight:700;letter-spacing:.02em;opacity:.7;margin-bottom:2px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9em;color:var(--mute);margin:0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:2px solid}
 body[data-v="1"] .b,body[data-v="2"] .b{border-radius:22px 16px 20px 14px}
@@ -391,19 +395,19 @@ const tick=t=>{const dt=Math.min(50,t-last);last=t;
       p.x=p.tx=o.cx+o.R*Math.cos(th);p.y=p.ty=o.cy+o.r*Math.sin(th);p.moving=false;place(p);continue}
     const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);
     if(RM){p.x=p.tx;p.y=p.ty;p.moving=false}
-    else if(d>.004){const out=!p.lock&&(zone&&p.x>zone.l&&p.x<zone.r&&p.y<zone.b||inAvoid(p.x,p.y)),v=Math.min(p.sp*dt*(calm&&!p.lock&&!p.el.classList.contains('cast')?(out?.42:.3)*Math.min(1,.35+d/.05):out?3.5:1)*(chase&&!p.old?(p===chase.p?2.4:1.9):1)*(p.flee&&!p.lock?4:1),d);p.x+=dx/d*v;p.y+=dy/d*v*.6;p.walk+=calm&&!p.lock?dt*.5:dt;p.moving=true}
+    else if(d>.004){const out=!p.lock&&(zone&&p.x>zone.l&&p.x<zone.r&&p.y<zone.b||inAvoid(p.x,p.y)),v=Math.min(p.sp*dt*(calm&&!p.lock&&!p.el.classList.contains('cast')?(out?.42:.3)*Math.min(1,.35+d/.05):out?3.5:1)*(chase&&!p.old?(p===chase.p?2.4:1.9):1)*(p.flee&&!p.lock?4:1),d);p.x+=dx/d*v;p.y+=dy/d*v*.6;p.walk+=p.slowW?dt*.3:calm&&!p.lock?dt*.5:dt;p.moving=true}
     else{p.moving=false;if(!p.lock){if(!p.next)p.next=t+(calm?4000+Math.random()*6000:800+Math.random()*3800);else if(t>p.next){p.next=0;target(p)}}}
     if(calm||p.tk){const tk=calm&&!p.lock&&!p.el.classList.contains('cast')&&(zone&&p.x>zone.l&&p.x<zone.r&&p.y>zone.t&&p.y<zone.b||inAvoid(p.x,p.y));
       if(tk!==!!p.tk){p.tk=tk;p.el.classList.toggle('tuck',tk)}}
     place(p)}
   requestAnimationFrame(tick)};
 
-const say=(p,txt,ms,kind)=>{p.b.textContent=soft(txt);p.el.classList.add('talk');['fight','pb','pa','paa','react','brag','emo'].forEach(k=>p.el.classList.toggle(k,kind==k));
+const say=(p,txt,ms,kind)=>{p.b.textContent=soft(txt);p.el.classList.add('talk');['fight','pb','pa','paa','react','brag','emo','think'].forEach(k=>p.el.classList.toggle(k,kind==k));
   // бабл не вылезает за край площадки (узкий экран, человечек у края): сдвигаем его внутрь
   p.b.style.removeProperty('--bx');requestAnimationFrame(()=>{const r=p.b.getBoundingClientRect(),a=A.getBoundingClientRect();if(!r.width)return;
     let dx=r.left<a.left+6?a.left+6-r.left:r.right>a.right-6?a.right-6-r.right:0;dx=Math.max(-(r.width-34),Math.min(r.width-34,dx));
     if(dx)p.b.style.setProperty('--bx',dx.toFixed(1)+'px')});
-  clearTimeout(p.st);p.st=setTimeout(()=>p.el.classList.remove('talk','fight','pb','pa','paa','react','brag','emo'),ms)};
+  clearTimeout(p.st);p.st=setTimeout(()=>p.el.classList.remove('talk','fight','pb','pa','paa','react','brag','emo','think'),ms)};
 /* сколько держать бабл: никуда не торопимся.
    Одиночная фраза (монолог, точка Б, бот) висит ~10 секунд, реплика в диалоге ~5 секунд; длинные чуть дольше. */
 const readMs=(t,mode)=>{const n=String(t).length;
@@ -466,6 +470,7 @@ const FACE={
   'шок':'<path d="M12 6.5L17 5.5M28 6.5L23 5.5"/><circle cx="16" cy="11.5" r="2.2" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.2"/><circle cx="24" cy="11.5" r="2.2" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.2"/><circle cx="16" cy="11.8" r="1"/><circle cx="24" cy="11.8" r="1"/><path d="M14 21.5Q20 15.5 26 21.5"/>',
   'бешеный':'<path d="M11 6L18 9M29 6L22 9" style="stroke-width:2.8"/><circle cx="15.5" cy="12" r="2.8" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.3"/><circle cx="24.5" cy="12" r="2.8" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.3"/><circle cx="15.5" cy="12" r="1.2"/><circle cx="24.5" cy="12" r="1.2"/><path d="M13.5 21Q20 15 26.5 21L25 22Q20 18.5 15 22Z" style="fill:#1d1d1d"/>',
   'восторг':'<path d="M12 6L17 4.5M28 6L23 4.5"/><circle cx="16" cy="10.5" r="1.6"/><circle cx="24" cy="10.5" r="1.6"/><path class="open" d="M12.5 15Q20 27 27.5 15Z"/>',
+  'задумчивый':'<path d="M16.5 9V12.5M24.5 9V12.5"/><path d="M15.5 18.5H24.5"/>', // тема: глаза-чёрточки, ровный рот
   'растерянный':'<path d="M12 7L17 7M23 5L28 7"/><circle cx="16" cy="11.5" r="1.6"/><circle cx="24" cy="11.5" r="1.6"/><path d="M14 19Q16 17 18 19T22 19T26 19"/>',
   'тревожный':'<path d="M12.5 8L17.5 6M27.5 8L22.5 6"/><circle cx="16" cy="11" r="2" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.1"/><circle cx="24" cy="11" r="2" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.1"/><circle cx="16" cy="11.3" r=".9"/><circle cx="24" cy="11.3" r=".9"/><path d="M15 19.5Q17 18 19 19.5T23 19.5T26 19"/>', // атака: беспокоится, прикрывается
   'надменный':'<path d="M12.5 8.5H18M22 6.5L27.5 5"/><path d="M13.5 11.5H18.5M21.5 11.5H26.5"/><path d="M15 18.5Q21 20 26 16.5"/>', // атака: полуприкрытые глаза, бровь вверх, ухмылка
@@ -933,6 +938,7 @@ const talkScene=(T0,done)=>{const L=talkLines(T0);
   const who=new Set();L.forEach(l=>who.add(l.p)); // в кругу — только те, кто говорит; реагируют и гуляющие вокруг
   let cast=(T0.order||[]).map(byNick).filter(o=>o&&who.has(o));
   [...who].forEach(o=>{if(!cast.includes(o))cast.push(o)});cast=cast.slice(0,4);
+  if(cast.some(o=>o.lock))return done(300); // кто-то занят (думает тему, в другой сценке) — эту переписку позже
   if(cast.some(o=>o.lock))return done(300);
   const n=cast.length,timers=[],home=new Map(),sp0=new Map(),inScene=new Set();
   cast.forEach((o,k)=>{const [,y]=SPOTS[n][k],st=Math.min(n==2?.3:.2,(n==2?180:130)/Math.max(AW,1)); // рядом: ~180px между двумя на любом экране
@@ -1088,6 +1094,42 @@ const attackScene=(A0,done)=>{const p=byNick(A0.who);if(!p||p.lock&&!focus)retur
   const fin=()=>{ended=true;curScene=null;s.el.remove();if(P.includes(s))P.splice(P.indexOf(s),1)};
   go(0);
   curScene={p,stop:()=>{timers.forEach(clearTimeout);wrap();fin();zone=null;scene=false}}};
+/* Темы, которые разбирают на созвонах (data/topics.json: список владельца, «g»: «ж»/«м» — род фразы).
+   Часто и независимо от сценок: свободный человечек (по роду фразы:
+   «ж» — женский, «м» — мужской, без пометки — любой) останавливается и думает тему вслух облачком,
+   двое ближайших подходят и стоят рядом, пока висит облачко. В сценку, на путь триггера и под чужие баблы не лезут. */
+let TOPICS=[],topicN=0;
+fetch('data/topics.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(t=>{
+  TOPICS=(Array.isArray(t)?t:[]).map(x=>x&&{say:String(x.say||'').trim().slice(0,110),g:x.g=='ж'?'f':x.g=='м'?'m':''}).filter(x=>x&&x.say);
+  TOPICS.sort(()=>Math.random()-.5)}).catch(()=>{});
+const topicFree=o=>!o.lock&&!o.old&&!o.bot&&!o.sad&&!o.el.classList.contains('cast')&&!o.el.classList.contains('talk')&&!zoneHit(o)&&!nearTrig(o.x,o.y,o)&&!inAvoid(o.x,o.y);
+const topicOk=(x,y,o)=>!(zone&&x>zone.l&&x<zone.r&&y<zone.b)&&!nearTrig(x,y,o);
+/* думает тему: задумчивое лицо, медленно бредёт. Кому интересно (не всегда) — подходит и идёт рядом,
+   сбоку и чуть впереди, с той стороны, куда облачко не раскрывается, чтобы оно его не заслоняло */
+const topicTick=()=>{setTimeout(topicTick,6000+Math.random()*5000);
+  if(!TOPICS.length||focus||document.hidden)return;
+  const T=TOPICS[topicN%TOPICS.length],pool=act.filter(o=>topicFree(o)&&(!T.g||o.g==T.g));if(!pool.length)return;topicN++;
+  const p=pool[Math.random()*pool.length|0],ms=Math.max(13000,readMs(T.say,'dialog')+7000),sp0=p.sp,px=o=>Math.hypot((o.x-p.x)*AW,(o.y-p.y)*AH);
+  const grp=[p];p.lock=true;p.sp=.000009;p.slowW=true;setFace(p,'задумчивый');say(p,T.say,ms,'think');
+  const stroll=()=>{for(let k=0;k<8;k++){const x=Math.max(.06,Math.min(.94,p.x+(Math.random()<.5?-1:1)*(.04+Math.random()*.05))),y=Math.max(.3,Math.min(.95,p.y+(Math.random()-.5)*.04));if(topicOk(x,y,p)){p.tx=x;p.ty=y;return}}p.tx=p.x;p.ty=p.y};
+  stroll();
+  const r=Math.random(),n=r<.35?0:r<.85?1:2; // интересно бывает не всем: никто, один или двое
+  const fans=act.filter(o=>o!==p&&topicFree(o)&&px(o)<360).sort((a,b)=>px(a)-px(b)).slice(0,n);
+  fans.forEach(o=>{o.lock=true;o.sp0=o.sp;o.slowW=true;grp.push(o)});
+  const follow=()=>{const side=p.el.classList.contains('r')?1:-1,gap=Math.max(.055,52/Math.max(AW,1)); // облачко раскрывается в другую сторону
+    fans.forEach((o,k)=>{const x=Math.max(.04,Math.min(.96,p.x+side*gap*(k+1))),y=Math.min(.97,p.y+.035*(k+1));
+      if(!topicOk(x,y,o))return;o.tx=x;o.ty=y;o.sp=px(o)>90?.00004:p.sp})};
+  let left=ms,tk=0;const end=()=>{clearInterval(chk);p.sp=sp0;grp.forEach(o=>{o.slowW=false});if(p.fc==='задумчивый')setFace(p,'');fans.forEach(o=>{o.sp=o.sp0||o.sp});grp.forEach(o=>{o.lock=false;o.next=0})},
+    chk=setInterval(()=>{left-=400;tk++;follow();if(Math.hypot(p.tx-p.x,p.ty-p.y)<.006)stroll();
+      // под облачко никто не заходит: кто оказался под ним или идёт туда — обходит стороной
+      const br=p.b.getBoundingClientRect(),ar=A.getBoundingClientRect();
+      if(br.width)act.forEach(o=>{if(grp.includes(o)||o.lock||o.old)return;const h=o.el.querySelector('.hd').getBoundingClientRect();
+        if(h.left<br.right+12&&h.right>br.left-12&&h.top<br.bottom+16&&h.bottom>br.top-12){
+          const sg=h.left+h.width/2<br.left+br.width/2?-1:1;o.tx=Math.max(.04,Math.min(.96,((sg<0?br.left-40:br.right+40)-ar.left)/Math.max(AW,1)));o.ty=o.y;o.next=performance.now()+3500}
+        else if(o.tx!=null){const fx=o.tx*AW+ar.left,fy=ar.top+104+o.ty*(AH-118);if(fx>br.left-20&&fx<br.right+20&&fy-90<br.bottom&&fy>br.top){o.next=0;target(o)}}});
+      // сценка или триггер пришли сюда — расходимся раньше
+      if(left<=0||focus||grp.some(o=>zoneHit(o)||nearTrig(o.x,o.y,o))){if(left>0)p.el.classList.remove('talk','think');end()}},400)};
+setTimeout(topicTick,5000);
 const director=()=>{if(scene||focus)return kick(2000); // на странице человека сцены идут только из его плейлиста
   const list=(DATA.comm||[]).filter(c=>isStory(c)&&P[c[0]]&&!P[c[0]].old&&!P[c[0]].lock&&(!sel||P[c[0]].hi));
   const talk=TALK.filter(t=>{const L=talkLines(t);return L.length&&L.every(l=>l.p&&!l.p.lock)&&(!sel||L.some(l=>l.p.hi))});
