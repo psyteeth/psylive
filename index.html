@@ -429,7 +429,7 @@ const FACE={
   'обиженный':'<path d="M13 7L18 8.6M27 7L22 8.6"/><path d="M14.5 11.8Q16 10.6 17.5 11.8M22.5 11.8Q24 10.6 25.5 11.8"/><path d="M16.5 19.5Q20 16.8 23.5 19.5"/><path d="M18.5 21.2Q20 22 21.5 21.2"/>', // глубоко обиженный: брови к переносице, глаза прикрыты, губы надуты
   'портал':'<path d="M12 6L17 5M28 6L23 5"/><circle cx="15.5" cy="12" r="3.4" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.4"/><circle cx="24.5" cy="12" r="3.4" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.4"/><circle cx="15.5" cy="12.5" r="1.4"/><circle cx="24.5" cy="12.5" r="1.4"/><path d="M13 22.5Q20 16 27 22.5"/>'};
 const GLASSES='<path class="glass" d="M10.5 9.5h8v4.6q0 1.6-1.6 1.6h-4.8q-1.6 0-1.6-1.6zM21.5 9.5h8v4.6q0 1.6-1.6 1.6h-4.8q-1.6 0-1.6-1.6z"/><path d="M18.5 11h3"/><path d="M14.5 18.5Q20 22.5 25.5 18.5"/>';
-const setFace=(p,code,glasses)=>{const g=p.el.querySelector('.face');if(g)g.innerHTML=glasses?GLASSES:(FACE[code||'база']||'')};
+const setFace=(p,code,glasses)=>{p.fc=glasses?'очки':code||'база';const g=p.el.querySelector('.face');if(g)g.innerHTML=glasses?GLASSES:(FACE[code||'база']||'')};
 const flashTooth=f=>{if(!f)return;document.querySelectorAll(`.tooth[data-f="${f}"]`).forEach(g=>{g.classList.remove('flash');void g.getBBox();g.classList.add('flash')})};
 const PORTAL=false; // 28.11 владелец: порталы не показываем (колонку «портал» в таблице не трогаем)
 const portalEl=()=>{let el=document.getElementById('portal');if(!el){el=document.createElement('div');el.id='portal';el.className='portal';
@@ -628,7 +628,9 @@ const storyScene=(C,done)=>{const [i,role,f0,said,a,fa,aa,faa,b,fb,portal,tooth]
     // взрослый в Б спокоен и не суетится; носится только ребёнок, у которого в ответе_Б «бегать, игрушки»
     const kidB=/бега|игрушк|прыга|носит|скач|вигвам/i.test(b);
     at(t,()=>{p.el.classList.remove('small');setFace(p,calmB?'улыбка':'восторг');if(kidB)roam(false);else still();proofs.forEach(e=>e.style.opacity=0);
-      if(tooth){flashTooth(tooth);blink=setInterval(()=>flashTooth(tooth),2100)}fidget()});
+      // зуб симптомит, пока участник в Б улыбается, а оппоненты — нет
+      const happy=o=>/улыбка|восторг/.test(o.fc||''),sym=()=>{if(happy(p)&&!SS.some(happy))flashTooth(tooth)};
+      if(tooth){sym();blink=setInterval(sym,2100)}fidget()});
     const tb=t,[,bb]=actSplit(b);if(bb)line(p,bb,'pb');else wait(3400);
     // игрушки — только если они есть в самой истории (у Сереги есть, у Ани — нет)
     if(/игрушк/i.test([said,a,aa,b,C[13],...chain].join(' ')))for(let k=0,n=Math.min(8,Math.max(4,(t-tb)/800|0));k<n;k++)at(tb+900+k*((t-tb-1200)/n),()=>toys.push(throwToy(p,k)));
