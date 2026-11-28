@@ -204,6 +204,14 @@ body[data-v="1"] .b,body[data-v="2"] .b{border-radius:22px 16px 20px 14px}
 .card .x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:transparent;color:inherit;font-size:22px;cursor:pointer}
 .card .note{color:inherit;opacity:.7}
 /* «Статистика»: цифры с сайта расписания (тот же адрес psyteeth.github.io), карточка под кнопкой в шапке */
+.hr{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:flex-end;align-items:center}
+.hact{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.site{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 15px 0 12px;border:2px solid var(--ink);border-radius:var(--r,999px);color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap;transition:background .15s,color .15s}
+.site svg{fill:var(--tooth);stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;flex:none}
+.site span{font-size:.85em;opacity:.6;transition:transform .15s}
+.site:hover{background:var(--ink);color:var(--bg)}.site:hover svg{fill:var(--bg)}.site:hover span{opacity:1;transform:translate(2px,-2px)}
+.site:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+body[data-v="1"] .site svg,body[data-v="2"] .site svg{filter:url(#rough)}
 .stw{position:relative}
 .stb{min-height:42px;padding:0 14px;border:2px dashed var(--ink);background:transparent;color:var(--ink);border-radius:var(--r,999px);cursor:pointer}
 .stb[aria-expanded=true]{border-style:solid;background:#fff6b8;color:#2a2a35}
@@ -219,7 +227,8 @@ body[data-v="1"] .b,body[data-v="2"] .b{border-radius:22px 16px 20px 14px}
 .stp .sbt{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .stp .sbt a{flex:1 1 auto;text-align:center;font-weight:700;font-size:12.5px;padding:8px 12px;border-radius:999px;text-decoration:none;border:2px solid var(--bubl);color:inherit}
 .stp .sbt a.dg{background:#6a4fd8;border-color:#6a4fd8;color:#fff}
-@media(max-width:600px){.stw{position:static}.top{position:relative}.stp{left:0;right:0;width:auto}}
+@media(max-width:600px){.stw{position:static}.top{position:relative}.stp{left:0;right:0;width:auto}
+  .hr{justify-content:flex-start;width:100%}.hact{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr))}.hact .stb{width:100%}.site{justify-content:center}}
 @media(prefers-reduced-motion:reduce){.p{transition:none}}
 </style>
 </head>
@@ -228,9 +237,11 @@ body[data-v="1"] .b,body[data-v="2"] .b{border-radius:22px 16px 20px 14px}
 <div class="wrap">
   <header class="top">
     <div style="display:grid;gap:4px"><h1>Психостоматология №1 LIVE</h1><p class="sub" id="cnt"></p></div>
+    <div class="hr">
     <div class="tabs" role="tablist" aria-label="Вариант дизайна" id="tabs">
       <button role="tab" data-v="1">1 · Блокнот</button><button role="tab" data-v="2">2 · Жёлтый блокнот</button>
     </div>
+    <div class="hact">
     <div class="stw" id="stw" hidden>
       <button class="stb" id="stb" type="button" aria-expanded="false" aria-controls="stp">Статистика ▾</button>
       <div class="stp" id="stp" hidden>
@@ -240,6 +251,9 @@ body[data-v="1"] .b,body[data-v="2"] .b{border-radius:22px 16px 20px 14px}
         <div class="spr">от 15 000 ₽ в месяц · год 108 000 ₽</div>
         <div class="sbt"><a href="https://psyteeth.github.io/fusionsite/">На сайт</a><a class="dg" href="https://t.me/psyteeth">На диагностику</a></div>
       </div>
+    </div>
+    <a class="site" href="https://psyteeth.ru/" target="_blank" rel="noopener"><svg viewBox="0 0 20 22" width="17" height="19" aria-hidden="true"><path d="M4 3c2-1.2 4 0 6 0s4-1.2 6 0c2 1.2 2.2 5 1 8.3-1 2.8-1 8.2-3 8.7-1.2.2-1.6-3-2-4.8-.2-1-.9-1.7-2-1.7s-1.8.7-2 1.7c-.4 1.8-.8 5-2 4.8-2-.5-2-5.9-3-8.7C1.8 8 2 4.2 4 3z"/></svg>psyteeth.ru<span aria-hidden="true">↗</span></a>
+    </div>
     </div>
   </header>
   <div class="ctrl">
