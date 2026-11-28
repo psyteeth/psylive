@@ -219,6 +219,10 @@ body[data-v="1"] .b,body[data-v="2"] .b{border-radius:22px 16px 20px 14px}
 .site:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 body[data-v="1"] .site svg,body[data-v="2"] .site svg{filter:url(#rough)}
 .stw{position:relative}
+.r18{font-size:.62em;vertical-align:.25em;margin-left:.15em}
+.allw{display:flex;justify-content:center;margin:2px 0 4px}
+.allb{min-height:32px;padding:0 14px;border:1.5px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+body.focus .allw{display:none}
 .subrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .vdots{display:flex;gap:9px;align-items:center}
 .vdots button{width:15px;height:15px;padding:0;border-radius:50%;border:1.5px solid var(--ink);cursor:pointer;position:relative}
@@ -250,7 +254,7 @@ body[data-v="1"] .site svg,body[data-v="2"] .site svg{filter:url(#rough)}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></svg>
 <div class="wrap">
   <header class="top">
-    <div style="display:grid;gap:4px"><h1>Психостоматология №1 LIVE</h1><div class="subrow"><p class="sub" id="cnt"></p><div class="vdots" role="tablist" aria-label="Цвет блокнота" id="tabs"><button role="tab" data-v="1" aria-label="Белый блокнот" title="Белый блокнот"></button><button role="tab" data-v="2" aria-label="Жёлтый блокнот" title="Жёлтый блокнот"></button></div></div></div>
+    <div style="display:grid;gap:4px"><h1>Психостоматология №1 LIVE <span class="r18" title="18+: на площадке есть мат" aria-label="18+">🔞</span></h1><div class="subrow"><p class="sub" id="cnt"></p><div class="vdots" role="tablist" aria-label="Цвет блокнота" id="tabs"><button role="tab" data-v="1" aria-label="Белый блокнот" title="Белый блокнот"></button><button role="tab" data-v="2" aria-label="Жёлтый блокнот" title="Жёлтый блокнот"></button></div></div></div>
     <div class="hr">
     <div class="hact">
     <div class="stw" id="stw" hidden>
@@ -265,16 +269,13 @@ body[data-v="1"] .site svg,body[data-v="2"] .site svg{filter:url(#rough)}
       </div>
     </div>
     <a class="site" href="https://psyteeth.ru/" title="psyteeth.ru" target="_blank" rel="noopener"><svg viewBox="0 0 20 22" width="17" height="19" aria-hidden="true"><path d="M4 3c2-1.2 4 0 6 0s4-1.2 6 0c2 1.2 2.2 5 1 8.3-1 2.8-1 8.2-3 8.7-1.2.2-1.6-3-2-4.8-.2-1-.9-1.7-2-1.7s-1.8.7-2 1.7c-.4 1.8-.8 5-2 4.8-2-.5-2-5.9-3-8.7C1.8 8 2 4.2 4 3z"/></svg>На сайт<span aria-hidden="true">↗</span></a>
-    <div class="ctrl">
-      <label for="soft"><input type="checkbox" id="soft"> заглушить мат</label>
-      <button id="all" type="button">показать всех</button>
-    </div>
     </div>
     </div>
   </header>
   <p class="info" id="info" aria-live="polite"></p>
   <div class="stage">
     <div class="tw" id="tw"><button class="tzoom" id="tzoom" type="button" aria-pressed="false">⤢ крупнее</button><svg class="teeth" id="teeth" role="group" aria-label="Зубная формула, 32 зуба"></svg><svg class="teeth teethM" id="teethM" role="group" aria-label="Зубная формула, 32 зуба"></svg></div>
+    <div class="allw"><button id="all" class="allb" type="button" hidden>показать всех</button></div>
     <section class="pl" id="pl" hidden aria-live="polite"><div class="plh"><button class="back" type="button">← все участники</button></div><div class="cardx"></div><div class="pltabs" role="tablist" aria-label="Что смотреть"><button type="button" role="tab" data-t="life"></button><button type="button" role="tab" data-t="atk"></button></div><h3 hidden></h3><p class="empty"></p><ol></ol><button class="more" type="button" hidden></button></section>
     <div class="arena" id="arena"><div class="card" id="card" hidden></div></div>
   </div>
@@ -288,7 +289,8 @@ const TN={1:'центральный резец',2:'боковой резец',3:
 const tname=f=>`${QN[f[0]]} ${TN[f[1]]}`, cap=s=>s[0].toUpperCase()+s.slice(1);
 /* по умолчанию разгрузочная версия: мат как есть. «Мягкая версия» — на всякий случай, для скриншотов */
 const SOFT=[[/охренел[а-яё]*/gi,'обалдели'],[/охренеть/gi,'ничего себе'],[/нахрен/gi,'к чёрту'],[/бля[а-яё]*/gi,'ох'],[/задолбал[а-яё]*/gi,'достали'],[/[а-яё]*ху[йеёия][а-яё]*/gi,'…'],[/[а-яё]*пизд[а-яё]*/gi,'…'],[/(?<![а-яё])(?:за|на|вы|от|отъ|по|у|до|раз|при)?[её]б[ауилнл][а-яё]*/gi,'…'],[/сук[аи]/gi,'…']];
-const soft=t=>$('#soft').checked?SOFT.reduce((s,[r,v])=>s.replace(r,v),t):t;
+let MUTE=false; // глушилки мата на странице нет: площадка 18+ (значок 🔞 в заголовке)
+const soft=t=>MUTE?SOFT.reduce((s,[r,v])=>s.replace(r,v),t):t;
 /* демо на случай, если data/live.json не загрузился */
 const DEMO={updated:null,demo:true,people:[
  {n:'Паулетта',g:'f',t:['21'],old:false,q:['Да вы охренели все!','Опять держу лицо, блин'],b:[['мама','Мама, хватит меня успокаивать. Я злюсь.']]},
@@ -900,7 +902,6 @@ const exitFocus=()=>{if(!focus)return;if(curScene)curScene.stop();scene=false;qu
   act.forEach(o=>{if(!o.lock){o.next=0;target(o)}});kick(2500)};
 const tap=p=>{if(p.sad||p.bot)return;if(focus===p)return;enterFocus(p)};
 PL.querySelector('.back').addEventListener('click',exitFocus);
-$('#soft').addEventListener('change',()=>{if(focus)cardRender(focus)}); // мат в карточке глушится сразу
 PL.querySelector('.more').addEventListener('click',()=>{plOpen=!plOpen;plRender()});
 PL.querySelector('.pltabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.t==plTab)return;
   plTab=b.dataset.t;plOpen=false;queue=[];if(curScene){curScene.stop();scene=false}plRender()}); // другая вкладка: текущая сцена останавливается
@@ -1160,7 +1161,7 @@ const info=()=>{const I=$('#info');I.textContent='';
     a.length?a.map(p=>p.name).join(', '):'Сейчас с этим зубом никто не работает')};
 const pick=f=>{sel=sel===f?null:f;
   document.querySelectorAll('.tooth').forEach(g=>{g.classList.toggle('sel',g.dataset.f===sel);g.setAttribute('aria-pressed',g.dataset.f===sel)});
-  P.forEach(p=>{p.hi=!!sel&&!p.old&&p.teeth.includes(sel);p.el.classList.toggle('hi',p.hi);p.el.classList.toggle('dim',!!sel&&!p.hi&&!p.bot);if(!p.lock){p.next=0;target(p)}});info()};
+  P.forEach(p=>{p.hi=!!sel&&!p.old&&p.teeth.includes(sel);p.el.classList.toggle('hi',p.hi);p.el.classList.toggle('dim',!!sel&&!p.hi&&!p.bot);if(!p.lock){p.next=0;target(p)}});$('#all').hidden=!sel;info()};
 $('#tzoom').addEventListener('click',e=>{const on=$('#tw').classList.toggle('tbig');e.currentTarget.textContent=on?'⤡ мельче':'⤢ крупнее';if(on)$('#tw').scrollLeft=($('#tw').scrollWidth-$('#tw').clientWidth)/2;e.currentTarget.setAttribute('aria-pressed',on)});
 /* на странице человека зуб выбирает сцены из его жизни; иначе собирает всех, кто с ним работает */
 const toothTap=f=>{if(!focus)return pick(f);if(!teethOf(focus).includes(f))return;fT=fT===f?null:f;plOpen=false;markTeeth();plRender()};
