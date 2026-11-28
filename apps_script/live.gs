@@ -262,7 +262,8 @@ function clean_(t, maxLen, pinned) {
   if (/https?:|www\.|@\w|#|\d{5,}/.test(t)) return null;
   // Имя посреди фразы. В закреплённых фразах слово с заглавной допустимо: их пишет тренер, имена ловит safe()
   if (!pinned && /[^.!?…]\s[А-ЯЁA-Z][а-яёa-z]+/.test(t.replace(/^[^А-ЯЁA-Zа-яёa-z]+/, ''))) return null;
-  if (PERSONAL.test(t)) return null;                                   // адрес, телефон, карта, банк
+  // «на улице», «по улице» — не адрес
+  if (PERSONAL.test(t.replace(/(?:на|по|с|из|на ту)\s+улиц[аеуы]?(?![а-яё])/gi, ' '))) return null; // адрес, телефон, карта, банк
   if (SURNAME.test(t)) return null;                                    // слово с заглавной, похожее на фамилию
   if (!pinned && hasCommonName_(t)) return null;                       // «Руслан, …», «Ленка» — обращение к кому-то
   return t;
@@ -312,11 +313,11 @@ var COMMON_NAMES = {};
 ('александр саша саня алексей леша лёша андрей антон артем артём борис вадим валентин валерий василий вася виктор витя виталий владимир вова володя владислав влад вячеслав геннадий гена георгий гоша григорий гриша даниил данила денис дмитрий дима евгений женя егор иван ваня игорь илья кирилл константин костя максим макс михаил миша никита николай коля олег павел паша петр петя руслан сергей сережа серега станислав стас степан тимур тимофей федор федя эдуард юрий юра ярослав ' +
  'александра алена алёна алина алла анастасия настя ангелина анна аня анька валентина валерия лера варвара галина галя дарья даша диана ева евгения екатерина катя катька елена лена елизавета лиза жанна зоя инна ирина ира карина кристина ксения ксюша ксюха лариса лидия лида людмила люда маргарита рита марина мария маша надя наталья наташа нина оксана ольга оля полина раиса светлана света софия соня таисия тамара татьяна таня ульяна юлия юля яна ян янка людка ленка ирка танька наташка маринка светка оленька юлька ксюшка галька'
 ).split(' ').forEach(function (n) { COMMON_NAMES[n.replace(/ё/g, 'е')] = 1; });
-function hasCommonName_(t) {
+function hasCommonName_(t, capsOnly) {
   var re = /([А-ЯЁа-яё]+)(\s*[,—–-])?/g, m;
   while ((m = re.exec(String(t)))) {
     var w = m[1], low = w.toLowerCase().replace(/ё/g, 'е');
-    if (w.charAt(0) === low.charAt(0) && !m[2]) continue;           // строчное слово без запятой — не обращение
+    if (w.charAt(0) === low.charAt(0) && (!m[2] || capsOnly)) continue; // строчное слово без запятой — не обращение; в таблице тренер пишет имена с заглавной («надо, а» — не «Надя»)
     if (COMMON_NAMES[low]) return true;                                // «Руслан», «Ира,»
     // усечённые и падежные формы («Людк,», «Ян,», «Оль,») — только как обращение, с запятой или тире:
     // иначе «Надо» путается с «Надя»
@@ -786,14 +787,15 @@ function buildLive_(inp, nowMs, salt, hash) {
 
   // Коммуникации из таблицы участников: адресат говорит фразу, участник отвечает из точки А, (АА) и Б.
   // Только «на_сайт = да» у строки и «показ_на_сайте = да» у участника. Фильтр имён и личного действует.
-  var FACES = { 'улыбка': 1, 'грустный': 1, 'очень грустный': 1, 'злой': 1, 'очень злой': 1, 'ржущий злой': 1, 'шок': 1, 'бешеный': 1, 'портал': 1 };
+  var FACES = { 'улыбка': 1, 'грустный': 1, 'очень грустный': 1, 'злой': 1, 'очень злой': 1, 'ржущий злой': 1, 'шок': 1, 'бешеный': 1, 'портал': 1, 'обиженный': 1 };
   var comm = [];
   stats.comm = 0;
   if (inp.ptComm && inp.ptComm.length > 2) {
     var H = {};
     inp.ptComm[0].forEach(function (h, i) { H[String(h).trim()] = i; });
     var cell = function (r, k) { return H[k] == null ? '' : String(r[H[k]] || '').trim(); };
-    var txt = function (t) { if (!t) return ''; var c = clean_(t, 220, true); return c && safe(c) && !hasCommonName_(c) ? c : null; };
+    // короткое действие одним-двумя словами («ходит») — тоже годится
+    var txt = function (t) { if (!t) return ''; var c = /^[а-яё ]{3,5}$/.test(t) ? t : clean_(t, 220, true); return c && safe(c) && !hasCommonName_(c, true) ? c : null; };
     var face = function (f) { f = f.toLowerCase(); return FACES[f] ? f : ''; };
     inp.ptComm.slice(2).forEach(function (r) {
       if (cell(r, 'на_сайт').toLowerCase() !== 'да') return;
@@ -803,19 +805,22 @@ function buildLive_(inp, nowMs, salt, hash) {
       if (!said || a === null || aa === null || b === null) { debug.reportMiss.push('коммуникация не прошла фильтр: ' + cell(r, 'дата') + ' ' + cell(r, 'адресат_роль')); return; }
       // на сайт — только когда есть оба пути: ответ из точки А и ответ из точки Б (АА — по желанию)
       if (!a || !b) { debug.reportMiss.push('коммуникация без ' + (!a ? 'ответа из А' : 'ответа из Б') + ', не показываем: ' + cell(r, 'дата') + ' ' + cell(r, 'адресат_роль')); return; }
-      var role = cell(r, 'адресат_роль').toLowerCase().replace(/[^а-яё -]/g, '').slice(0, 30);
+      // несколько триггеров сразу — через запятую: «мама, свекровь, муж»
+      var role = cell(r, 'адресат_роль').toLowerCase().replace(/[^а-яё, -]/g, '').slice(0, 60);
       var tooth = (cell(r, 'зуб').match(/\b[1-4][1-8]\b/) || [''])[0];
       // что адресат отвечает на А («молодец») и на Б («чтооо?»), и как перепалка в Б продолжается:
       // «продолжение_Б» — реплики через « / », по очереди адресат и участник
       var ra = txt(cell(r, 'реакция_после_А')), rb = txt(cell(r, 'реакция_после_Б'));
-      var chain = cell(r, 'продолжение_Б').split(/\s*\/\s*|\n+/).map(function (x) { return txt(x.trim()); });
+      // длинный монолог (до 600 знаков) сайт сам режет на несколько баблов
+      var txtL = function (t) { if (!t) return ''; var c = clean_(t, 600, true); return c && safe(c) && !hasCommonName_(c, true) ? c : null; };
+      var chain = cell(r, 'продолжение_Б').split(/\s*\/\s*|\n+/).map(function (x) { return txtL(x.trim()); });
       // «до_триггера» — начало сценки до прихода адресата: «улыбается / Чё-то поныть хочется»
       var intro = cell(r, 'до_триггера').split(/\s*\/\s*|\n+/).map(function (x) { return txt(x.trim()); });
       // «правило» — запрет или правило триггера, подпись сцены в плейлисте: «запрет на нытьё» → «Папа: запрет на нытьё»
       var rule = txt(cell(r, 'правило'));
       if (rule === null || ra === null || rb === null || chain.some(function (x) { return x === null; }) || intro.some(function (x) { return x === null; })) { debug.reportMiss.push('коммуникация не прошла фильтр: ' + cell(r, 'дата') + ' ' + cell(r, 'адресат_роль')); return; }
       comm.push([idx.get(p), role, face(cell(r, 'лицо_адресата')), said, a, face(cell(r, 'лицо_после_А')), aa, face(cell(r, 'лицо_после_АА')),
-        b, face(cell(r, 'лицо_после_Б')), cell(r, 'портал').toLowerCase() === 'да', tooth, ra, rb, chain.filter(Boolean).slice(0, 8), intro.filter(Boolean).slice(0, 4), rule || '']);
+        b, face(cell(r, 'лицо_после_Б')), cell(r, 'портал').toLowerCase() === 'да', tooth, ra, rb, chain.filter(Boolean).slice(0, 16), intro.filter(Boolean).slice(0, 4), rule || '']);
     });
     stats.comm = comm.length;
   }
