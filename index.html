@@ -122,7 +122,7 @@ body[data-v="1"] .hd,body[data-v="2"] .hd{fill:var(--bg);stroke:var(--c);stroke-
 /* бабл над увеличенным человечком: поднимаем на его рост, чтобы не закрывал лицо */
 .p.fighter .b{bottom:calc(84px*var(--s,1)*1.3 + 12px);transition:bottom .8s}.p.big.fighter .b{bottom:calc(84px*var(--s,1)*1.55 + 12px)}.p.fighter.small .b{bottom:calc(84px*var(--s,1)*.85 + 12px)}@media(max-width:600px){.p.fighter .b{max-width:44vw!important}}.p.fighter.small svg{transform:scale(calc(var(--s,1)*.85))!important}
 .scene-on .p:not(.cast):not(.old){opacity:.22;transition:opacity .8s}.p{transition:opacity .8s}
-.scene-on .p.tuck:not(.cast){opacity:0!important} /* в диалоге: кто оказался в центре сценки или за баблом — не виден */
+.p.tuck:not(.cast){opacity:0!important;transition:opacity .25s!important} /* в диалоге: кто оказался в центре сценки или за баблом — не виден */
 .p.kick .nm{display:none!important}
 /* атака: необычный человечек (пунктирная голова), иногда прикрывается предметом */
 .p.attacker .hd{stroke-dasharray:3 2.4}.p.attacker .prop{font-size:34px}
@@ -187,9 +187,9 @@ body[data-v="1"] .tb,body[data-v="2"] .tb{border-radius:22px 16px 20px 14px}
 .p.rxon{z-index:390!important} /* реакция — поверх баблов */
 .p.named .nm{display:block}
 @media(prefers-reduced-motion:reduce){.tb{transition:opacity .3s}.tb .rx{animation:none}}
-.p.emo .b{left:calc(50% + 14px);bottom:calc(84px*var(--s,1)*.62);transform:none!important}.p.emo .b::after{display:none} /* реакция — у головы, а не над ней */
+.p.emo .b{left:calc(50% + 20px);bottom:calc(84px*var(--s,1)*.62);transform:none!important}.p.emo .b::after{display:none} /* реакция — у головы, а не над ней */
 .p.rxon{opacity:1!important}
-.p.emo.eml .b{left:auto;right:calc(50% + 14px)}.p.emo.emt .b{left:50%;bottom:calc(84px*var(--s,1) + 8px);transform:translateX(-50%)!important}
+.p.emo.eml .b{left:auto;right:calc(50% + 20px)}.p.emo.emt .b{left:50%;bottom:calc(84px*var(--s,1) + 8px);transform:translateX(-50%)!important}
 .emo .b{font-size:26px;line-height:1;padding:6px 9px;border-radius:999px} /* реакция эмодзи, как в телеграме */
 .brag .b{border-width:3px;font-weight:700}
 .botem svg{overflow:visible}
@@ -347,7 +347,7 @@ const tick=t=>{const dt=Math.min(50,t-last);last=t;
       p.x=p.tx=o.cx+o.R*Math.cos(th);p.y=p.ty=o.cy+o.r*Math.sin(th);p.moving=false;place(p);continue}
     const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);
     if(RM){p.x=p.tx;p.y=p.ty;p.moving=false}
-    else if(d>.004){const out=!p.lock&&(zone&&p.x>zone.l&&p.x<zone.r&&p.y<zone.b||inAvoid(p.x,p.y)),v=Math.min(p.sp*dt*(calm&&!p.lock?(out?.42:.3)*Math.min(1,.35+d/.05):out?3.5:1)*(chase&&!p.old?(p===chase.p?2.4:1.9):1)*(p.flee&&!p.lock?4:1),d);p.x+=dx/d*v;p.y+=dy/d*v*.6;p.walk+=calm&&!p.lock?dt*.5:dt;p.moving=true}
+    else if(d>.004){const out=!p.lock&&(zone&&p.x>zone.l&&p.x<zone.r&&p.y<zone.b||inAvoid(p.x,p.y)),v=Math.min(p.sp*dt*(calm&&!p.lock&&!p.el.classList.contains('cast')?(out?.42:.3)*Math.min(1,.35+d/.05):out?3.5:1)*(chase&&!p.old?(p===chase.p?2.4:1.9):1)*(p.flee&&!p.lock?4:1),d);p.x+=dx/d*v;p.y+=dy/d*v*.6;p.walk+=calm&&!p.lock?dt*.5:dt;p.moving=true}
     else{p.moving=false;if(!p.lock){if(!p.next)p.next=t+(calm?4000+Math.random()*6000:800+Math.random()*3800);else if(t>p.next){p.next=0;target(p)}}}
     if(calm||p.tk){const tk=calm&&!p.lock&&!p.el.classList.contains('cast')&&(zone&&p.x>zone.l&&p.x<zone.r&&p.y>zone.t&&p.y<zone.b||inAvoid(p.x,p.y));
       if(tk!==!!p.tk){p.tk=tk;p.el.classList.toggle('tuck',tk)}}
@@ -822,15 +822,26 @@ const byNick=n=>act.find(p=>p.name===n);
    говорит, и тем, кому он отвечает («to»), хвостиком к говорящему; переписка каждой пары идёт в своём
    коридоре, новый бабл — под предыдущим. Реакции — эмодзи у головы реагирующего (и гуляющих вокруг). */
 const talkLines=T0=>(T0.lines||[T0]).map(l=>({p:byNick(l.who),say:l.say,to:l.to,R:(l.react||[]).map(r=>({p:byNick(r.who),e:r.emoji})).filter(r=>r.p)}));
-const SPOTS={1:[[.5,.7]],2:[[.28,.66],[.72,.66]],3:[[.2,.5],[.5,.93],[.8,.5]],4:[[.2,.5],[.35,.93],[.65,.93],[.8,.5]]};
+const SPOTS={1:[[.5,.7]],2:[[.38,.68],[.62,.68]],3:[[.3,.66],[.5,.72],[.7,.66]],4:[[.24,.66],[.42,.72],[.58,.72],[.76,.66]]}; // стоят рядом, переписка — общей лентой над ними
 /* Простая реплика (одна фраза и реакции, как «Тройничок в поле витает» + 💯) — на ходу:
    говорящий не останавливается, бабл едет над головой, реакции всплывают у тех, кто реагирует, тоже на ходу.
    Площадка не бледнеет, никто не выходит в центр. */
 const walkTalk=(l,done)=>{const p=l.p;if(p.lock)return done(300);
   const timers=[],at=(ms,fn)=>timers.push(setTimeout(fn,ms)),ms=readMs(l.say,'dialog')+(l.R.length?1600:600),sp0=p.sp,who=[p];
-  p.sp=sp0*.55;p.el.classList.add('named');say(p,l.say,ms,''); // идёт помедленнее, чтобы фразу успели прочитать
-  l.R.forEach((r,j)=>{if(r.p.lock)return;who.push(r.p);at(1200+j*900,()=>{r.p.el.classList.add('named');say(r.p,r.e,Math.max(2500,ms-1200-j*900),'emo')})});
-  const fin=()=>{timers.forEach(clearTimeout);p.sp=sp0;who.forEach(o=>o.el.classList.remove('named'));curScene=null};
+  p.sp=sp0*.55;p.el.classList.add('named','cast');say(p,l.say,ms,''); // идёт помедленнее, чтобы фразу успели прочитать
+  // бабл и эмодзи никого не закрывают: остальные обходят их, а кто оказался под ними — гаснет, пока не выйдет
+  calm=true;const free=setInterval(()=>{const ar=A.getBoundingClientRect();
+    AVOID=who.filter(o=>o.el.classList.contains('talk')).map(o=>{const r=o.b.getBoundingClientRect();return {l:r.left-ar.left-8,r:r.right-ar.left+8,t:r.top-ar.top-8,b:r.bottom-ar.top+8}});
+    act.forEach(o=>{if(!o.lock&&!who.includes(o)&&inAvoid(o.tx,o.ty)){o.next=0;target(o)}});
+    // участники реплики не заходят под бабл друг друга: кто оказался под чужим — отходит в сторону
+    who.forEach(o=>{const h1=o.el.querySelector('.hd').getBoundingClientRect(),n1=o.el.querySelector('.nm').getBoundingClientRect(),hd=n1.width?{left:Math.min(h1.left,n1.left),right:Math.max(h1.right,n1.right),top:h1.top,bottom:n1.bottom,width:h1.width}:h1; /* голова и подпись */who.forEach(q=>{if(q===o||!q.el.classList.contains('talk'))return;
+      const r=q.b.getBoundingClientRect();if(hd.left<r.right+10&&r.left-10<hd.right&&hd.top<r.bottom+10&&r.top-10<hd.bottom){
+        if(o===p){q.tx=Math.max(.04,Math.min(.96,q.x+(q.x<p.x?-1:1)*(r.width+40)/Math.max(AW,1)));q.ty=q.y;q.next=performance.now()+4000;return} // говорящего не двигаем — отходит реагирующий
+        let sg=hd.left+hd.width/2<r.left+r.width/2?-1:1;const eL=r.left-ar.left-30,eR=r.right-ar.left+30;
+        if(sg<0&&eL<AW*.05)sg=1;else if(sg>0&&eR>AW*.95)sg=-1; // у края места нет — уходит в другую сторону
+        o.tx=Math.max(.04,Math.min(.96,(sg<0?eL:eR)/Math.max(AW,1)));o.ty=o.y;o.next=performance.now()+4000}})})},250);
+  l.R.forEach((r,j)=>{if(r.p.lock)return;who.push(r.p);at(1200+j*900,()=>{r.p.el.classList.add('named','cast');say(r.p,r.e,Math.max(2500,ms-1200-j*900),'emo')})});
+  const fin=()=>{timers.forEach(clearTimeout);clearInterval(free);AVOID=[];calm=false;p.sp=sp0;who.forEach(o=>o.el.classList.remove('named','cast'));curScene=null};
   at(ms+300,()=>{fin();done(2500)});
   curScene={p,stop:()=>{fin();who.forEach(o=>o.el.classList.remove('talk','emo'));scene=false}}};
 const talkScene=(T0,done)=>{const L=talkLines(T0);
@@ -841,7 +852,8 @@ const talkScene=(T0,done)=>{const L=talkLines(T0);
   [...who].forEach(o=>{if(!cast.includes(o))cast.push(o)});cast=cast.slice(0,4);
   if(cast.some(o=>o.lock))return done(300);
   const n=cast.length,timers=[],home=new Map(),sp0=new Map(),inScene=new Set();
-  cast.forEach((o,k)=>{home.set(o,SPOTS[n][k]);sp0.set(o,o.sp)}); // участники гуляют, пока их не позовут говорить
+  cast.forEach((o,k)=>{const [,y]=SPOTS[n][k],st=Math.min(n==2?.3:.2,(n==2?180:130)/Math.max(AW,1)); // рядом: ~180px между двумя на любом экране
+    home.set(o,[.5+(k-(n-1)/2)*st,y]);sp0.set(o,o.sp)}); // участники гуляют, пока их не позовут говорить
   // центр сценки пустой: остальные бледнеют и ходят только по краям (сбоку, сверху или снизу от круга)
   {const xs=cast.map(o=>home.get(o)[0]),ys=cast.map(o=>home.get(o)[1]);
    zone={l:Math.max(0,Math.min(...xs)-.13),r:Math.min(1,Math.max(...xs)+.13),t:Math.max(0,Math.min(...ys)-.32),b:Math.min(.99,Math.max(...ys)+.06)};
@@ -865,7 +877,9 @@ const talkScene=(T0,done)=>{const L=talkLines(T0);
     if(!b._w){b._w=document.createElementNS('http://www.w3.org/2000/svg','path');WD.append(b._w)}
     const R0=Math.max(6,Math.min(16,h/2-6,w/2-6)),s_=b._str;
     if(b._fly||s_&&s_.isConnected){ // висит на ниточке за облачко под ним (или улетает)
-      let d=rect(x,y,w,h,R0);if(!b._fly){const sx=s_.offsetLeft+s_.offsetWidth/2,sy=s_.offsetTop,cx=Math.max(x+R0,Math.min(x+w-R0,sx));d+=`M${cx.toFixed(1)},${y+h}L${sx.toFixed(1)},${sy}`}
+      let d=rect(x,y,w,h,R0);if(!b._fly){const mx=midX(),lo=Math.max(x,s_.offsetLeft)+R0,hi=Math.min(x+w,s_.offsetLeft+s_.offsetWidth)-R0;
+        let sx=b._sd=='l'?Math.min(x+w*.35,mx-45):b._sd=='r'?Math.max(x+w*.65,mx+45):x+w/2;sx=lo<=hi?Math.max(lo,Math.min(hi,sx)):sx; // ниточка отвесно, со своей стороны
+        d+=`M${sx.toFixed(1)},${y+h}L${sx.toFixed(1)},${s_.offsetTop}`}
       b._w.setAttribute('d',d);b._w.classList.toggle('on',b.classList.contains('on'));return}
     const r=o.el.querySelector('svg').getBoundingClientRect(),ar=A.getBoundingClientRect();
     const hx=r.left-ar.left+r.width/2,hy=r.top-ar.top+r.height*.15;
@@ -884,32 +898,35 @@ const talkScene=(T0,done)=>{const L=talkLines(T0);
   const waitFor=(cond,fn,max=6000)=>{const t0=performance.now(),tick=()=>cond()||performance.now()-t0>max?fn():timers.push(setTimeout(tick,200));tick()};
   const enter=o=>{if(!inScene.has(o)){inScene.add(o);o.lock=true;o.sp=.00024;o.el.classList.add('cast','named')}[o.tx,o.ty]=home.get(o)};
   const headPx=o=>{const [x,y]=home.get(o);return [x*AW,104+y*(AH-118)-84*(.5+.55*y)*(AW<520?.8:1)]};
-  // Раскладка по рисунку владельца: у каждого говорящего свой столбик облачков над головой.
-  // Новое сообщение — внизу, хвостиком к голове; прежние плавно поднимаются, как шарики,
-  // и висят на ниточке за облачко под ними. Что уходит за верх (или четвёртое в столбике) — тает.
+  // Раскладка: одна общая лента переписки над участниками, сообщения одно под другим по порядку.
+  // Каждое чуть сдвинуто к своему говорящему (края соседних почти совпадают), новое — внизу с хвостиком
+  // к голове, прежние плавно поднимаются и висят на ниточке за облачко под ними; за верхом — тают.
   const shown=()=>els.filter(b=>b._box);
   const bodyOf=o=>{const [x,y]=home.get(o),f=figBox(x,y);return {l:f.l-26,r:f.r+26,t:f.t-8,b:f.b+24}};
   const headOf=o=>{const [x,y]=home.get(o),f=figBox(x,y),sc=(.5+.55*y)*(AW<520?.8:1);return [(f.l+f.r)/2,f.t+6+12*sc]};
   const updAvoid=()=>{const bx=shown().map(b=>({l:b._box.x-10,r:b._box.x+b._box.w+10,t:b._box.y-10,b:b._box.y+b._box.h+10}));
     AVOID=bx.concat(cast.filter(o=>inScene.has(o)).map(o=>{const r=bodyOf(o);return {l:r.l-20,r:r.r+20,t:r.t-10,b:r.b+10}}));
     act.forEach(o=>{if(!o.lock&&inAvoid(o.tx,o.ty)){o.next=0;target(o)}})}; // кто шёл за облачко — разворачивается
-  const cols=new Map(),GAP=24,TAIL=30;
-  // ширина облачка — чтобы соседние столбики не наезжали друг на друга
-  const colW=o=>{const hx=headOf(o)[0],dx=Math.min(1e9,...cast.filter(c=>c!==o).map(c=>Math.abs(headOf(c)[0]-hx)));return Math.max(96,Math.min(220,dx-12,AW*.6))};
-  const layCol=(o,nb)=>{const list=cols.get(o)||[];const [hx,hy]=headOf(o);let y=hy-14-TAIL;
-    for(let k=list.length-1;k>=0;k--){const b=list[k],w=b.offsetWidth,h=b.offsetHeight;y-=h;
-      if(y<4){list.splice(0,k+1).forEach(drop);break}
-      const x=Math.max(4,Math.min(AW-w-4,hx-w/2));b._box={x,y,w,h};b._str=k<list.length-1?list[k+1]:null;b.style.left=x+'px';
+  const feed=[],GAP=18,TAIL=30;
+  const midX=()=>cast.reduce((a,o)=>a+headOf(o)[0],0)/cast.length,topHead=()=>Math.min(...cast.map(o=>headOf(o)[1]));
+  const colW=()=>Math.max(120,Math.min(230,AW*.62));
+  const lay=nb=>{const mx=midX();let y=topHead()-14-TAIL;
+    for(let k=feed.length-1;k>=0;k--){const b=feed[k],w=b.offsetWidth,h=b.offsetHeight;y-=h;
+      if(y<4){feed.splice(0,k+1).forEach(drop);break}
+      // левый говорящий — облачко левее середины (правым краем чуть заходит за неё), правый — наоборот
+      const hx=headOf(b._sp)[0],sd=hx<mx-8?'l':hx>mx+8?'r':'c';let x=sd=='l'?Math.min(mx+30-w,hx-10):sd=='r'?Math.max(mx-30,hx+10-w):mx-w/2;
+      x=Math.max(4,Math.min(AW-w-4,x));b._box={x,y,w,h};b._sd=sd;b.style.left=x+'px';
+      // ниточка — к следующему облачку того же говорящего; у последнего его облачка — хвостик к голове
+      b._str=feed.slice(k+1).find(o=>o._sp===b._sp)||null;
       if(b===nb){b.style.setProperty('transition','none','important');b.style.top=(y+18)+'px';void b.offsetTop;b.style.removeProperty('transition');
         const yy=y;requestAnimationFrame(()=>{b.style.top=yy+'px'})} // новое всплывает снизу на своё место
       else b.style.top=y+'px';
       y-=GAP}
     updAvoid()};
-  const putBubble=(b,o)=>{if(!cols.has(o))cols.set(o,[]);const list=cols.get(o);
-    while(list.length>=3)drop(list.shift());list.push(b);layCol(o,b);wedge(b,b._box.x,b._box.y+18,b._box.w,b._box.h)};
+  const putBubble=(b,o)=>{while(feed.length>=5)drop(feed.shift());feed.push(b);lay(b);wedge(b,b._box.x,b._box.y+18,b._box.w,b._box.h)};
   // уходит облачком: поднимается и тает
   const drop=b=>{b._box=null;b._str=null;b._fly=true;b.style.top=(b.offsetTop-60)+'px';b.classList.remove('on');if(b._w)b._w.classList.remove('on');
-    cols.forEach(l=>{const i=l.indexOf(b);if(i>=0)l.splice(i,1)});setTimeout(()=>{b._fly=false;b.remove();if(b._w)b._w.remove()},1000);updAvoid()};
+    {const i=feed.indexOf(b);if(i>=0)feed.splice(i,1)}setTimeout(()=>{b._fly=false;b.remove();if(b._w)b._w.remove()},1000);updAvoid()};
   // концовка «ванна»: говорившие уходят за край, потом коллаж — каждая в своей ванне, шушукаются
   const outro=()=>{at(1800,()=>{els.forEach(b=>{if(b._box)drop(b)});cast.forEach((o,k)=>{o.sp=.0004;o.tx=1.14;o.ty=.55+k*.08})});
     at(4200,()=>{const C=document.createElement('div');C.className='tubs';C.style.setProperty('--k',Math.min(1,(AW-16)/436).toFixed(3));els.push(C);
@@ -931,7 +948,7 @@ const talkScene=(T0,done)=>{const L=talkLines(T0);
     waitFor(()=>arrived(l.p),()=>{
       const b=document.createElement('div');b.className='tb';
       b.innerHTML='<span class="tx"></span>';b.querySelector('.tx').textContent=soft(l.say);
-      b._sp=l.p;b.style.maxWidth=colW(l.p)+'px';A.append(b);els.push(b);
+      b._sp=l.p;b.style.maxWidth=colW()+'px';A.append(b);els.push(b);
       putBubble(b,l.p);requestAnimationFrame(()=>{b.classList.add('on');if(b._w)b._w.classList.add('on')});
       l.p.el.classList.add('speaking');setTimeout(()=>l.p.el.classList.remove('speaking'),1600);
       l.R.forEach((r,j)=>at(1100+j*800,()=>{const h=Math.max(2500,ms-1100-j*800);
