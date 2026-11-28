@@ -203,6 +203,23 @@ body[data-v="1"] .b,body[data-v="2"] .b{border-radius:22px 16px 20px 14px}
 .card p{margin:0}.card .ch{display:flex;gap:8px;align-items:center;font-size:18px}.card .ch i{width:14px;height:14px;border-radius:50%}
 .card .x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:transparent;color:inherit;font-size:22px;cursor:pointer}
 .card .note{color:inherit;opacity:.7}
+/* «Статистика»: цифры с сайта расписания (тот же адрес psyteeth.github.io), карточка под кнопкой в шапке */
+.stw{position:relative}
+.stb{min-height:42px;padding:0 14px;border:2px dashed var(--ink);background:transparent;color:var(--ink);border-radius:var(--r,999px);cursor:pointer}
+.stb[aria-expanded=true]{border-style:solid;background:#fff6b8;color:#2a2a35}
+.stp{position:absolute;right:0;top:calc(100% + 8px);z-index:600;width:280px;background:var(--bub);color:var(--bubi);border:2px solid var(--bubl);border-radius:var(--r,14px);padding:10px 14px 14px;font:13px/1.45 Inter,system-ui,sans-serif;box-shadow:0 14px 28px -14px rgba(0,0,0,.45)}
+.stp .sh2{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font:18px var(--font)}
+.stp .sx{border:0;background:none;color:inherit;opacity:.65;font:700 12px Inter,system-ui,sans-serif;cursor:pointer;min-height:32px;padding:0 4px}
+.stp .sx:hover{opacity:1}
+.stp dl{display:grid;grid-template-columns:auto 1fr;gap:1px 9px;margin:0}
+.stp dt{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}.stp dd{margin:0;opacity:.75}
+.stp .sw{margin-top:8px;padding-top:7px;border-top:1px dashed currentColor}
+.stp .sw b{display:block;font-size:11px;opacity:.65}
+.stp .spr{margin-top:6px;font-size:12px;opacity:.75}
+.stp .sbt{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.stp .sbt a{flex:1 1 auto;text-align:center;font-weight:700;font-size:12.5px;padding:8px 12px;border-radius:999px;text-decoration:none;border:2px solid var(--bubl);color:inherit}
+.stp .sbt a.dg{background:#6a4fd8;border-color:#6a4fd8;color:#fff}
+@media(max-width:600px){.stw{position:static}.top{position:relative}.stp{left:0;right:0;width:auto}}
 @media(prefers-reduced-motion:reduce){.p{transition:none}}
 </style>
 </head>
@@ -213,6 +230,16 @@ body[data-v="1"] .b,body[data-v="2"] .b{border-radius:22px 16px 20px 14px}
     <div style="display:grid;gap:4px"><h1>Психостоматология №1 LIVE</h1><p class="sub" id="cnt"></p></div>
     <div class="tabs" role="tablist" aria-label="Вариант дизайна" id="tabs">
       <button role="tab" data-v="1">1 · Блокнот</button><button role="tab" data-v="2">2 · Жёлтый блокнот</button>
+    </div>
+    <div class="stw" id="stw" hidden>
+      <button class="stb" id="stb" type="button" aria-expanded="false" aria-controls="stp">Статистика ▾</button>
+      <div class="stp" id="stp" hidden>
+        <div class="sh2"><span>Статистика</span><button class="sx" id="stx" type="button">свернуть ▴</button></div>
+        <dl id="stdl"></dl>
+        <div class="sw" id="stv" hidden><b>тема недели</b><span></span></div>
+        <div class="spr">от 15 000 ₽ в месяц · год 108 000 ₽</div>
+        <div class="sbt"><a href="https://psyteeth.github.io/fusionsite/">На сайт</a><a class="dg" href="https://t.me/psyteeth">На диагностику</a></div>
+      </div>
     </div>
   </header>
   <div class="ctrl">
@@ -1098,6 +1125,36 @@ const setV=v=>{document.body.dataset.v=v;
 const fromHash=()=>{const m=location.hash.match(/^#v([12])$/);setV(m?m[1]:'1')};
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash='v'+b.dataset.v}});
 addEventListener('hashchange',fromHash);fromHash();
+}
+/* «Статистика»: читаем файлы сайта расписания; если не загрузились, кнопки нет */
+{
+const W=document.getElementById('stw'),B=document.getElementById('stb'),P=document.getElementById('stp');
+const set=o=>{P.hidden=!o;B.setAttribute('aria-expanded',o);B.textContent=o?'Статистика ▴':'Статистика ▾';try{localStorage.setItem('psyStats',o?'1':'0')}catch(e){}};
+B.addEventListener('click',()=>set(P.hidden));
+document.getElementById('stx').addEventListener('click',()=>{set(false);B.focus()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden){set(false);B.focus()}});
+const J=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+const pl=(n,a,b,c)=>{const m=n%10,h=n%100;return m==1&&h!=11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+const MON=['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'];
+Promise.all([J('../schedule/data/stats.json'),J('../schedule/data/topics.json')]).then(([st,tp])=>{
+  const rows=[];const n=v=>typeof v==='number'&&v>=0;
+  if(st){
+    const mon=st.updated?MON[+st.updated.slice(5,7)-1]:'';
+    if(n(st.slots_total))rows.push([st.slots_total,pl(st.slots_total,'созвон','созвона','созвонов')+(mon?' в '+mon:' за месяц')]);
+    if(n(st.participants_active))rows.push([st.participants_active,pl(st.participants_active,'активный участник','активных участника','активных участников')]);
+    if(n(st.streams_per_week))rows.push([st.streams_per_week,pl(st.streams_per_week,'эфир','эфира','эфиров')+' в неделю']);
+    const tr=Array.isArray(st.trainers)?st.trainers.length:st.trainers;if(n(tr)&&tr)rows.push([tr,pl(tr,'тренер','тренера','тренеров')]);
+    const u=st.limbic_unload_30d;if(u&&n(u.hours))rows.push([u.hours+' ч'+(u.minutes?' '+u.minutes+' мин':''),'эмоциональной разгрузки за 30 дней']);
+  }
+  const v=tp&&tp.vector;
+  if(!rows.length&&!(v&&v.from_short))return;
+  const dl=document.getElementById('stdl');
+  for(const[a,b]of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=a;dd.textContent=b;dl.append(dt,dd)}
+  if(v&&v.from_short&&v.to_short){const sv=document.getElementById('stv');sv.lastElementChild.textContent=v.from_short+' → '+v.to_short;sv.hidden=false}
+  W.hidden=false;
+  let o=false;try{o=localStorage.getItem('psyStats')==='1'}catch(e){}
+  set(o);
+});
 }
 </script>
 </body>
