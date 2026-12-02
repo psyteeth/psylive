@@ -754,7 +754,9 @@ const storyScene=(C,done)=>{const [i,role,f0,said,a,fa,aa,faa,b,fb,portal,tooth]
         at(t+2350,()=>{dX=G0[0]-F0[0];dY=G0[1]-F0[1]; // из зависания — вниз под 45° ногами вперёд
           g.style.transition='translate .3s cubic-bezier(.5,0,.9,.6),rotate .18s';g.style.rotate=(side=='l'?-45:45)+'deg';g.style.translate=`${dX.toFixed(1)}px ${dY.toFixed(1)}px`});
         at(t+2650,()=>{const ss=ss_(),ar=A.getBoundingClientRect(),el=document.createElement('div');el.className='boom';el.textContent='КИ-Я!';
-          el.style.left=(ss.left+ss.width/2-ar.left)+'px';el.style.top=(ss.top-ar.top-78)+'px';A.append(el);toys.push(el);requestAnimationFrame(()=>el.classList.add('on'));
+          el.style.top=(ss.top-ar.top-78)+'px';A.append(el);toys.push(el);
+          const hw=el.offsetWidth/2+12; // надпись целиком внутри сцены, даже если триггер у края
+          el.style.left=Math.min(Math.max(ss.left+ss.width/2-ar.left,hw),ar.width-hw)+'px';requestAnimationFrame(()=>el.classList.add('on'));
           sF('шок');hd.style.fill='';sCl.add('hit');setTimeout(()=>{sCl.remove('hit');el.classList.remove('on')},1800)});
         at(t+3700,()=>{ // встаёт: переносим человечка туда, где он приземлился, и выпрямляем
           const off=side=='l'?-42:42;g.style.transition='none';p.x+=(dX+off)/Math.max(AW,1);p.tx=p.x;place(p);
