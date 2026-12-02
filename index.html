@@ -711,12 +711,12 @@ const storyScene=(C,done)=>{const [i,role,f0,said,a,fa,aa,faa,b,fb,portal,tooth]
     let k=-1;
     chain.forEach(x=>{
       if(isCrowd(x))return crowdSay(x); // толпа — вне очереди триггер / участник
-      const rm=multi&&String(x).match(/^([а-яё -]+):\s*(.+)$/i),ri=rm?roles.indexOf(rm[1].trim().toLowerCase()):-1;
-      if(ri>=0)return line(SS[ri],rm[2],''); // «свекровь: Я вот одна сына растила…» — говорит она одна, вне очереди
+      const rm=multi&&String(x).match(/^([а-яё -]+):\s*(.+)$/i),rk=rm?rm[1].trim().toLowerCase():'',ORD=['первый','второй','третий'],ri=rm?(ORD.includes(rk)?ORD.indexOf(rk):roles.indexOf(rk)):-1; // «второй: Что происходит?» — когда подписи одинаковые («мужик, мужик, мужик»)
+      if(ri>=0&&SS[ri])return line(SS[ri],rm[2],''); // «свекровь: Я вот одна сына растила…» — говорит она одна, вне очереди
       k++;const [xa,xb]=actSplit(x); // «машет рукой: Конченая…» — действие и бабл
       if(k%2==0){ // триггер: действие играет лицом, реплика — баблом
-        const shock=/шок|больно|ошара|ступор/i.test(x),hurt=/обиж|обид|плач|слёз|слез/i.test(x)&&!/ярост|злит|бесит/i.test(x),
-          face=shock?'шок':hurt?'очень грустный':ESC[Math.min(rage++,2)],rip=/разрыва|на куски|рвёт|порвал/i.test(x);
+        const lost=/замешательств|растерян/i.test(x),shock=/шок|больно|ошара|ступор/i.test(x),hurt=/обиж|обид|плач|слёз|слез/i.test(x)&&!/ярост|злит|бесит/i.test(x),
+          face=shock?'шок':lost?'растерянный':hurt?'очень грустный':ESC[Math.min(rage++,2)],rip=/разрыва|на куски|рвёт|порвал/i.test(x);
         at(t,()=>{sF(face);if(/крас|багр/i.test(x))hd.style.fill='#f3a29a';
           if(/кулак|маш|топа/i.test(x)&&!shock){sCl.add('hit');setTimeout(()=>sCl.remove('hit'),800)}
           if(rip){sCl.add('hit','rage');setFace(p,calmB?'улыбка':'шок');setTimeout(()=>sCl.remove('hit','rage'),2400)} // в ярости рвёт на куски

@@ -121,7 +121,7 @@ def clean(raw, pools):
                 or not 0 <= x[0] < len(out_people) or not isinstance(x[1], list) or not 1 <= len(x[1]) <= 3):
             raise Bad(f"solo[{i}]")
         out_s.append([x[0], [text_ok(t, 210, f"solo[{i}]") for t in x[1]]])
-    FACES = {"", "улыбка", "грустный", "очень грустный", "злой", "очень злой", "ржущий злой", "шок", "бешеный", "портал", "обиженный"}
+    FACES = {"", "улыбка", "грустный", "очень грустный", "злой", "очень злой", "ржущий злой", "шок", "бешеный", "портал", "обиженный", "растерянный"}
     comm = raw.get("comm", [])
     if not isinstance(comm, list) or len(comm) > 200:
         raise Bad("comm")
