@@ -82,7 +82,10 @@ def clean(raw, pools):
             raise Bad(f"{w}.g")
         n = p.get("n")
         base = n.rsplit(" ", 1)[0] if isinstance(n, str) and re.search(r" \d+$", n) else n
-        if base not in pools[g] or n in names:  # ник только из списка: настоящее имя сюда не пролезет
+        # ник из списка POOLS или свой ник владельца из колонки «персонаж» («Мадам Альбина»):
+        # только буквы, пробел, дефис, ударение; настоящие имена отсекает Apps Script
+        own = isinstance(n, str) and re.fullmatch(r"[А-ЯЁа-яёA-Za-z][А-ЯЁа-яёA-Za-z \-́]{0,23}", n)
+        if not (base in pools[g] or own) or n in names:
             raise Bad(f"{w}.n: ник не из списка или повтор")
         names.add(n)
         t = p.get("t")

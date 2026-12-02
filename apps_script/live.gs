@@ -594,13 +594,19 @@ function buildLive_(inp, nowMs, salt, hash) {
     var who = match(key, false);
     if (who) nickByPerson.set(who, v); else debug.reportMiss.push('ник для «' + key + '»: человек не найден');
   });
-  // ник из колонки «персонаж» таблицы участников — главнее «Прозвищ»; только из списков POOLS
+  // ник из колонки «персонаж» таблицы участников — главнее «Прозвищ»
   people.forEach(function (p) {
     var want = p.tableNick;
     if (!want || want === '—' || want === '-') return;
     if (used[want]) { debug.reportMiss.push('ник «' + want + '» в таблице занят другим'); return; }
     var g = ['f', 'm', 'u'].filter(function (k) { return POOLS[k].indexOf(want) >= 0; })[0];
-    if (!g) { debug.reportMiss.push('ник «' + want + '» из таблицы не из списка POOLS — взят ник из «Прозвищ»'); return; }
+    if (!g) {
+      // свой ник владельца («Божья милость», «Мадам Альбина»): только буквы, не длиннее 24, не настоящее имя
+      var bad = want.length > 24 || !/^[А-ЯЁа-яёA-Za-z][А-ЯЁа-яёA-Za-z \-́]*$/.test(want) ||
+        norm_(want.replace(/́/g, '')).split(' ').some(function (t) { return banned[t]; });
+      if (bad) { debug.reportMiss.push('ник «' + want + '» из таблицы не подходит — взят ник из «Прозвищ»'); return; }
+      g = p.g;
+    }
     p.n = want; p.g = g; used[want] = 1;
   });
   people.forEach(function (p) {
