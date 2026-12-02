@@ -284,6 +284,22 @@ body.focus .allw{display:none}
 <script>
 {
 const $=s=>document.querySelector(s), rnd=a=>a[Math.floor(Math.random()*a.length)];
+/* Статистика — тот же счётчик GoatCounter, что у psyteeth.ru (без куки, ничего личного: путь, заголовок, откуда пришли, экран).
+   Все пути live-сайта начинаются с «live», чтобы в общем дашборде их было легко отфильтровать. На локальной копии выключено. */
+const stat=(()=>{const off=!/psyteeth\.ru$|github\.io$/.test(location.hostname)||/[?&]debug=1/.test(location.search),enc=encodeURIComponent;
+  const send=(path,title,ev)=>{if(off)return;const u='https://psyteeth.goatcounter.com/count?p='+enc(path)+'&t='+enc(title||path)+
+    (ev?'&e=true':'&r='+enc(document.referrer))+'&s='+enc(screen.width+','+screen.height+','+(devicePixelRatio||1))+'&rnd='+Math.random().toString(36).slice(2);
+    try{if(navigator.sendBeacon&&navigator.sendBeacon(u))return}catch(e){}new Image().src=u};
+  let last='';const ev=(name,title)=>send('live/'+name,title,true);
+  send('/live','Психостоматология №1 LIVE',false);
+  // сколько времени смотрят: отметки, пока вкладка открыта на экране
+  let seen=0,tick=Date.now();const MARK=[[30,'30 сек'],[60,'1 мин'],[180,'3 мин'],[600,'10 мин'],[1800,'30 мин']];
+  setInterval(()=>{const n=Date.now();if(!document.hidden)seen+=(n-tick)/1000;tick=n;while(MARK.length&&seen>=MARK[0][0])ev('время/'+MARK.shift()[1])},5000);
+  // ушёл: что в этот момент шло на площадке
+  let gone=false;const bye=()=>{if(gone||!document.hidden)return;gone=true;ev('ушёл/'+(last||'тишина'),'ушёл через '+Math.round(seen)+' сек')};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)bye();else gone=false});addEventListener('pagehide',bye);
+  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(a&&/^https?:/i.test(a.href)&&a.host!==location.host)ev('переход/'+a.host,(a.textContent||'').trim().slice(0,80))},true);
+  return {ev,now:k=>{last=k}}})();
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const QN={1:'верхний правый',2:'верхний левый',3:'нижний левый',4:'нижний правый'};
 const TN={1:'центральный резец',2:'боковой резец',3:'клык',4:'первый премоляр',5:'второй премоляр',6:'первый моляр',7:'второй моляр',8:'зуб мудрости'};
@@ -905,8 +921,8 @@ const markTeeth=()=>{const mine=focus?new Set(teethOf(focus)):null;
     g.classList.toggle('sel',focus?f===fT:f===sel)})};
 const playNext=()=>{if(!focus||!queue.length)return plRender();const c=queue.shift();
   if(curScene)curScene.stop();scene=true;(isAtk(c)?attackScene:storyScene)(c,()=>{scene=false;if(focus)setTimeout(playNext,1500)});if(curScene)curScene.c=c;plRender()};
-const playFrom=k=>{queue=plList().slice(k);playNext();if(innerWidth<900)A.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}; // на телефоне список над листом: прокручиваем к сцене
-const enterFocus=p=>{if(curScene)curScene.stop();scene=false;clearTimeout(dirT);queue=[];
+const playFrom=k=>{queue=plList().slice(k);if(queue[0])stat.ev('плейлист/'+(isAtk(queue[0])?'атака':'стычка'));playNext();if(innerWidth<900)A.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}; // на телефоне список над листом: прокручиваем к сцене
+const enterFocus=p=>{stat.ev('человечек/'+p.name);if(curScene)curScene.stop();scene=false;clearTimeout(dirT);queue=[];
   if(focus)focus.el.classList.remove('hero');
   if(sel)pick(sel);focus=p;fT=null;plOpen=false;C.hidden=true;plTab=storiesOf(p).length||!ATK.some(a=>a.who===p.name)?'life':'atk';
   document.body.classList.add('focus');p.el.classList.add('hero');p.lock=false;p.next=0;
@@ -1164,8 +1180,9 @@ const director=()=>{if(scene||focus)return kick(2000); // на странице 
   scene=true;const fin=pause=>{scene=false;kick(pause+4000+Math.random()*4000)};
   // истории главные; атаки и реплики — в паузах между ними
   const r=Math.random();
-  if(atk.length&&(r<.3||!list.length&&!talk.length))attackScene(rnd(atk),fin);
-  else if(list.length&&(!talk.length||r<.65))storyScene(rnd(list),fin);else if(talk.length)talkScene(rnd(talk),fin);else attackScene(rnd(atk),fin)};
+  const fin2=pause=>{stat.now('');fin(pause)};
+  if(atk.length&&(r<.3||!list.length&&!talk.length)){stat.now('атака');attackScene(rnd(atk),fin2)}
+  else if(list.length&&(!talk.length||r<.65)){stat.now('стычка');storyScene(rnd(list),fin2)}else if(talk.length){stat.now('диалог');talkScene(rnd(talk),fin2)}else{stat.now('атака');attackScene(rnd(atk),fin2)}};
 
 /* выбор зуба */
 const info=()=>{const I=$('#info');I.textContent='';
@@ -1173,7 +1190,7 @@ const info=()=>{const I=$('#info');I.textContent='';
   const a=act.filter(p=>p.hi);
   const b=document.createElement('b');b.textContent=`${sel} · ${cap(tname(sel))}`;I.append(b,document.createElement('br'),
     a.length?a.map(p=>p.name).join(', '):'Сейчас с этим зубом никто не работает')};
-const pick=f=>{sel=sel===f?null:f;
+const pick=f=>{sel=sel===f?null:f;if(sel)stat.ev('зуб/'+sel);
   document.querySelectorAll('.tooth').forEach(g=>{g.classList.toggle('sel',g.dataset.f===sel);g.setAttribute('aria-pressed',g.dataset.f===sel)});
   P.forEach(p=>{p.hi=!!sel&&!p.old&&p.teeth.includes(sel);p.el.classList.toggle('hi',p.hi);p.el.classList.toggle('dim',!!sel&&!p.hi&&!p.bot);if(!p.lock){p.next=0;target(p)}});$('#all').hidden=!sel;info()};
 $('#tzoom').addEventListener('click',e=>{const on=$('#tw').classList.toggle('tbig');e.currentTarget.textContent=on?'⤡ мельче':'⤢ крупнее';if(on)$('#tw').scrollLeft=($('#tw').scrollWidth-$('#tw').clientWidth)/2;e.currentTarget.setAttribute('aria-pressed',on)});
