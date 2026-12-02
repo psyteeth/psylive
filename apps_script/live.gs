@@ -594,26 +594,30 @@ function buildLive_(inp, nowMs, salt, hash) {
     var who = match(key, false);
     if (who) nickByPerson.set(who, v); else debug.reportMiss.push('ник для «' + key + '»: человек не найден');
   });
+  // пол ника: из списка POOLS; свой ник владельца («Божья милость», «Арнольд») — пол человека,
+  // если в нике только буквы, не длиннее 24 и нет настоящего имени; иначе null
+  var nickGender = function (want, p) {
+    var g = ['f', 'm', 'u'].filter(function (k) { return POOLS[k].indexOf(want) >= 0; })[0];
+    if (g) return g;
+    var bad = want.length > 24 || !/^[А-ЯЁа-яёA-Za-z][А-ЯЁа-яёA-Za-z \-́]*$/.test(want) ||
+      norm_(want.replace(/́/g, '')).split(' ').some(function (t) { return banned[t]; });
+    return bad ? null : p.g;
+  };
   // ник из колонки «персонаж» таблицы участников — главнее «Прозвищ»
   people.forEach(function (p) {
     var want = p.tableNick;
     if (!want || want === '—' || want === '-') return;
     if (used[want]) { debug.reportMiss.push('ник «' + want + '» в таблице занят другим'); return; }
-    var g = ['f', 'm', 'u'].filter(function (k) { return POOLS[k].indexOf(want) >= 0; })[0];
-    if (!g) {
-      // свой ник владельца («Божья милость», «Мадам Альбина»): только буквы, не длиннее 24, не настоящее имя
-      var bad = want.length > 24 || !/^[А-ЯЁа-яёA-Za-z][А-ЯЁа-яёA-Za-z \-́]*$/.test(want) ||
-        norm_(want.replace(/́/g, '')).split(' ').some(function (t) { return banned[t]; });
-      if (bad) { debug.reportMiss.push('ник «' + want + '» из таблицы не подходит — взят ник из «Прозвищ»'); return; }
-      g = p.g;
-    }
+    var g = nickGender(want, p);
+    if (!g) { debug.reportMiss.push('ник «' + want + '» из таблицы не подходит — взят ник из «Прозвищ»'); return; }
     p.n = want; p.g = g; used[want] = 1;
   });
   people.forEach(function (p) {
     if (p.n) return;
     var want = (p.user && nicks[p.user]) || nickByPerson.get(p);
     if (!want || used[want]) return;
-    ['f', 'm', 'u'].forEach(function (g) { if (!p.n && POOLS[g].indexOf(want) >= 0) { p.n = want; p.g = g; used[want] = 1; } });
+    var g = nickGender(want, p);
+    if (g) { p.n = want; p.g = g; used[want] = 1; } else debug.reportMiss.push('ник «' + want + '» из «Прозвищ» не подходит');
   });
   people.forEach(function (p) {
     if (p.n) return;
