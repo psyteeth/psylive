@@ -607,8 +607,18 @@ function buildLive_(inp, nowMs, salt, hash) {
     var cN = colOf(inp.ptPeople, 'ник_tg'), cZ = colOf(inp.ptPeople, 'зубы'), cS = colOf(inp.ptPeople, 'показ_на_сайте'), cP = colOf(inp.ptPeople, 'персонаж');
     inp.ptPeople.slice(2).forEach(function (r) {
       var p = byUser(r[cN]);
-      if (!p) return;
+      if (!p) {
+        // человек только из таблицы (пришёл с диагностики, в чатах не пишет): заводим по нику, если у него есть зуб или персонаж
+        var tu = String(r[cN] || '').replace(/^@/, '').trim().toLowerCase(), cI = colOf(inp.ptPeople, 'имя'), cSt0 = colOf(inp.ptPeople, 'статус');
+        var st0 = cSt0 >= 0 ? String(r[cSt0] || '').trim().toLowerCase() : '';
+        var hasTooth = /\b[1-4][1-8]\b/.test(String(r[cZ] || '')), hasNick = cP >= 0 && String(r[cP] || '').trim().length > 1;
+        if (!/^[a-z0-9_]{3,}$/.test(tu) || excl[tu] || st0 === 'ушёл' || st0 === 'ушел' || !(hasTooth || hasNick)) return;
+        p = person('@' + tu, cI >= 0 ? String(r[cI] || '') : '', tu);
+        p.tableOnly = true;
+      }
       stats.table_people++;
+      var cPol = colOf(inp.ptPeople, 'пол'), pol = cPol >= 0 ? String(r[cPol] || '').trim().toLowerCase() : '';
+      if (pol === 'ж' || pol === 'м') p.tablePol = pol === 'ж' ? 'f' : 'm';
       var th = String(r[cZ] || '').match(/\b[1-4][1-8]\b/g);
       if (th && th.length) p.teeth = th.filter(function (x, i) { return th.indexOf(x) === i; }).slice(0, 32);
       p.show = String(r[cS] || '').trim().toLowerCase() === 'да';
@@ -633,13 +643,13 @@ function buildLive_(inp, nowMs, salt, hash) {
   });
 
   // кто на площадке: текущие (эфир в этом месяце, чат за 30 дней, тренеры) и старые
-  var people = list.filter(function (p) { return p.last || p.efirNow || p.efirPast; });
+  var people = list.filter(function (p) { return p.last || p.efirNow || p.efirPast || p.tableOnly; });
   people.forEach(function (p) {
     p.tr = !!(p.user && trainers[p.user]);
     p.old = !(p.tr || p.efirNow || (p.last && nowMs - p.last <= CONFIG.ACTIVE_DAYS * DAY));
     if (p.tableStatus === 'текущий') p.old = false;                    // статус в таблице участников главнее догадок
     else if (p.tableStatus === 'ушёл' || p.tableStatus === 'ушел' || p.tableStatus === 'пауза') p.old = true;
-    p.g = genderOf_(p.first);
+    p.g = p.tablePol || genderOf_(p.first);
   });
 
   // ники: стабильно по соли, старшие участники выбирают первыми

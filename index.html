@@ -1239,7 +1239,7 @@ const start=d=>{DATA=d;
   const upd=d.updated?new Date(d.updated).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'}):null;
   $('#cnt').textContent=d.demo?'Демо: живые данные не загрузились':`Активных участников: ${act.length}`;
   info();requestAnimationFrame(tick);
-  kick(1200);
+  kick(1200);openHashP();
 };
 fetch('data/live.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>d.people&&d.people.length?d:DEMO).catch(()=>DEMO).then(start);
 
@@ -1249,6 +1249,11 @@ const setV=v=>{document.body.dataset.v=v;
 const fromHash=()=>{const m=location.hash.match(/^#v([12])$/);setV(m?m[1]:'1')};
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash='v'+b.dataset.v}});
 addEventListener('hashchange',fromHash);fromHash();
+/* ссылка на человечка (её шлёт бот диагностики): live.psyteeth.ru/#p=Ник — сразу открывает его карточку */
+const nk=s=>String(s||'').normalize('NFD').replace(/\u0301/g,'').normalize('NFC').toLowerCase().replace(/ё/g,'е').replace(/[\s_-]+/g,' ').trim();
+function openHashP(){const m=location.hash.match(/^#p=(.+)$/);if(!m||!P.length)return;let n;try{n=nk(decodeURIComponent(m[1]))}catch(e){return}
+  const p=P.find(x=>!x.bot&&nk(x.name)===n);if(p&&p.el&&focus!==p)enterFocus(p)}
+addEventListener('hashchange',openHashP);
 }
 /* «Статистика»: читаем файлы сайта расписания; если не загрузились, кнопки нет */
 {
