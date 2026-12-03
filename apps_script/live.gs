@@ -914,7 +914,7 @@ function buildLive_(inp, nowMs, salt, hash) {
 
   // Карточки: [номер, зуб, [триггер, А, Б, СП, АЖ, ОЧЛ, дофаминовая ID, опасная ID, зачем зуб, залупа]] и сводки [номер, текст].
   // Только для тех, кого показываем; клетка с адресом, телефоном, фамилией или именем — пустая (см. журнал).
-  var cards = [], sums = [];
+  var cards = [], sums = [], prog = [];
   stats.cards = 0;
   if (inp.ptCards && inp.ptCards.length > 1) {
     var CH = {};
@@ -927,7 +927,14 @@ function buildLive_(inp, nowMs, salt, hash) {
       }
       return t;
     };
-    var F = CARD_COLS.slice(2, 12), byKey = {}, sumOf = {};
+    var F = CARD_COLS.slice(2, 12), byKey = {}, sumOf = {}, progOf = {};
+    // «Зуб исследован на N%»: диагностика — 6 колонок, калибровки — 4 колонки + всё правее «путь_роста» (или «портрет_зуба»)
+    // до «слова_восстановят» включительно. Клетка засчитана, если непустая и не «уточнить». На сайт — только счётчики.
+    var DIAG = ['триггер', 'точка_а', 'точка_б', 'все_сп', 'все_аж', 'очл'].map(function (k) { return CH[k]; }).filter(function (i) { return i != null; });
+    var CAL = ['дофаминовая_id', 'опасная_id', 'зачем_зуб', 'залупа'].map(function (k) { return CH[k]; }).filter(function (i) { return i != null; });
+    var calFrom = [CH['путь_роста'], CH['портрет_зуба']].filter(function (i) { return i != null; })[0], calTo = CH['слова_восстановят'];
+    if (calFrom != null && calTo != null) for (var ci = calFrom + 1; ci <= calTo; ci++) if (CAL.indexOf(ci) < 0 && ci !== CH['портрет_зуба']) CAL.push(ci);
+    var done = function (r, i) { var v = String(r[i] || '').trim(); return !!v && !/^уточн/i.test(v); };
     // со 2-й строки: строка подсказок (если есть) сама отсеется — её «@ник как в …» не совпадёт ни с кем;
     // бот-секретарь может создать вкладку без подсказок, и тогда данные начинаются со 2-й строки
     inp.ptCards.slice(1).forEach(function (r) {
@@ -945,6 +952,14 @@ function buildLive_(inp, nowMs, salt, hash) {
       if (!tooth) return;
       var k = w + ':' + tooth, row = byKey[k] || (byKey[k] = [w, tooth, F.map(function () { return ''; })]);
       F.forEach(function (f, j) { var v = ctxt(cc(r, f), 600); if (v && !row[2][j]) row[2][j] = v; });
+      var pg = progOf[k] || (progOf[k] = { w: w, tooth: tooth, cur: p.tableStatus === 'текущий', d: {}, c: {} });
+      DIAG.forEach(function (i) { if (done(r, i)) pg.d[i] = 1; });
+      CAL.forEach(function (i) { if (done(r, i)) pg.c[i] = 1; });
+    });
+    // [номер, зуб, диагностика 0–6, калибровок 0–49, 1 = в «Исцелении» (статус «текущий»)]
+    Object.keys(progOf).forEach(function (k) {
+      var g = progOf[k];
+      prog.push([g.w, g.tooth, Math.min(Object.keys(g.d).length, 6), Math.min(Object.keys(g.c).length, 49), g.cur ? 1 : 0]);
     });
     Object.keys(byKey).forEach(function (k) { if (byKey[k][2].some(Boolean)) cards.push(byKey[k]); });
     Object.keys(sumOf).forEach(function (w) { sums.push([+w, sumOf[w]]); }); // [номер, [успех, …]]
@@ -994,6 +1009,7 @@ function buildLive_(inp, nowMs, salt, hash) {
     cards: cards,
     sums: sums,
     inten: inten,
+    prog: prog,
     solo: solo,
     react: react,
     bot: bot,

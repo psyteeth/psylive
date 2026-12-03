@@ -194,6 +194,17 @@ def clean(raw, pools):
                 or not all(isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= imax[j] for j, v in enumerate(x[1]))):
             raise Bad(f"inten.rows[{i}]")
         out_in.append([x[0], x[1]])
+    # исследованность зуба: [номер, зуб, диагностика 0–6, калибровок 0–49, в «Исцелении» 0/1] — только числа
+    prog = raw.get("prog", [])
+    if not isinstance(prog, list) or len(prog) > 400:
+        raise Bad("prog")
+    out_pr = []
+    for i, x in enumerate(prog):
+        num = lambda v, hi: isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= hi
+        if (not isinstance(x, list) or len(x) != 5 or not num(x[0], len(out_people) - 1) or not isinstance(x[1], str)
+                or not TOOTH_RE.match(x[1]) or not num(x[2], 6) or not num(x[3], 49) or x[4] not in (0, 1)):
+            raise Bad(f"prog[{i}]")
+        out_pr.append(list(x))
     react = raw.get("react", [])
     if not isinstance(react, list) or len(react) > 80:
         raise Bad("react")
@@ -215,6 +226,7 @@ def clean(raw, pools):
         "cards": out_k,
         "sums": out_su,
         "inten": {"m": im, "max": imax, "rows": out_in},
+        "prog": out_pr,
         "react": [text_ok(x, 40, "react") for x in react],
         "bot": [text_ok(x, 130, "bot") for x in bot],
         "stats": {**stats, "blocks": blocks},
