@@ -139,7 +139,7 @@ body.focus .info{display:none}
 .pl .cardx{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font-size:15px}.pl .cardx p{margin:0}.pl .cardx b{font-weight:700}
 .pl .cardx ul{margin:0;padding-left:20px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.pl .cardx li{overflow-wrap:anywhere}.pl .cardx ul ul{gap:1px;padding:2px 0 4px 34px;list-style:'– '}
 .pl .cardx ul.ctl{list-style:none;padding-left:0;gap:2px}.pl .cardx summary{list-style:none;cursor:pointer;min-height:36px;display:flex;align-items:center;gap:4px}
-.pl .cardx summary::-webkit-details-marker{display:none}
+.pl .cardx summary::-webkit-details-marker{display:none}.pl .cardx summary::before,.pl .cardx summary>b{flex:none}.pl .cardx summary>span{min-width:0}
 .pl .cardx summary::before{content:'+';display:inline-grid;place-items:center;width:24px;height:24px;margin-right:6px;border:2px solid var(--ink);border-radius:50%;font:700 16px/1 Inter,system-ui,sans-serif}
 .pl .cardx details[open]>summary::before{content:'−'}
 .pl .cardx .nv{color:var(--mute)}.pl .cardx .sum{margin-top:4px;padding:8px 10px;border:2px solid var(--fig);border-radius:10px}.pl .cardx .sum p{margin:4px 0 0}
@@ -351,9 +351,11 @@ const A=$('#arena');let AW=A.clientWidth,AH=A.clientHeight;
 const ro=new ResizeObserver(()=>{AW=A.clientWidth;AH=A.clientHeight});ro.observe(A);
 const COL={f:'#e46aa2',m:'#4a86e8',u:'#8a7fd0',bot:'#9aa3b5',sad:'#7d8597'};
 const MATRE=/ху[йеёяи]|пизд|бля|[её]б[ауил]|сук[аи]|жоп|нахер|хрен/i;
+/* зубы, которые сейчас разбираются: есть строки во вкладке «Карточки» — только они; нет — зубы из таблицы и чата */
+const activeTeeth=d=>{const w=(DATA.people||[]).indexOf(d),c=[...new Set((DATA.cards||[]).filter(x=>x[0]===w).map(x=>x[1]))];return c.length?c:(d.t||[])};
 const mk=(d,kind)=>{const bot=kind===true,sad=kind=='sad';
   const old=!!d.old;
-  const p={name:d.n,g:d.g,teeth:d.t||[],q:d.q||[],pb:d.b||[],c:bot?COL.bot:sad?COL.sad:COL[d.g]||COL.u,old,bot,
+  const p={name:d.n,g:d.g,teeth:activeTeeth(d),q:d.q||[],pb:d.b||[],c:bot?COL.bot:sad?COL.sad:COL[d.g]||COL.u,old,bot,
     x:.04+Math.random()*.92,y:old?Math.random()*.06:.25+Math.random()*.72,sp:.00005+Math.random()*.00005,walk:0,next:0,lock:old,hi:false};
   if(bot){p.x=1.12;p.y=.65;p.lock=true;p.sp=.00008}
   if(sad)p.lock=true;
@@ -882,7 +884,9 @@ const kick=ms=>{clearTimeout(dirT);dirT=setTimeout(director,ms)};
 const PL=$('#pl');
 const isAtk=c=>!Array.isArray(c),toothOfScene=c=>isAtk(c)?String(c.tooth||''):c[11];
 const scenesOf=p=>[...storiesOf(p),...ATK.filter(a=>a.who===p.name)]; // истории с триггером и атаки
-const teethOf=p=>[...new Set([...p.teeth,...scenesOf(p).map(toothOfScene).filter(Boolean)])].sort();
+// у кого есть карточка — только активные зубы (сцены по старым зубам не добавляют их обратно)
+const teethOf=p=>{const w=(DATA.people||[]).findIndex(x=>x.n===p.name);if((DATA.cards||[]).some(x=>x[0]===w))return[...p.teeth].sort();
+  return[...new Set([...p.teeth,...scenesOf(p).map(toothOfScene).filter(Boolean)])].sort()};
 const sceneTitle=c=>{if(isAtk(c))return c.role?`${cap(c.role)}: «${atkText(c)}»`:`«${atkText(c)}»`;const r=cap(c[1]||'адресат');if(c[16])return `${r}: ${c[16]}`; /* «правило» из таблицы: «Папа: запрет на нытьё» */return isAct(c[3])?`${r} ${c[3]}`:`${r}: «${c[3]}»`};
 /* две вкладки: «Сцены из жизни» (истории с триггером) и «Атаки» — списки и очереди не смешиваются */
 let plTab='life';const TABN={life:'Сцены из жизни',atk:'Атаки'};
