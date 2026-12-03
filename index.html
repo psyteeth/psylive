@@ -145,7 +145,8 @@ body.focus .info{display:none}
 .pl .cardx .nv{color:var(--mute)}.pl .cardx .sum{margin-top:4px;padding:8px 10px;border:2px solid var(--fig);border-radius:10px}.pl .cardx .sum p{margin:4px 0 0}
 .pl .cardx .prog{display:flex;gap:14px;align-items:flex-start;margin:4px 0 8px}.pl .cardx .ptooth{flex:none;width:84px;height:auto}.pl .cardx .prog.cur .ptooth{width:56px}
 .pl .cardx .ptx{display:grid;gap:4px;min-width:0}.pl .cardx .ptx p{overflow-wrap:anywhere}.pl .cardx .pbig{font:700 19px/1.2 Inter,system-ui,sans-serif}.pl .cardx .prog.cur .pbig{font-size:16px}
-.pl .cardx .pbtn{justify-self:start;padding:8px 14px;border:2px solid var(--ink);border-radius:18px;background:#9FE1CB;color:var(--ink);font:700 14px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.pl .cardx .pbtn{justify-self:start;display:block;box-sizing:border-box;max-width:100%;height:auto;min-height:44px;margin:2px 0 8px;padding:10px 16px;border:2px solid var(--ink);border-radius:18px;background:#9FE1CB;color:var(--ink);font:700 14px/1.3 Inter,system-ui,sans-serif;white-space:normal;text-align:left;text-decoration:none;cursor:pointer}
+@media(max-width:600px){.pl .cardx .pbtn{font-size:13px;padding:9px 14px}}
 .pl .cardx .sum.flash{outline:3px solid #1D9E75}
 .pl .cardx .int{margin:2px 0 6px}.pl .cardx .ibar{position:relative;height:12px;margin:6px 0 4px;border:2px solid var(--ink);border-radius:8px;background:linear-gradient(90deg,#97C459,#EF9F27 55%,#E24B4A)}
 .pl .cardx .ibar i{position:absolute;top:-6px;width:6px;height:20px;margin-left:-3px;background:var(--ink);border:2px solid #fff;border-radius:3px}.pl .cardx .int .nv{font-size:13px}
@@ -947,16 +948,16 @@ const progRender=(p,box,kt)=>{const w=(DATA.people||[]).findIndex(x=>x.n===p.nam
       `<g clip-path="url(#${id})"><rect x="0" y="${yd.toFixed(1)}" width="60" height="72" fill="#9FE1CB"/><rect x="0" y="${yc.toFixed(1)}" width="60" height="${(yd-yc).toFixed(1)}" fill="#1D9E75"/></g>`+
       `<path d="${TOOTH_D}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/></svg><div class="ptx"></div>`;
     const tx=d.querySelector('.ptx'),P=(c,s)=>{const e=document.createElement('p');if(c)e.className=c;e.textContent=s;tx.append(e);return e};
-    P('pbig',`Зуб ${t} исследован на ${pc}%`);
-    if(!cur)P('nv','Чем больше исследуешь, тем больше он заполняется');
-    P(null,(dg>=6?'диагностика пройдена':`диагностика ${dg} / 6`)+` · калибровки ${cl} / ${CALN}`);
+    // новичку — на «вы»: «Вы исследовали свой зуб на N%»; остальным — «Зуб N исследован на N%» и счётчики
+    P('pbig',cur?`Зуб ${t} исследован на ${pc}%`:`Вы исследовали свой зуб на ${pc}%`);
+    if(cur||cl>=CALN)P(null,(dg>=6?'диагностика пройдена':`диагностика ${dg} / 6`)+` · калибровки ${cl} / ${CALN}`);
     if(cl>=CALN){const b=document.createElement('button');b.type='button';b.className='pbtn';b.textContent='Открыть портрет зуба';
       b.onclick=()=>{const s=box.querySelector('.sum');if(s){s.scrollIntoView({behavior:'smooth',block:'center'});s.classList.add('flash');setTimeout(()=>s.classList.remove('flash'),1500)}};tx.append(b)}
-    // новичок (статус «после_диагностики»): приглашение → точка А, точка Б, триггер → призыв пройти 49 калибровок
-    else if(!cur){const a=document.createElement('a');a.className='pbtn';a.href=HEAL_URL;a.target='_blank';a.rel='noopener';a.textContent='Приглашаю в «Исцеление отношений»';tx.append(a);
+    // новичок (статус «после_диагностики»): процент → призыв пройти 49 калибровок → приглашение → номер зуба, точка А, точка Б, триггер
+    else if(!cur){P(null,`Чтобы продолжить исследование, пройдите все ${CALN} исследовательских калибровок и получите портрет своего зуба`);
+      const a=document.createElement('a');a.className='pbtn';a.href=HEAL_URL;a.target='_blank';a.rel='noopener';a.textContent='Вы приглашаетесь в «Исцеление отношений»';tx.append(a);
       P('nv','15 минут в день · подписка от месяца · можно с перерывами');
-      const f=kt[t]||[];[['Точка А',f[1]],['Точка Б',f[2]],['Триггер',f[0]]].forEach(([l,v])=>{const e=P(null,'');e.append(Object.assign(document.createElement('b'),{textContent:l+': '}),v&&!/^уточн/i.test(v)?soft(v):'—')});
-      P(null,`Пройди все ${CALN} исследовательских калибровок и получи портрет своего зуба`)}
+      const f=kt[t]||[];[['Зуб',t],['Точка А',f[1]],['Точка Б',f[2]],['Триггер',f[0]]].forEach(([l,v])=>{const e=P(null,'');e.append(Object.assign(document.createElement('b'),{textContent:l+': '}),v&&!/^уточн/i.test(v)?soft(v):'—')})}
     box.append(d)})};
 const intenRender=(p,box)=>{const I=DATA.inten;if(!I||!I.m||!I.m.length)return;
   const w=(DATA.people||[]).findIndex(x=>x.n===p.name),row=(I.rows||[]).find(r=>r[0]===w),v=row?row[1]:I.m.map(()=>0);
