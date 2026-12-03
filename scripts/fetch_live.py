@@ -26,7 +26,8 @@ GS = ROOT / "apps_script" / "live.gs"
 TOOTH_RE = re.compile(r"^[1-4][1-8]$")
 UPDATED_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$")
 BAD_TEXT_RE = re.compile(r"https?:|www\.|@\w|#|\d{5,}")
-STATS_KEYS = {"blocks", "comm", "table_people", "efir_unmatched", "efir_ambiguous", "reports", "reports_matched", "point_b", "point_b_matched", "zub_msgs", "self_teeth", "nick_teeth", "cards"}
+STATS_KEYS = {"blocks", "comm", "table_people", "efir_unmatched", "efir_ambiguous", "reports", "reports_matched", "point_b", "point_b_matched", "zub_msgs", "self_teeth", "nick_teeth", "cards", "inten"}
+MONTH3_RE = re.compile(r"янв|фев|мар|апр|май|июн|июл|авг|сен|окт|ноя|дек")
 
 
 class Bad(Exception):
@@ -176,6 +177,23 @@ def clean(raw, pools):
         if not isinstance(x[1], list) or not 1 <= len(x[1]) <= 30:
             raise Bad(f"sums[{i}]: портрет зуба")
         out_su.append([x[0], [text_ok(t, 1200, f"sums[{i}]") for t in x[1]]])
+    # интенсивность: {m: ["сен", …], max: [30, …], rows: [[номер, [посещено, …]]]} — только числа и названия месяцев
+    inten = raw.get("inten") or {"m": [], "max": [], "rows": []}
+    if not isinstance(inten, dict) or set(inten) != {"m", "max", "rows"}:
+        raise Bad("inten")
+    im, imax, irows = inten["m"], inten["max"], inten["rows"]
+    if (not isinstance(im, list) or len(im) > 3 or not all(isinstance(x, str) and MONTH3_RE.fullmatch(x) for x in im)
+            or not isinstance(imax, list) or len(imax) != len(im)
+            or not all(isinstance(x, int) and not isinstance(x, bool) and 0 < x <= 200 for x in imax)
+            or not isinstance(irows, list) or len(irows) > 400):
+        raise Bad("inten: месяцы")
+    out_in = []
+    for i, x in enumerate(irows):
+        if (not isinstance(x, list) or len(x) != 2 or not isinstance(x[0], int) or isinstance(x[0], bool)
+                or not 0 <= x[0] < len(out_people) or not isinstance(x[1], list) or len(x[1]) != len(im)
+                or not all(isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= imax[j] for j, v in enumerate(x[1]))):
+            raise Bad(f"inten.rows[{i}]")
+        out_in.append([x[0], x[1]])
     react = raw.get("react", [])
     if not isinstance(react, list) or len(react) > 80:
         raise Bad("react")
@@ -196,6 +214,7 @@ def clean(raw, pools):
         "comm": out_c,
         "cards": out_k,
         "sums": out_su,
+        "inten": {"m": im, "max": imax, "rows": out_in},
         "react": [text_ok(x, 40, "react") for x in react],
         "bot": [text_ok(x, 130, "bot") for x in bot],
         "stats": {**stats, "blocks": blocks},

@@ -143,6 +143,8 @@ body.focus .info{display:none}
 .pl .cardx summary::before{content:'+';display:inline-grid;place-items:center;width:24px;height:24px;margin-right:6px;border:2px solid var(--ink);border-radius:50%;font:700 16px/1 Inter,system-ui,sans-serif}
 .pl .cardx details[open]>summary::before{content:'−'}
 .pl .cardx .nv{color:var(--mute)}.pl .cardx .sum{margin-top:4px;padding:8px 10px;border:2px solid var(--fig);border-radius:10px}.pl .cardx .sum p{margin:4px 0 0}
+.pl .cardx .int{margin:2px 0 6px}.pl .cardx .ibar{position:relative;height:12px;margin:6px 0 4px;border:2px solid var(--ink);border-radius:8px;background:linear-gradient(90deg,#97C459,#EF9F27 55%,#E24B4A)}
+.pl .cardx .ibar i{position:absolute;top:-6px;width:6px;height:20px;margin-left:-3px;background:var(--ink);border:2px solid #fff;border-radius:3px}.pl .cardx .int .nv{font-size:13px}
 .pl .back,.pl .more{min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;cursor:pointer;justify-self:start}
 .pl .pltabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.pl .pltabs button{min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 15px Inter,system-ui,sans-serif;cursor:pointer}.pl .pltabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .pl h3{margin:4px 0 0;font:700 18px Inter,system-ui,sans-serif}.pl .empty{margin:0;color:var(--mute)}
@@ -892,10 +894,23 @@ const CF=['Триггер','т. А','т. Б','Все СП','Все АЖ','ОЧЛ
 const cardOf=p=>{const w=(DATA.people||[]).findIndex(x=>x.n===p.name),kt={};let sum=[];
   (DATA.cards||[]).forEach(([i,t,f])=>{if(i===w)kt[t]=f});(DATA.sums||[]).forEach(([i,s])=>{if(i===w)sum=Array.isArray(s)?s:[s]});return{kt,sum}};
 const cardOpen=new Set();
+/* Интенсивность: в скольких «день × тренер» месяца человек был на эфире (live.json: inten = {m, max, rows: [номер, [посещено по месяцам]]}).
+   Полоса — последний полный месяц, под ней предыдущие. */
+const INTL=[[20,'заглядывает'],[40,'ходит'],[60,'в ритме'],[80,'интенсив'],[101,'максималка']];
+const intenRender=(p,box)=>{const I=DATA.inten;if(!I||!I.m||!I.m.length)return;
+  const w=(DATA.people||[]).findIndex(x=>x.n===p.name),row=(I.rows||[]).find(r=>r[0]===w),v=row?row[1]:I.m.map(()=>0);
+  const pc=I.m.map((_,i)=>Math.round(100*v[i]/I.max[i])),L=pc.length-1,lv=v[L]?INTL.find(([t])=>pc[L]<t)[1]:'эфиров не было';
+  const d=document.createElement('div');d.className='int';
+  d.innerHTML='<p><b>Интенсивность:</b> <span class="iv"></span></p><div class="ibar" role="meter" aria-valuemin="0" aria-valuemax="100"><i></i></div><p class="nv"></p>';
+  d.querySelector('.iv').textContent=`${pc[L]}% · ${lv}`;
+  const bar=d.querySelector('.ibar');bar.setAttribute('aria-valuenow',pc[L]);bar.setAttribute('aria-label','Интенсивность '+pc[L]+'%');bar.firstChild.style.left=pc[L]+'%';
+  d.lastChild.textContent=[`${I.m[L]}: ${v[L]} из ${I.max[L]} эфиров`,...pc.slice(0,L).map((x,i)=>`${I.m[i]} ${x}%`).reverse()].join(' · ');
+  box.append(d)};
 const cardRender=p=>{const box=PL.querySelector('.cardx'),{kt,sum}=cardOf(p);box.innerHTML='';
   const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
   const line=(lab,val)=>{const e=el('p');e.append(el('b',null,lab+': '),val?document.createTextNode(val):el('span','nv','—'));return e};
   box.append(line('Имя',p.name));
+  if(!p.bot)intenRender(p,box);
   const T=[...new Set([...teethOf(p),...Object.keys(kt)].map(String))].sort((x,y)=>x-y);
   if(p.bot){box.append(el('p',null,'Приношу цитаты из разборов.'));return}
   box.append(el('p',null,null));box.lastChild.append(el('b',null,T.length?'Работает с зубами:':'Зуб пока не записан.'));

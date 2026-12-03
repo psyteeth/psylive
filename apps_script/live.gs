@@ -238,6 +238,36 @@ function efirNames_(display) {
   return Object.keys(out);
 }
 
+/**
+ * Интенсивность по сетке эфиров месяца. Возможность = день × тренер: два эфира одного тренера в один день — одна.
+ * Возвращает { max: число возможностей, who: { имя: { ключ возможности: 1 } } }.
+ * Сетка: строка с «НЕДЕЛЯ …» задаёт столбцы недель; столбец A — день недели (ПН…ВС), столбец B — тренер (первое слово).
+ */
+var WEEKDAYS = { 'ПН': 1, 'ВТ': 1, 'СР': 1, 'ЧТ': 1, 'ПТ': 1, 'СБ': 1, 'ВС': 1 };
+function efirGrid_(display) {
+  var weeks = [], day = '', tr = '', slots = {}, who = {}, max = 0;
+  for (var h = 0; h < display.length && !weeks.length; h++) {
+    display[h].forEach(function (v, c) { if (/НЕДЕЛЯ/i.test(v)) weeks.push(c); });
+  }
+  function weekOf(c) { var w = -1; weeks.forEach(function (x, i) { if (x <= c) w = i; }); return weeks.length ? w : c; }
+  display.forEach(function (row) {
+    var d = String(row[0] || '').trim().toUpperCase(), t = String(row[1] || '').trim();
+    if (WEEKDAYS[d]) day = d;
+    if (t) tr = (t.toUpperCase().match(/[А-ЯЁA-Z]+/) || [''])[0];
+    if (!day || !tr) return;
+    for (var c = 0; c + 1 < row.length; c++) {
+      if (!/^\s*\d{1,2}:\d{2}(:\d{2})?\s*$/.test(row[c])) continue;
+      var k = weekOf(c) + '|' + day + '|' + tr;
+      if (!slots[k]) { slots[k] = 1; max++; }
+      String(row[c + 1] || '').split(',').forEach(function (p) {
+        var n = norm_(p);
+        if (n && n.length >= 3 && !EFIR_JUNK.test(n) && !MAT.test(n)) (who[n] || (who[n] = {}))[k] = 1;
+      });
+    }
+  });
+  return { max: max, who: who };
+}
+
 // Разгрузочная версия: мат пишем полностью. Слово, запиканное в чате («п***ц», «х*йня», «за*бали»),
 // сверяем со словарём: каждая «*» — от одной до четырёх букв. Нашлось — пишем словом целиком.
 var MAT_WORDS = ('пиздец пизда пизде пизду пиздой пиздато пиздеть пиздит пиздёж пиздеж хуй хуя хую хуем хуйня хуйню хуйни хуево хуёво ' +
@@ -502,17 +532,53 @@ function buildLive_(inp, nowMs, salt, hash) {
     return p;
   }
 
+  // «марина яна» в одной клетке — двое, если целиком не нашёлся никто, а по отдельности оба есть
+  function efirParts(n) {
+    var toks = n.split(' ');
+    return toks.length === 2 && toks[1].length >= 3 && !match(n, false) && match(toks[0], false) && match(toks[1], false) ? toks : [n];
+  }
   inp.months.forEach(function (m) {
     efirNames_(m.display).forEach(function (n) {
-      var parts = [n], toks = n.split(' ');
-      if (toks.length === 2 && toks[1].length >= 3 && !match(n, false) && match(toks[0], false) && match(toks[1], false)) parts = toks;
-      parts.forEach(function (x) {
+      efirParts(n).forEach(function (x) {
         var p = match(x, true);
         if (!p) return;
         if (m.name === inp.current) p.efirNow = true; else p.efirPast = true;
       });
     });
   });
+
+  // интенсивность: три последних полных месяца (текущий ещё идёт и записан наперёд — не берём)
+  var inten = { m: [], max: [], rows: [] }, intenOf = new Map();
+  (function () {
+    var cur = inp.current.split(' '), mi = MONTHS.indexOf(cur[0]), y = +cur[1];
+    for (var back = 3; back >= 1; back--) {
+      var j = mi - back, yy = y;
+      if (j < 0) { j += 12; yy--; }
+      var name = MONTHS[j] + ' ' + yy;
+      // старые вкладки без года («ДЕКАБРЬ») — только если вкладки с годом нет
+      var tab = inp.months.filter(function (m) { return m.name === name; })[0] ||
+        (yy < y ? inp.months.filter(function (m) { return m.name === MONTHS[j]; })[0] : null);
+      if (!tab) continue;
+      var g = efirGrid_(tab.display), col = inten.m.length, seen = new Map();
+      if (!g.max) continue;
+      inten.m.push(MONTHS[j].slice(0, 3).toLowerCase());
+      inten.max.push(g.max);
+      Object.keys(g.who).forEach(function (n) {
+        efirParts(n).forEach(function (x) {
+          var p = match(x, true);
+          if (!p) return;
+          var s = seen.get(p) || {};
+          Object.keys(g.who[n]).forEach(function (k) { s[k] = 1; });
+          seen.set(p, s);
+        });
+      });
+      seen.forEach(function (s, p) {
+        var a = intenOf.get(p) || [];
+        a[col] = Object.keys(s).length;
+        intenOf.set(p, a);
+      });
+    }
+  })();
 
   reports.sort(function (a, b) { return (b.ms || 0) - (a.ms || 0); });
   reports.forEach(function (rp) {
@@ -875,6 +941,14 @@ function buildLive_(inp, nowMs, salt, hash) {
     stats.cards = cards.length;
   }
 
+  // интенсивность: [номер, [возможностей посещено по месяцам inten.m]]
+  intenOf.forEach(function (a, p) {
+    if (!idx.has(p)) return;
+    var v = inten.m.map(function (_, i) { return Math.min(a[i] || 0, inten.max[i]); });
+    if (v.some(Boolean)) inten.rows.push([idx.get(p), v]);
+  });
+  stats.inten = inten.rows.length;
+
   // реплики толпы: короткие ответы из чата («жесть», «ахахах», «ору»)
   var react = [], seenR = {};
   seq.slice().reverse().forEach(function (m) {
@@ -909,6 +983,7 @@ function buildLive_(inp, nowMs, salt, hash) {
     comm: comm,
     cards: cards,
     sums: sums,
+    inten: inten,
     solo: solo,
     react: react,
     bot: bot,
