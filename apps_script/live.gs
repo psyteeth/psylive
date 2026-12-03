@@ -647,7 +647,7 @@ function buildLive_(inp, nowMs, salt, hash) {
   people.forEach(function (p) {
     p.tr = !!(p.user && trainers[p.user]);
     p.old = !(p.tr || p.efirNow || (p.last && nowMs - p.last <= CONFIG.ACTIVE_DAYS * DAY));
-    if (p.tableStatus === 'текущий') p.old = false;                    // статус в таблице участников главнее догадок
+    if (p.tableStatus === 'текущий' || p.tableStatus === 'после_диагностики') p.old = false; // новичок после диагностики — яркий, с приглашением                    // статус в таблице участников главнее догадок
     else if (p.tableStatus === 'ушёл' || p.tableStatus === 'ушел' || p.tableStatus === 'пауза') p.old = true;
     p.g = p.tablePol || genderOf_(p.first);
   });
