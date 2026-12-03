@@ -952,11 +952,11 @@ function buildLive_(inp, nowMs, salt, hash) {
       if (!tooth) return;
       var k = w + ':' + tooth, row = byKey[k] || (byKey[k] = [w, tooth, F.map(function () { return ''; })]);
       F.forEach(function (f, j) { var v = ctxt(cc(r, f), 600); if (v && !row[2][j]) row[2][j] = v; });
-      var pg = progOf[k] || (progOf[k] = { w: w, tooth: tooth, cur: p.tableStatus === 'текущий', d: {}, c: {} });
+      var pg = progOf[k] || (progOf[k] = { w: w, tooth: tooth, cur: p.tableStatus !== 'после_диагностики', d: {}, c: {} });
       DIAG.forEach(function (i) { if (done(r, i)) pg.d[i] = 1; });
       CAL.forEach(function (i) { if (done(r, i)) pg.c[i] = 1; });
     });
-    // [номер, зуб, диагностика 0–6, калибровок 0–49, 1 = в «Исцелении» (статус «текущий»)]
+    // [номер, зуб, диагностика 0–6, калибровок 0–49, 0 = новичок (статус «после_диагностики»: пригласительная карточка), 1 = остальные]
     Object.keys(progOf).forEach(function (k) {
       var g = progOf[k];
       prog.push([g.w, g.tooth, Math.min(Object.keys(g.d).length, 6), Math.min(Object.keys(g.c).length, 49), g.cur ? 1 : 0]);

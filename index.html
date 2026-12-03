@@ -934,7 +934,7 @@ const cardOpen=new Set();
 /* Интенсивность: в скольких «день × тренер» месяца человек был на эфире (live.json: inten = {m, max, rows: [номер, [посещено по месяцам]]}).
    Полоса — последний полный месяц, под ней предыдущие. */
 const INTL=[[20,'заглядывает'],[40,'ходит'],[60,'в ритме'],[80,'интенсив'],[101,'максималка']];
-/* «Зуб исследован на N%» (live.json: prog = [номер, зуб, диагностика 0–6, калибровок 0–49, 1 = в «Исцелении»]).
+/* «Зуб исследован на N%» (live.json: prog = [номер, зуб, диагностика 0–6, калибровок 0–49, 0 = новичок «после_диагностики», 1 = остальные]).
    Диагностика — 15%, каждая калибровка — 85/49. Зуб заливается снизу: светлое — диагностика, тёмное — калибровки. */
 const CALN=49,HEAL_URL='https://psyteeth.ru/';
 const TOOTH_D='M10 8C18 2 26 6 30 9C34 6 42 2 50 8C58 15 56 30 52 40C49 48 49 58 46 66C44 71 39 70 38 64C36 56 35 48 30 48C25 48 24 56 22 64C21 70 16 71 14 66C11 58 11 48 8 40C4 30 2 15 10 8Z';
@@ -952,10 +952,11 @@ const progRender=(p,box,kt)=>{const w=(DATA.people||[]).findIndex(x=>x.n===p.nam
     P(null,(dg>=6?'диагностика пройдена':`диагностика ${dg} / 6`)+` · калибровки ${cl} / ${CALN}`);
     if(cl>=CALN){const b=document.createElement('button');b.type='button';b.className='pbtn';b.textContent='Открыть портрет зуба';
       b.onclick=()=>{const s=box.querySelector('.sum');if(s){s.scrollIntoView({behavior:'smooth',block:'center'});s.classList.add('flash');setTimeout(()=>s.classList.remove('flash'),1500)}};tx.append(b)}
-    else if(!cur){P(null,`Пройди все ${CALN} исследовательских калибровок и получи портрет своего зуба`);
-      const a=document.createElement('a');a.className='pbtn';a.href=HEAL_URL;a.target='_blank';a.rel='noopener';a.textContent='Приглашаю в «Исцеление отношений»';tx.append(a);
-      P('nv','15 минут в день · подписка от месяца · можно с перерывами')}
-    if(!cur){const f=kt[t]||[];[['т. А',f[1]],['т. Б',f[2]]].forEach(([l,v])=>{const e=P(null,'');e.append(Object.assign(document.createElement('b'),{textContent:l+': '}),v?soft(v):'—')})}
+    // новичок (статус «после_диагностики»): приглашение → точка А, точка Б, триггер → призыв пройти 49 калибровок
+    else if(!cur){const a=document.createElement('a');a.className='pbtn';a.href=HEAL_URL;a.target='_blank';a.rel='noopener';a.textContent='Приглашаю в «Исцеление отношений»';tx.append(a);
+      P('nv','15 минут в день · подписка от месяца · можно с перерывами');
+      const f=kt[t]||[];[['Точка А',f[1]],['Точка Б',f[2]],['Триггер',f[0]]].forEach(([l,v])=>{const e=P(null,'');e.append(Object.assign(document.createElement('b'),{textContent:l+': '}),v&&!/^уточн/i.test(v)?soft(v):'—')});
+      P(null,`Пройди все ${CALN} исследовательских калибровок и получи портрет своего зуба`)}
     box.append(d)})};
 const intenRender=(p,box)=>{const I=DATA.inten;if(!I||!I.m||!I.m.length)return;
   const w=(DATA.people||[]).findIndex(x=>x.n===p.name),row=(I.rows||[]).find(r=>r[0]===w),v=row?row[1]:I.m.map(()=>0);
