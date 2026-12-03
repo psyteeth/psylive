@@ -949,7 +949,7 @@ const progRender=(p,box,kt)=>{const w=(DATA.people||[]).findIndex(x=>x.n===p.nam
       `<path d="${TOOTH_D}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/></svg><div class="ptx"></div>`;
     const tx=d.querySelector('.ptx'),P=(c,s)=>{const e=document.createElement('p');if(c)e.className=c;e.textContent=s;tx.append(e);return e};
     // новичку — на «вы»: «Вы исследовали свой зуб на N%»; остальным — «Зуб N исследован на N%» и счётчики
-    P('pbig',cur?`Зуб ${t} исследован на ${pc}%`:`Вы исследовали свой зуб на ${pc}%`);
+    P('pbig',cur?(t==='все'?`Все зубы исследованы на ${pc}%`:`Зуб ${t} исследован на ${pc}%`):`Вы исследовали свой зуб на ${pc}%`);
     if(cur||cl>=CALN)P(null,(dg>=6?'диагностика пройдена':`диагностика ${dg} / 6`)+` · калибровки ${cl} / ${CALN}`);
     if(cl>=CALN){const b=document.createElement('button');b.type='button';b.className='pbtn';b.textContent='Открыть портрет зуба';
       b.onclick=()=>{const s=box.querySelector('.sum');if(s){s.scrollIntoView({behavior:'smooth',block:'center'});s.classList.add('flash');setTimeout(()=>s.classList.remove('flash'),1500)}};tx.append(b)}
@@ -957,7 +957,7 @@ const progRender=(p,box,kt)=>{const w=(DATA.people||[]).findIndex(x=>x.n===p.nam
     else if(!cur){P(null,`Чтобы продолжить исследование, пройдите все ${CALN} исследовательских калибровок и получите портрет своего зуба`);
       const a=document.createElement('a');a.className='pbtn';a.href=HEAL_URL;a.target='_blank';a.rel='noopener';a.textContent='Вы приглашаетесь в «Исцеление отношений»';tx.append(a);
       P('nv','15 минут в день · подписка от месяца · можно с перерывами');
-      const f=kt[t]||[];[['Зуб',t],['Точка А',f[1]],['Точка Б',f[2]],['Триггер',f[0]]].forEach(([l,v])=>{const e=P(null,'');e.append(Object.assign(document.createElement('b'),{textContent:l+': '}),v&&!/^уточн/i.test(v)?soft(v):'—')})}
+      const f=kt[t]||[];[['Зуб',t==='все'?'все зубы':t],['Точка А',f[1]],['Точка Б',f[2]],['Триггер',f[0]]].forEach(([l,v])=>{const e=P(null,'');e.append(Object.assign(document.createElement('b'),{textContent:l+': '}),v&&!/^уточн/i.test(v)?soft(v):'—')})}
     box.append(d)})};
 const intenRender=(p,box)=>{const I=DATA.inten;if(!I||!I.m||!I.m.length)return;
   const w=(DATA.people||[]).findIndex(x=>x.n===p.name),row=(I.rows||[]).find(r=>r[0]===w),v=row?row[1]:I.m.map(()=>0);
@@ -973,7 +973,7 @@ const cardRender=p=>{const box=PL.querySelector('.cardx'),{kt,sum}=cardOf(p);box
   const line=(lab,val)=>{const e=el('p');e.append(el('b',null,lab+': '),val?document.createTextNode(val):el('span','nv','—'));return e};
   box.append(line('Имя',p.name));
   if(!p.bot){progRender(p,box,kt);intenRender(p,box)}
-  const T=[...new Set([...teethOf(p),...Object.keys(kt)].map(String))].sort((x,y)=>x-y);
+  const T=[...new Set([...teethOf(p),...Object.keys(kt)].map(String))].sort((x,y)=>(x==='все')-(y==='все')||x-y); // «все» (диагностика без номера) — в конце
   if(p.bot){box.append(el('p',null,'Приношу цитаты из разборов.'));return}
   box.append(el('p',null,null));box.lastChild.append(el('b',null,T.length?'Работает с зубами:':'Зуб пока не записан.'));
   // каждый зуб свёрнут; «+» раскрывает пункты, «−» сворачивает; раскрытые остаются раскрытыми при перерисовке

@@ -24,6 +24,7 @@ TARGET = ROOT / "data" / "live.json"
 GS = ROOT / "apps_script" / "live.gs"
 
 TOOTH_RE = re.compile(r"^[1-4][1-8]$")
+CARD_TOOTH_RE = re.compile(r"^(?:[1-4][1-8]|все)$")  # в карточках и prog: «все» — диагностика без номера зуба
 UPDATED_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$")
 BAD_TEXT_RE = re.compile(r"https?:|www\.|@\w|#|\d{5,}")
 STATS_KEYS = {"blocks", "comm", "table_people", "efir_unmatched", "efir_ambiguous", "reports", "reports_matched", "point_b", "point_b_matched", "zub_msgs", "self_teeth", "nick_teeth", "cards", "inten"}
@@ -162,7 +163,7 @@ def clean(raw, pools):
     for i, c in enumerate(cards):
         w = f"cards[{i}]"
         if (not isinstance(c, list) or len(c) != 3 or not isinstance(c[0], int) or isinstance(c[0], bool)
-                or not 0 <= c[0] < len(out_people) or not isinstance(c[1], str) or not TOOTH_RE.match(c[1])
+                or not 0 <= c[0] < len(out_people) or not isinstance(c[1], str) or not CARD_TOOTH_RE.match(c[1])
                 or not isinstance(c[2], list) or len(c[2]) != 10):
             raise Bad(w)
         out_k.append([c[0], c[1], ["" if x == "" else text_ok(x, 600, w) for x in c[2]]])
@@ -202,7 +203,7 @@ def clean(raw, pools):
     for i, x in enumerate(prog):
         num = lambda v, hi: isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= hi
         if (not isinstance(x, list) or len(x) != 5 or not num(x[0], len(out_people) - 1) or not isinstance(x[1], str)
-                or not TOOTH_RE.match(x[1]) or not num(x[2], 6) or not num(x[3], 49) or x[4] not in (0, 1)):
+                or not CARD_TOOTH_RE.match(x[1]) or not num(x[2], 6) or not num(x[3], 49) or x[4] not in (0, 1)):
             raise Bad(f"prog[{i}]")
         out_pr.append(list(x))
     react = raw.get("react", [])

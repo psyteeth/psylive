@@ -940,7 +940,8 @@ function buildLive_(inp, nowMs, salt, hash) {
     inp.ptCards.slice(1).forEach(function (r) {
       var p = byUser(cc(r, 'ник_tg'));
       if (!p || !p.show || !idx.has(p)) return;
-      var w = idx.get(p), tooth = (cc(r, 'зуб').match(/\b[1-4][1-8]\b/) || [''])[0];
+      // «все зубы» после диагностики без номера — зуб «все»: карточка новичка всё равно получает точки А, Б и триггер
+      var w = idx.get(p), tooth = (cc(r, 'зуб').match(/\b[1-4][1-8]\b/) || [/^\s*вс[её]/i.test(cc(r, 'зуб')) ? 'все' : ''])[0];
       // портрет зуба: каждая строка клетки — абзац; строки из всех рядов человека складываются (старые имена столбца тоже читаются)
       var gi = ['портрет_зуба', 'путь_роста', 'сводка_ии'].map(function (k) { return CH[k]; }).filter(function (i) { return i != null; })[0];
       String(gi == null ? '' : r[gi] || '').split(/\n+/).forEach(function (x) {
