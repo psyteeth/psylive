@@ -165,7 +165,7 @@ body.newb .tooth.off{opacity:1}
 .pl .cardx .itk{font:700 11px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}.pl .cardx .ith{font:800 18px/1.2 Inter,system-ui,sans-serif}.pl .cardx .iticket .pbtn{margin:6px 0 0}
 .pl .cardx .iwhat{border:2px solid var(--fig);border-radius:12px;padding:0 12px}.pl .cardx .iwhat summary::before{content:'?'}.pl .cardx .iwhat[open]{padding-bottom:10px}
 .pl .cardx .ichips{display:flex;flex-wrap:wrap;gap:6px}.pl .cardx .ichips p{padding:6px 12px;border:2px solid var(--ink);border-radius:999px;font:600 13px Inter,system-ui,sans-serif}
-.pl .cardx .iisl{padding:10px 14px;border:2px solid var(--ink);border-radius:14px;background:var(--bg)}.pl .cardx .iislh{margin:0 0 4px;font:700 15px Inter,system-ui,sans-serif}.pl .cardx .iisl b{white-space:nowrap}.pl .cardx .ibtns{display:flex;gap:8px;align-items:stretch;margin-top:2px}.pl .cardx .ibtns .pbtn2{background:var(--bg)}.pl .cardx .ibtns .pbtn{margin:0;flex:0 1 auto;display:flex;align-items:center;justify-content:center;text-align:center}.pl .cardx .iisl ul{margin:0;padding-left:18px;display:grid;gap:4px}.pl .cardx .ibox{display:grid;gap:6px;width:fit-content;max-width:100%}.pl .cardx .imail{margin:0;text-align:center;color:var(--mute);font-size:14px;user-select:all}
+.pl .cardx .iisl{margin-top:20px;padding:10px 14px;border:2px solid var(--ink);border-radius:14px;background:var(--bg)}.pl .cardx .iislh{margin:0 0 4px;font:700 15px Inter,system-ui,sans-serif}.pl .cardx .iisl b{white-space:nowrap}.pl .cardx .ibtns{display:flex;gap:8px;align-items:stretch;margin-top:2px}.pl .cardx .ibtns .pbtn2{background:var(--bg)}.pl .cardx .ibtns .pbtn{margin:0;flex:0 1 auto;display:flex;align-items:center;justify-content:center;text-align:center}.pl .cardx .iisl ul{margin:0;padding-left:18px;display:grid;gap:4px}.pl .cardx .ibox{display:grid;gap:6px;width:fit-content;max-width:100%;margin-bottom:28px}.pl .cardx .imail{margin:0;text-align:center;color:var(--mute);font-size:14px;user-select:all}
 .pl .cardx .iloop{padding-left:12px;border-left:4px solid #1D9E75}
 .nbs{position:absolute;inset:0;z-index:5;pointer-events:none}.nbs svg{position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%}
 .nbs .nbbox{position:absolute;box-sizing:border-box;display:grid;place-items:center;padding:10px 14px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:700 20px/1.25 Inter,system-ui,sans-serif;text-align:center}
@@ -1090,7 +1090,7 @@ const newbScene=(p,f)=>{if(NB&&NB.p===p.name)return;newbStop();document.body.cla
 const newbRender=(p,box,kt,[,t,dg,cl])=>{const w=(DATA.people||[]).findIndex(x=>x.n===p.name),pc=progPc(dg,cl),d=document.createElement('div');d.className='newb';
   d.innerHTML=toothSvg('tn'+w,dg,cl,'ntooth',pc+'%')+'<div class="ptx"></div>';
   const tx=d.querySelector('.ptx');
-  tx.append(pp('pbig',`Вы исследовали свой зуб на ${pc}%`),pp(null,`Чтобы продолжить исследование — пройдите все ${CALN} калибровок и получите портрет своего зуба с подсказками по отношениям и самореализации из точки Б`));
+  tx.append(pp('pbig',`Вы исследовали свой зуб на ${pc}%`),pp(null,`Чтобы продолжить исследование — пройдите все ${CALN} калибровок и получите портрет своего зуба с подсказками по отношениям и самореализации.`));
   box.append(d);
   const keys=INVQ==='all'?Object.keys(INV):[INV[INVQ]?INVQ:INVN];
   keys.forEach(k=>{const b=document.createElement('div');b.className='inv';if(INVQ==='all')b.append(pp('invh',`Вариант ${k} · ${INV[k][0]}`));INV[k][1](b,t);box.append(b)});
