@@ -116,6 +116,7 @@ body[data-v="1"] .hd,body[data-v="2"] .hd{fill:var(--bg);stroke:var(--c);stroke-
 .portal{position:absolute;left:50%;top:48%;width:min(56%,340px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.2);opacity:0;z-index:350;pointer-events:none;transition:transform 1.2s cubic-bezier(.2,1.4,.4,1),opacity .6s}
 .portal.on{transform:translate(-50%,-50%) scale(1);opacity:1}
 .portal svg{width:100%;height:100%;overflow:visible}
+body.nbstillf .tooth.flash path{animation:none;fill:#e8432f}
 @media(prefers-reduced-motion:reduce){.portal{transition:opacity .3s}.tooth.flash path{animation:none;fill:#e8432f}}
 .p.pa .b,.p.paa .b,.p.pb .b{max-width:240px}
 /* история с триггером */
@@ -150,6 +151,30 @@ body.focus .info{display:none}
 .pl .cardx .sum.flash{outline:3px solid #1D9E75}
 .pl .cardx .int{margin:2px 0 6px}.pl .cardx .ibar{position:relative;height:12px;margin:6px 0 4px;border:2px solid var(--ink);border-radius:8px;background:linear-gradient(90deg,#97C459,#EF9F27 55%,#E24B4A)}
 .pl .cardx .ibar i{position:absolute;top:-6px;width:6px;height:20px;margin-left:-3px;background:var(--ink);border:2px solid #fff;border-radius:3px}.pl .cardx .int .nv{font-size:13px}
+/* карточка новичка (после диагностики): слева зуб с процентом и приглашение, справа сцена т. Б / т. А */
+body.newb .arena>.p,body.newb .pl .pltabs,body.newb .pl h3,body.newb .pl>.empty,body.newb .pl>ol,body.newb .pl>.more{display:none!important}
+body.newb .tooth.off{opacity:1}
+.pl .cardx .newb{display:flow-root;margin:2px 0 4px}.pl .cardx .ntooth{float:left;width:112px;height:auto;margin:2px 14px 6px 0;shape-outside:margin-box}
+.pl .cardx .newb .ptx{display:block}.pl .cardx .newb .ptx p{margin:0 0 6px}
+.pl .cardx .ntooth .ppc{font:800 19px Inter,system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.pl .cardx .inv{display:grid;gap:6px;margin-top:4px}.pl .cardx .invh{margin-top:10px;padding-top:8px;border-top:2px dashed var(--fig);font:700 12px Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.pl .cardx .isteps{list-style:none;margin:0;padding:0;display:grid;gap:6px}.pl .cardx .isteps>div{display:flex;gap:10px;align-items:center}
+.pl .cardx .isteps i{flex:none;display:grid;place-items:center;width:34px;height:34px;border:2px solid var(--ink);border-radius:50%;font:800 13px Inter,system-ui,sans-serif;font-style:normal}
+.pl .cardx .isteps .done i{background:#9FE1CB}.pl .cardx .isteps span{display:grid}.pl .cardx .isteps small{color:var(--mute);font-size:13px}
+.pl .cardx .iticket{display:grid;gap:4px;padding:12px 14px;border:2px dashed var(--ink);border-radius:14px;background:color-mix(in srgb,#9FE1CB 30%,var(--bg))}
+.pl .cardx .itk{font:700 11px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}.pl .cardx .ith{font:800 18px/1.2 Inter,system-ui,sans-serif}.pl .cardx .iticket .pbtn{margin:6px 0 0}
+.pl .cardx .iwhat{border:2px solid var(--fig);border-radius:12px;padding:0 12px}.pl .cardx .iwhat summary::before{content:'?'}.pl .cardx .iwhat[open]{padding-bottom:10px}
+.pl .cardx .ichips{display:flex;flex-wrap:wrap;gap:6px}.pl .cardx .ichips p{padding:6px 12px;border:2px solid var(--ink);border-radius:999px;font:600 13px Inter,system-ui,sans-serif}
+.pl .cardx .iisl{padding:10px 14px;border:2px solid var(--ink);border-radius:14px;background:var(--bg)}.pl .cardx .iislh{margin:0 0 4px;font:700 15px Inter,system-ui,sans-serif}.pl .cardx .iisl b{white-space:nowrap}.pl .cardx .ibtns{display:flex;gap:8px;align-items:stretch;margin-top:2px}.pl .cardx .ibtns .pbtn2{background:var(--bg)}.pl .cardx .ibtns .pbtn{margin:0;flex:0 1 auto;display:flex;align-items:center;justify-content:center;text-align:center}.pl .cardx .iisl ul{margin:0;padding-left:18px;display:grid;gap:4px}.pl .cardx .ibox{display:grid;gap:6px;width:fit-content;max-width:100%}.pl .cardx .imail{margin:0;text-align:center;color:var(--mute);font-size:14px;user-select:all}
+.pl .cardx .iloop{padding-left:12px;border-left:4px solid #1D9E75}
+.nbs{position:absolute;inset:0;z-index:5;pointer-events:none}.nbs svg{position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%}
+.nbs .nbbox{position:absolute;box-sizing:border-box;display:grid;place-items:center;padding:10px 14px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:700 20px/1.25 Inter,system-ui,sans-serif;text-align:center}
+.nbs.nbtb .nbbox{left:auto!important;right:8px;width:min(46%,190px)!important;min-height:84px!important;font-size:15px}.nbs.nbtb .nbB{top:8px!important}.nbs.nbtb .nbA{top:auto!important;bottom:8px}
+.nbs .nbseg{fill:none;stroke:none}
+.nbs .nbd{fill:none;stroke:#1d1d1d;stroke-width:4;stroke-linecap:round}.nbs .nbe{font-size:36px;text-anchor:middle;dominant-baseline:central}
+.nbs .nbbub{opacity:0;transition:opacity .35s}.nbs .nbbub.on{opacity:1}.nbs .nbbub path{fill:#fff;stroke:#1d1d1d;stroke-width:2;stroke-linejoin:round}
+.nbs .nbbub text{font:500 14px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central}
+@media(prefers-reduced-motion:reduce){.nbs .nbseg,.nbs .nbbub{transition:none}}.nbs.nbstill .nbseg,.nbs.nbstill .nbbub{transition:none}
 .pl .back,.pl .more{min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;cursor:pointer;justify-self:start}
 .pl .pltabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.pl .pltabs button{min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 15px Inter,system-ui,sans-serif;cursor:pointer}.pl .pltabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .pl h3{margin:4px 0 0;font:700 18px Inter,system-ui,sans-serif}.pl .empty{margin:0;color:var(--mute)}
@@ -938,29 +963,138 @@ const cardOpen=new Set();
    Полоса — последний полный месяц, под ней предыдущие. */
 const INTL=[[20,'заглядывает'],[40,'ходит'],[60,'в ритме'],[80,'интенсив'],[101,'максималка']];
 /* «Зуб исследован на N%» (live.json: prog = [номер, зуб, диагностика 0–6, калибровок 0–49, 0 = новичок «после_диагностики», 1 = остальные]).
-   Диагностика — 15%, каждая калибровка — 85/49. Зуб заливается снизу: светлое — диагностика, тёмное — калибровки. */
-const CALN=49,HEAL_URL='https://psyteeth.ru/';
+   50 техник = 100%: диагностика (любая отметка в таблице) — 2%, каждая из 49 калибровок — ещё 2%. Зуб заливается снизу: светлое — диагностика, тёмное — калибровки. */
+const CALN=49,DIAGP=2,HEAL_URL='https://psyteeth.ru/';
 const TOOTH_D='M10 8C18 2 26 6 30 9C34 6 42 2 50 8C58 15 56 30 52 40C49 48 49 58 46 66C44 71 39 70 38 64C36 56 35 48 30 48C25 48 24 56 22 64C21 70 16 71 14 66C11 58 11 48 8 40C4 30 2 15 10 8Z';
-const progRender=(p,box,kt)=>{const w=(DATA.people||[]).findIndex(x=>x.n===p.name);
-  (DATA.prog||[]).filter(r=>r[0]===w).forEach(([,t,dg,cl,cur])=>{
-    const dp=dg/6*15,cp=cl*85/CALN,pc=Math.round(dp+cp),id='tc'+w+'_'+t,d=document.createElement('div');d.className='prog'+(cur?' cur':'');
-    // по высоте: диагностика заполняет корни (нижние 26 из 72), калибровки — коронку (верхние 46), иначе 15% не видно
-    const yd=72-26*dg/6,yc=yd-46*cl/CALN;
-    d.innerHTML=`<svg class="ptooth" viewBox="0 0 60 72" aria-hidden="true"><defs><clipPath id="${id}"><path d="${TOOTH_D}"/></clipPath></defs>`+
-      `<g clip-path="url(#${id})"><rect x="0" y="${yd.toFixed(1)}" width="60" height="72" fill="#9FE1CB"/><rect x="0" y="${yc.toFixed(1)}" width="60" height="${(yd-yc).toFixed(1)}" fill="#1D9E75"/></g>`+
-      `<path d="${TOOTH_D}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/></svg><div class="ptx"></div>`;
+const progPc=(dg,cl)=>Math.min(100,(dg>0?DIAGP:0)+cl*(100-DIAGP)/CALN);
+// по высоте: диагностика заполняет корни (нижние 26 из 72), калибровки — коронку (верхние 46), иначе 2% не видно
+const toothSvg=(id,dg,cl,cls,label)=>{const yd=72-(dg>0?26:0),yc=yd-46*cl/CALN;
+  return `<svg class="${cls}" viewBox="0 0 60 72" aria-hidden="true"><defs><clipPath id="${id}"><path d="${TOOTH_D}"/></clipPath></defs>`+
+    `<g clip-path="url(#${id})"><rect x="0" y="${yd.toFixed(1)}" width="60" height="72" fill="#9FE1CB"/><rect x="0" y="${yc.toFixed(1)}" width="60" height="${(yd-yc).toFixed(1)}" fill="#1D9E75"/></g>`+
+    `<path d="${TOOTH_D}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>${label?`<text x="30" y="34" class="ppc">${label}</text>`:''}</svg>`};
+const progOf=p=>{const w=(DATA.people||[]).findIndex(x=>x.n===p.name);return (DATA.prog||[]).filter(r=>r[0]===w)};
+const progRender=(p,box)=>{const w=(DATA.people||[]).findIndex(x=>x.n===p.name);
+  progOf(p).forEach(([,t,dg,cl])=>{const pc=progPc(dg,cl),d=document.createElement('div');d.className='prog cur';
+    d.innerHTML=toothSvg('tc'+w+'_'+t,dg,cl,'ptooth')+'<div class="ptx"></div>';
     const tx=d.querySelector('.ptx'),P=(c,s)=>{const e=document.createElement('p');if(c)e.className=c;e.textContent=s;tx.append(e);return e};
-    // новичку — на «вы»: «Вы исследовали свой зуб на N%»; остальным — «Зуб N исследован на N%» и счётчики
-    P('pbig',cur?(t==='все'?`Все зубы исследованы на ${pc}%`:`Зуб ${t} исследован на ${pc}%`):`Вы исследовали свой зуб на ${pc}%`);
-    if(cur||cl>=CALN)P(null,(dg>=6?'диагностика пройдена':`диагностика ${dg} / 6`)+` · калибровки ${cl} / ${CALN}`);
+    P('pbig',t==='все'?`Все зубы исследованы на ${pc}%`:`Зуб ${t} исследован на ${pc}%`);
+    P(null,(dg>=6?'диагностика пройдена':`диагностика ${dg} / 6`)+` · калибровки ${cl} / ${CALN}`);
     if(cl>=CALN){const b=document.createElement('button');b.type='button';b.className='pbtn';b.textContent='Открыть портрет зуба';
       b.onclick=()=>{const s=box.querySelector('.sum');if(s){s.scrollIntoView({behavior:'smooth',block:'center'});s.classList.add('flash');setTimeout(()=>s.classList.remove('flash'),1500)}};tx.append(b)}
-    // новичок (статус «после_диагностики»): процент → призыв пройти 49 калибровок → приглашение → номер зуба, точка А, точка Б, триггер
-    else if(!cur){P(null,`Чтобы продолжить исследование, пройдите все ${CALN} исследовательских калибровок и получите портрет своего зуба`);
-      const a=document.createElement('a');a.className='pbtn';a.href=HEAL_URL;a.target='_blank';a.rel='noopener';a.textContent='Вы приглашаетесь в «Исцеление отношений»';tx.append(a);
-      P('nv','15 минут в день · подписка от месяца · можно с перерывами');
-      const f=kt[t]||[];[['Зуб',t==='все'?'все зубы':t],['Точка А',f[1]],['Точка Б',f[2]],['Триггер',f[0]]].forEach(([l,v])=>{const e=P(null,'');e.append(Object.assign(document.createElement('b'),{textContent:l+': '}),v&&!/^уточн/i.test(v)?soft(v):'—')})}
     box.append(d)})};
+/* Карточка новичка (статус «после_диагностики», по рисунку владельца 04.12): имени нет; слева зуб с процентом,
+   призыв пройти 49 калибровок и блок приглашения (вариант 6); справа на площадке — сцена между точкой Б и точкой А (newbScene). */
+const INV={
+  1:['Кнопка-приглашение',b=>{b.append(btn('Вы приглашаетесь в «Исцеление отношений»'),pp('nv','15 минут в день · подписка от месяца · можно с перерывами'))}],
+  2:['Путь из трёх шагов',b=>{const o=document.createElement('div');o.className='isteps';o.setAttribute('role','list');
+    [['✓','Диагностика','пройдена'],['49','Калибровок','по 15 минут в день'],['🦷','Портрет зуба','подсказки из точки Б']].forEach(([n,h,s],i)=>{const l=document.createElement('div');l.setAttribute('role','listitem');if(!i)l.className='done';
+      l.innerHTML='<i></i><span><b></b><small></small></span>';l.querySelector('i').textContent=n;l.querySelector('b').textContent=h;l.querySelector('small').textContent=s;o.append(l)});
+    b.append(o,btn('Продолжить исследование'))}],
+  3:['Пригласительный билет',b=>{const t=document.createElement('div');t.className='iticket';
+    t.append(pp('itk','приглашение'),pp('ith','«Исцеление отношений»'),pp('nv','15 минут в день · подписка от месяца · можно с перерывами'),btn('Принять приглашение'));b.append(t)}],
+  4:['Пояснение «что такое калибровка»',b=>{const d=document.createElement('details');d.className='iwhat';
+    d.innerHTML='<summary>Что такое калибровка?</summary>';d.append(pp(null,'Короткий эфир с тренером: 15 минут разбираете одну ситуацию из жизни, где включается ваш зуб. Каждая калибровка закрашивает зуб ещё на 2%.'));
+    b.append(d,btn('Вы приглашаетесь в «Исцеление отношений»'))}],
+  5:['Три плашки формата',b=>{const r=document.createElement('div');r.className='ichips';['15 минут в день','подписка от месяца','можно с перерывами'].forEach(x=>r.append(pp(null,x)));
+    b.append(r,btn('Записаться в «Исцеление отношений»'))}],
+  6:['Про человечка справа',(b,t)=>{const g=document.createElement('div');g.className='iisl';
+    g.innerHTML=`<p class="iislh">Продолжить исследование ${!t||t==='все'?'зубов':'зуба '+t}:</p><ul><li>в групповом формате — <b>15 000 ₽/мес</b></li><li>в групповом формате + тренер — <b>70 000–100 000 ₽/мес</b></li></ul>`;
+    const row=document.createElement('div');row.className='ibtns';
+    row.append(Object.assign(document.createElement('a'),{className:'pbtn pbtn2',href:SERV_URL,target:'_blank',rel:'noopener',textContent:'Подробности'}),
+      Object.assign(document.createElement('a'),{className:'pbtn',href:'mailto:'+ADM_MAIL,textContent:'Записаться у администратора'}));
+    b.append(pp('iloop','Пока ваш персонаж ходит по одному и тому же маршруту: идёт к точке Б, но триггерящие его близкие отбрасывают его в точку А. Помоги своему персонажу перестать триггериться на близких и попасть в точку Б — приходи в работу с зубами и найди способ вернуть себя в точку Б.'),
+      g,Object.assign(document.createElement('div'),{className:'ibox'}));b.lastChild.append(row,pp('imail',ADM_MAIL))}]};
+const ADM_MAIL='psyteeth@gmail.com',SERV_URL='https://psyteeth.ru/#services';
+const pp=(c,s)=>{const e=document.createElement('p');if(c)e.className=c;e.textContent=s;return e};
+const btn=s=>Object.assign(document.createElement('a'),{className:'pbtn',href:HEAL_URL,target:'_blank',rel:'noopener',textContent:s});
+const INVQ=(location.search.match(/[?&]inv=(\w+)/)||[])[1];
+let INVN=6; // выбранный владельцем вариант блока приглашения
+/* Площадка новичка — по кадрам владельца. Справа плашки «т. Б» (вверху) и «т. А» (внизу), в центре маленькие
+   человечки-близкие (сколько их в диагностике; пока 3). Цикл:
+   1) новый день: наш у старта, «Какой хороший денёк, сейчас постараюсь и буду свободной» (путь не рисуется);
+   2) идёт к т. Б; чем ближе — тем крупнее близкие; почти у т. Б один из них симптомит («Не тут-то было!»), вместе с ним
+      мигает одна четверть зубной формулы, лицо нашего меняется;
+   3) дугой уходит в т. А, близкие снова уменьшаются; «Так будет спокойнее», грустный;
+   4) медленно понизу возвращается к старту — и всё заново. Каждый раз симптомит другой и мигает другая четверть. */
+let NB=null;const NBX=1.7,NBTQ=(location.search.match(/[?&]nbt=(\d+)/)||[])[1]; // во сколько раз вырастают близкие у т. Б
+const newbStop=()=>{if(!NB)return;cancelAnimationFrame(NB.raf);NB.ro.disconnect();NB.el.remove();NB=null;document.body.classList.remove('newb')};
+// геометрия: старт P, поворот T (не доходя до т. Б), т. А; три отрезка пути; плашки [x,y,w,h]; близкие C; пузыри
+const NBG=narrow=>narrow
+  ?{w:400,h:520,P:[80,300],T:[210,170],A:[330,420],S:['M80 300C120 262 165 210 210 170','M210 170C268 120 352 140 356 225C360 300 345 370 330 420','M330 420C270 455 190 470 140 452C88 434 62 370 80 300'],
+    C:[[180,378],[215,362],[250,380]],c1:[112,138,196,108],c2:[318,288,150,64]}
+  :{w:640,h:480,P:[130,300],T:[320,178],A:[520,362],S:['M130 300C180 268 260 220 320 178','M320 178C390 128 500 138 522 215C538 270 530 330 520 362','M520 362C465 420 350 458 250 442C170 430 118 372 130 300'],
+    C:[[290,334],[330,318],[370,336]],c1:[122,140,196,108],c2:[545,226,150,64],BB:[430,14,200,70],BA:[430,396,200,70]};
+const nbWrap=(t,n)=>{const out=[];let cur='';t.split(' ').forEach(w=>{if(cur&&(cur+' '+w).length>n){out.push(cur);cur=w}else cur=cur?cur+' '+w:w});if(cur)out.push(cur);return out};
+// пузырь: облако (мысль) или звезда (крик); хвостик к голове [tx,ty]
+const nbBubble=(cls,[cx,cy,w,h],lines,spiky)=>{const rx=w/2,ry=h/2,N=spiky?18:11,pts=[];
+  for(let i=0;i<N*(spiky?2:1);i++){const a=i/(N*(spiky?2:1))*Math.PI*2,r=spiky&&i%2?.8:1;pts.push([cx+Math.cos(a)*rx*r,cy+Math.sin(a)*ry*r])}
+  const f=v=>v.toFixed(1);let d=`M${f(pts[0][0])} ${f(pts[0][1])}`;
+  pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];if(spiky)d+=`L${f(q[0])} ${f(q[1])}`;else{const r=Math.hypot(q[0]-p[0],q[1]-p[1])/2;d+=`A${f(r)} ${f(r)} 0 0 1 ${f(q[0])} ${f(q[1])}`}});
+  const lh=17,y0=cy-(lines.length-1)*lh/2;
+  return `<g class="nbbub ${cls}"><path class="nbtail"/><path d="${d}Z"/>`+lines.map((l,i)=>`<text x="${cx}" y="${(y0+i*lh).toFixed(1)}">${l.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</text>`).join('')+'</g>'};
+const nbTail=(g,[cx,cy,w,h],[tx,ty])=>{const a=Math.atan2(ty-cy,tx-cx),bx=cx+Math.cos(a)*w*.3,by=cy+Math.sin(a)*h*.3,px=-Math.sin(a)*9,py=Math.cos(a)*9;
+  g.querySelector('.nbtail').setAttribute('d',`M${(bx+px).toFixed(1)} ${(by+py).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}L${(bx-px).toFixed(1)} ${(by-py).toFixed(1)}Z`)};
+const nbMan=(cls,face)=>`<g class="${cls}"><path class="nbd" d="M0 -44V0M-12 -22H12M-15 0H15"/><text class="nbe" y="-62">${face}</text></g>`;
+// «буду свободной»: прилагательное из т. Б в творительный падеж; иначе — «дойду до точки Б»
+const nbGoal=b=>{const w=b.trim();if(!/^[а-яё-]+$/i.test(w))return 'дойду до точки Б';
+  const r=[[/ая$/,'ой'],[/яя$/,'ей'],[/ый$/,'ым'],[/ой$/,'ым'],[/ий$/,'им']].find(([re])=>re.test(w));return r?'буду '+w.replace(r[0],r[1]):'дойду до точки Б'};
+const newbScene=(p,f)=>{if(NB&&NB.p===p.name)return;newbStop();document.body.classList.add('newb');
+  const el=document.createElement('div');el.className='nbs';el.setAttribute('aria-hidden','true');A.append(el);
+  const narrow=A.clientWidth<600,G=NBG(narrow),short=x=>x&&!/^уточн/i.test(x)?soft(x).replace(/\s*\(.*$/,'').trim():'—';
+  const tB=short(f[2]),tA=short(f[1]),CF0=['😎','😒','🙂'];
+  const say1=nbWrap('Какой хороший денёк, сейчас постараюсь и '+nbGoal(tB),15);
+  el.innerHTML=`<svg preserveAspectRatio="xMidYMid meet" viewBox="0 0 ${G.w} ${G.h}">`+
+    G.S.map(d=>`<path class="nbseg" d="${d}"/>`).join('')+
+    G.C.map((c,i)=>`<g class="nbcw">${nbMan('nbc',CF0[i])}</g>`).join('')+`<g class="nbmw">${nbMan('nbm','😀')}</g>`+
+    nbBubble('nbq1',G.c1,say1)+nbBubble('nbq2',G.c2,['Так будет','спокойнее'])+nbBubble('nbq3',[0,0,128,72],['Не тут-то','было!'],true)+
+    `</svg><div class="nbbox nbB"></div><div class="nbbox nbA"></div>`;
+  const svg=el.querySelector('svg'),lB=el.querySelector('.nbB'),lA=el.querySelector('.nbA');lB.textContent='т. Б: '+tB;lA.textContent='т. А: '+tA;
+  // плашки: на широкой — по геометрии справа; на узкой — сверху и снизу во всю ширину, сцена между ними
+  const place=()=>{const W=el.clientWidth;el.classList.toggle('nbtb',narrow);
+    if(narrow)return;const H=el.clientHeight,k=Math.min(W/G.w,H/G.h),ox=(W-G.w*k)/2,oy=(H-G.h*k)/2;
+    [[lB,G.BB,0],[lA,G.BA,1]].forEach(([l,[x,y,w,h],bot])=>{l.style.left=(ox+x*k)+'px';l.style.width=(w*k)+'px';l.style.minHeight=(h*k)+'px';
+      l.style.top=(bot?oy+(y+h)*k-l.offsetHeight:oy+y*k)+'px'})};
+  const ro=new ResizeObserver(place);ro.observe(el);place();
+  const segs=[...el.querySelectorAll('.nbseg')],lens=segs.map(s=>s.getTotalLength()),mw=el.querySelector('.nbmw'),face=mw.querySelector('.nbe');
+  const cws=[...el.querySelectorAll('.nbcw')],q1=el.querySelector('.nbq1'),q2=el.querySelector('.nbq2'),q3=el.querySelector('.nbq3');
+  nbTail(q1,G.c1,[G.P[0]+6,G.P[1]-80]);nbTail(q2,G.c2,[G.A[0]+4,G.A[1]-80]);
+  const gc=G.C.reduce((a,c)=>[a[0]+c[0]/G.C.length,a[1]+c[1]/G.C.length],[0,0]);
+  const crowd=s=>cws.forEach((g,i)=>{const [x,y]=G.C[i],px=gc[0]+(x-gc[0])*s,py=gc[1]+(y-gc[1])*s;g.setAttribute('transform',`translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${(.5*s).toFixed(3)})`)});
+  const at=(i,x)=>{const q=segs[i].getPointAtLength(x*lens[i]);mw.setAttribute('transform',`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})`)};
+  const show=(i)=>segs.forEach((s,j)=>s.classList.toggle('on',j===i));
+  const mood=m=>{if(NB.m!==m){NB.m=m;face.textContent=m}};
+  NB={el,p:p.name,raf:0,ro,m:'',k:0,q:0,sym:-1};
+  const reset=()=>{cws.forEach((g,i)=>g.querySelector('.nbe').textContent=CF0[i]);q3.classList.remove('on');NB.sym=-1};
+  crowd(1);at(0,0);mood('😀');q1.classList.add('on');show(0);
+  if(RM)return;
+  const QS=['1','2','4','3'],eio=x=>x<.5?2*x*x:1-(-2*x+2)**2/2,sm=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
+  const symptom=now=>{const i=NB.k++%cws.length,g=cws[i];NB.sym=i;NB.symT=now;g.querySelector('.nbe').textContent='😱';
+    const [x,y]=G.C[i],px=gc[0]+(x-gc[0])*NBX,hy=gc[1]+(y-gc[1])*NBX-62*.5*NBX,bx=Math.min(G.w-68,Math.max(68,px+(i?92:-92))),box=[bx,hy-34,128,72];
+    q3.setAttribute('transform',`translate(${box[0]} ${box[1]})`);nbTail(q3,[0,0,128,72],[px-box[0]+(i?14:-14),hy-box[1]]);q3.classList.add('on');
+    const qd=QS[NB.q++%4];document.querySelectorAll('.tooth').forEach(t=>{if(t.dataset.f[0]===qd)flashTooth(t.dataset.f)})};
+  const PH=[['wake',2600],['up',2800],['turn',500],['down',2200],['a',2800],['back',5200]];let ph=0,t0=performance.now();
+  const tick=now=>{const [n,dur]=PH[ph],x=Math.min(1,(now-t0)/dur);
+    if(n==='wake'){at(0,0);mood('😀');q1.classList.toggle('on',x>.05);show(x>.35?0:-1);crowd(1)}
+    else if(n==='up'){q1.classList.remove('on');show(0);at(0,eio(x));crowd(1+(NBX-1)*eio(sm(x,.45,1)));if(x>=.8&&NB.sym<0)symptom(now);mood(x<.9?'😀':'😟')}
+    else if(n==='turn'){at(0,1);show(1);mood('😟');crowd(NBX)}
+    else if(n==='down'){show(1);at(1,eio(x));mood('😟');if(x>.45)q3.classList.remove('on');crowd(NBX-(NBX-1)*eio(sm(x,.5,1)));if(x>.7&&NB.sym>=0)reset()}
+    else if(n==='a'){show(-1);at(1,1);mood('😟');crowd(1);q2.classList.toggle('on',x>.1)}
+    else{q2.classList.remove('on');show(2);at(2,eio(x));mood(x<.85?'😕':'🙂')}
+    if(x>=1){ph=(ph+1)%PH.length;t0=now}};
+  // ?nbt=мс — неподвижный кадр через столько-то мс от начала цикла (для скриншотов)
+  if(NBTQ!=null){el.classList.add('nbstill');const s0=t0;for(let t=0;t<=+NBTQ;t+=40)tick(s0+t);
+    const dt=NB.symT>=0?s0+ +NBTQ-NB.symT:-1,red=dt>=0&&dt<2000&&Math.floor(dt/500)%2===0;document.body.classList.add('nbstillf');
+    if(!red)document.querySelectorAll('.tooth.flash').forEach(t=>t.classList.remove('flash'));return}
+  const step=now=>{if(!NB)return;tick(now);NB.raf=requestAnimationFrame(step)};
+  NB.raf=requestAnimationFrame(step)};
+const newbRender=(p,box,kt,[,t,dg,cl])=>{const w=(DATA.people||[]).findIndex(x=>x.n===p.name),pc=progPc(dg,cl),d=document.createElement('div');d.className='newb';
+  d.innerHTML=toothSvg('tn'+w,dg,cl,'ntooth',pc+'%')+'<div class="ptx"></div>';
+  const tx=d.querySelector('.ptx');
+  tx.append(pp('pbig',`Вы исследовали свой зуб на ${pc}%`),pp(null,`Чтобы продолжить исследование — пройдите все ${CALN} калибровок и получите портрет своего зуба с подсказками по отношениям и самореализации из точки Б`));
+  box.append(d);
+  const keys=INVQ==='all'?Object.keys(INV):[INV[INVQ]?INVQ:INVN];
+  keys.forEach(k=>{const b=document.createElement('div');b.className='inv';if(INVQ==='all')b.append(pp('invh',`Вариант ${k} · ${INV[k][0]}`));INV[k][1](b,t);box.append(b)});
+  newbScene(p,kt[t]||[])};
 const intenRender=(p,box)=>{const I=DATA.inten;if(!I||!I.m||!I.m.length)return;
   const w=(DATA.people||[]).findIndex(x=>x.n===p.name),row=(I.rows||[]).find(r=>r[0]===w),v=row?row[1]:I.m.map(()=>0);
   const pc=I.m.map((_,i)=>Math.round(100*v[i]/I.max[i])),L=pc.length-1,lv=v[L]?INTL.find(([t])=>pc[L]<t)[1]:'эфиров не было';
@@ -973,8 +1107,10 @@ const intenRender=(p,box)=>{const I=DATA.inten;if(!I||!I.m||!I.m.length)return;
 const cardRender=p=>{const box=PL.querySelector('.cardx'),{kt,sum}=cardOf(p);box.innerHTML='';
   const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
   const line=(lab,val)=>{const e=el('p');e.append(el('b',null,lab+': '),val?document.createTextNode(val):el('span','nv','—'));return e};
+  const nb=!p.bot&&progOf(p).find(r=>!r[4]);document.body.classList.toggle('newb',!!nb);if(!nb)newbStop();
+  if(nb)return newbRender(p,box,kt,nb);
   box.append(line('Имя',p.name));
-  if(!p.bot){progRender(p,box,kt);intenRender(p,box)}
+  if(!p.bot){progRender(p,box);intenRender(p,box)}
   const T=[...new Set([...teethOf(p),...Object.keys(kt)].map(String))].sort((x,y)=>(x==='все')-(y==='все')||x-y); // «все» (диагностика без номера) — в конце
   if(p.bot){box.append(el('p',null,'Приношу цитаты из разборов.'));return}
   box.append(el('p',null,null));box.lastChild.append(el('b',null,T.length?'Работает с зубами:':'Зуб пока не записан.'));
@@ -1008,7 +1144,7 @@ const enterFocus=p=>{stat.ev('человечек/'+p.name);if(curScene)curScene.
   if(sel)pick(sel);focus=p;fT=null;plOpen=false;C.hidden=true;plTab=storiesOf(p).length||!ATK.some(a=>a.who===p.name)?'life':'atk';
   document.body.classList.add('focus');p.el.classList.add('hero');p.lock=false;p.next=0;
   PL.hidden=false;markTeeth();plRender();$('.stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
-const exitFocus=()=>{if(!focus)return;if(curScene)curScene.stop();scene=false;queue=[];
+const exitFocus=()=>{if(!focus)return;if(curScene)curScene.stop();scene=false;queue=[];newbStop();
   focus.el.classList.remove('hero');focus=null;fT=null;document.body.classList.remove('focus');PL.hidden=true;markTeeth();
   act.forEach(o=>{if(!o.lock){o.next=0;target(o)}});kick(2500)};
 const tap=p=>{if(p.sad||p.bot)return;if(focus===p)return;enterFocus(p)};
