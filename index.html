@@ -522,6 +522,7 @@ const FACE={
   'зевок':'<path d="M12.5 6L17.5 5M27.5 6L22.5 5"/><path d="M13.5 10Q16 12 18.5 10M21.5 10Q24 12 26.5 10"/><ellipse cx="20" cy="18.5" rx="5" ry="5" style="fill:#1d1d1d"/>', // зевает: брови вверх, глаза закрыты, огромный рот
   'растерянный':'<path d="M12 7L17 7M23 5L28 7"/><circle cx="16" cy="11.5" r="1.6"/><circle cx="24" cy="11.5" r="1.6"/><path d="M14 19Q16 17 18 19T22 19T26 19"/>',
   'недовольный':'<path d="M12.5 8.5L18 9.5M27.5 8.5L22 9.5"/><circle cx="16" cy="12" r="1.5"/><circle cx="24" cy="12" r="1.5"/><path d="M15 20Q17.5 18.6 20 19.4T25 20.4"/><path d="M14.5 21.2L15.6 20.2M25.5 21.2L24.6 20.3"/>', // атака: поджатые губы, брови сведены
+  'офигел':'<path d="M12.5 7L17.5 5.5M27.5 7L22.5 5.5"/><circle cx="16" cy="11" r="2.2" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.2"/><circle cx="24" cy="11" r="2.2" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.2"/><circle cx="16" cy="11.4" r="1"/><circle cx="24" cy="11.4" r="1"/><ellipse class="open" cx="20" cy="19.5" rx="2.4" ry="3.2"/>', // атака: получил ответ — в шоке, рот открыт
   'тревожный':'<path d="M12.5 8L17.5 6M27.5 8L22.5 6"/><circle cx="16" cy="11" r="2" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.1"/><circle cx="24" cy="11" r="2" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.1"/><circle cx="16" cy="11.3" r=".9"/><circle cx="24" cy="11.3" r=".9"/><path d="M15 19.5Q17 18 19 19.5T23 19.5T26 19"/>', // атака: беспокоится, прикрывается
   'надменный':'<path d="M12.5 8.5H18M22 6.5L27.5 5"/><path d="M13.5 11.5H18.5M21.5 11.5H26.5"/><path d="M15 18.5Q21 20 26 16.5"/>', // атака: полуприкрытые глаза, бровь вверх, ухмылка
   'обиженный':'<path d="M13 7L18 8.6M27 7L22 8.6"/><path d="M14.5 11.8Q16 10.6 17.5 11.8M22.5 11.8Q24 10.6 25.5 11.8"/><path d="M16.5 19.5Q20 16.8 23.5 19.5"/><path d="M18.5 21.2Q20 22 21.5 21.2"/>', // глубоко обиженный: брови к переносице, глаза прикрыты, губы надуты
@@ -1211,8 +1212,11 @@ const attackScene=(A0,done)=>{const p=byNick(A0.who);if(!p||p.lock&&!focus)retur
     const teeth=A0.tooth==='челюсть'?jawTeeth():A0.tooth?[String(A0.tooth)]:[],pulse=()=>teeth.forEach(flashTooth);
     at(900,()=>{setFace(p,'грустный');say(s,txt,ms,'');if(teeth.length){pulse();blink=setInterval(pulse,2100)}});
     if(A0.after)at(900+ms*.6,()=>setFace(s,A0.after)); // after: атакующий, добившись своего, меняется в лице
-    at(900+ms+300,()=>{clearInterval(blink);s.sp=.00016;s.tx=side=='l'?-.14:1.14});
-    at(900+ms+3800,wrap);at(900+ms+4800,()=>{fin();done(3000)})};
+    // reply: участник отвечает — зубы отпускает, он улыбается (replyFace), атакующий получает лицо hitFace и уходит
+    const rTxt=A0.reply?String(A0.reply).replace(/\{имя\}/g,A0.who):'',rMs=rTxt?readMs(rTxt,'dialog')+2500:0,t1=900+ms+(rTxt?600+rMs:0);
+    if(rTxt)at(900+ms+600,()=>{clearInterval(blink);setFace(p,A0.replyFace||'улыбка');say(p,rTxt,rMs,'');setFace(s,A0.hitFace||'офигел')});
+    at(t1+300,()=>{clearInterval(blink);s.sp=.00016;s.tx=side=='l'?-.14:1.14});
+    at(t1+3800,wrap);at(t1+4800,()=>{fin();done(3000)})};
   const wrap=()=>{clearInterval(blink);A.classList.remove('scene-on');p.el.classList.remove('cast','fighter','talk');p.side=null;p.sp=sp0;setFace(p,'');s.el.classList.remove('cast');release([p])};
   const fin=()=>{ended=true;curScene=null;s.el.remove();if(P.includes(s))P.splice(P.indexOf(s),1)};
   go(0);
