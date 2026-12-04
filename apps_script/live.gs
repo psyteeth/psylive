@@ -129,15 +129,17 @@ function readInput_() {
     return { name: s.getName().replace(/\s+/g, ' ').trim().toUpperCase(), display: s.getDataRange().getDisplayValues() };
   });
   // ALIASES — второй файл проекта «Прозвища.gs» (шаблон apps_script/aliases.example.gs); его может не быть
-  var ptPeople = [], ptComm = [], ptCards = [];
+  var ptPeople = [], ptComm = [], ptCards = [], ptCal = [];
   if (CONFIG.PEOPLE_ID && CONFIG.PEOPLE_ID.indexOf('ВСТАВЬТЕ') < 0) {
     var pt = SpreadsheetApp.openById(CONFIG.PEOPLE_ID);
     var su = pt.getSheetByName('Участники'), sc = pt.getSheetByName('Коммуникации');
     if (su) ptPeople = su.getDataRange().getDisplayValues();
     if (sc) ptComm = sc.getDataRange().getDisplayValues();
     ptCards = cardsSheet_(pt).getDataRange().getDisplayValues();
+    var sk = pt.getSheetByName('Калибровки');
+    if (sk) ptCal = sk.getDataRange().getDisplayValues();
   }
-  return { ptPeople: ptPeople, ptComm: ptComm, ptCards: ptCards, msgs: msgs, champ: champ, months: months, current: cur, aliases: typeof ALIASES !== 'undefined' ? ALIASES : {},
+  return { ptPeople: ptPeople, ptComm: ptComm, ptCards: ptCards, ptCal: ptCal, msgs: msgs, champ: champ, months: months, current: cur, aliases: typeof ALIASES !== 'undefined' ? ALIASES : {},
     nicks: typeof NICKS !== 'undefined' ? NICKS : {}, exclude: typeof EXCLUDE !== 'undefined' ? EXCLUDE : [],
     names: people, hide: typeof HIDE !== 'undefined' ? HIDE : [], pinned: typeof PINNED !== 'undefined' ? PINNED : {}, merge: typeof MERGE !== 'undefined' ? MERGE : {},
     phraseKeep: typeof PHRASE_KEEP !== 'undefined' ? PHRASE_KEEP : [], phraseDrop: typeof PHRASE_DROP !== 'undefined' ? PHRASE_DROP : [] };
@@ -928,12 +930,10 @@ function buildLive_(inp, nowMs, salt, hash) {
       return t;
     };
     var F = CARD_COLS.slice(2, 12), byKey = {}, sumOf = {}, progOf = {};
-    // «Зуб исследован на N%»: диагностика — 6 колонок, калибровки — 4 колонки + всё правее «путь_роста» (или «портрет_зуба»)
-    // до «слова_восстановят» включительно. Клетка засчитана, если непустая и не «уточнить». На сайт — только счётчики.
+    // «Зуб исследован на N%»: диагностика — 6 колонок карточки; калибровки — 4 колонки ID карточки
+    // + разные «техники» из листа «Калибровки» по (ник_tg, зуб). Клетка засчитана, если непустая и не «уточнить». На сайт — только счётчики.
     var DIAG = ['триггер', 'точка_а', 'точка_б', 'все_сп', 'все_аж', 'очл'].map(function (k) { return CH[k]; }).filter(function (i) { return i != null; });
     var CAL = ['дофаминовая_id', 'опасная_id', 'зачем_зуб', 'залупа'].map(function (k) { return CH[k]; }).filter(function (i) { return i != null; });
-    var calFrom = [CH['путь_роста'], CH['портрет_зуба']].filter(function (i) { return i != null; })[0], calTo = CH['слова_восстановят'];
-    if (calFrom != null && calTo != null) for (var ci = calFrom + 1; ci <= calTo; ci++) if (CAL.indexOf(ci) < 0 && ci !== CH['портрет_зуба']) CAL.push(ci);
     var done = function (r, i) { var v = String(r[i] || '').trim(); return !!v && !/^уточн/i.test(v); };
     // со 2-й строки: строка подсказок (если есть) сама отсеется — её «@ник как в …» не совпадёт ни с кем;
     // бот-секретарь может создать вкладку без подсказок, и тогда данные начинаются со 2-й строки
@@ -957,6 +957,20 @@ function buildLive_(inp, nowMs, salt, hash) {
       DIAG.forEach(function (i) { if (done(r, i)) pg.d[i] = 1; });
       CAL.forEach(function (i) { if (done(r, i)) pg.c[i] = 1; });
     });
+    // лист «Калибровки»: 1-я строка — заголовки, 2-я — подсказки (её «ник» ни с кем не совпадёт), данные с 3-й
+    if (inp.ptCal && inp.ptCal.length > 1) {
+      var KH = {};
+      inp.ptCal[0].forEach(function (h, i) { KH[String(h).trim().toLowerCase()] = i; });
+      var kc = function (r, k) { var i = KH[k]; return i == null ? '' : String(r[i] || '').replace(/\s+/g, ' ').trim(); };
+      inp.ptCal.slice(1).forEach(function (r) {
+        var p = byUser(kc(r, 'ник_tg')), tq = kc(r, 'техника').toLowerCase();
+        if (!p || !p.show || !idx.has(p) || !tq || /^уточн/.test(tq)) return;
+        var w = idx.get(p), tooth = (kc(r, 'зуб').match(/\b[1-4][1-8]\b/) || [/^\s*вс[её]/i.test(kc(r, 'зуб')) ? 'все' : ''])[0];
+        if (!tooth) return;
+        var k = w + ':' + tooth, pg = progOf[k] || (progOf[k] = { w: w, tooth: tooth, cur: p.tableStatus !== 'после_диагностики', d: {}, c: {} });
+        pg.c['т:' + tq] = 1;
+      });
+    }
     // [номер, зуб, диагностика 0–6, калибровок 0–49, 0 = новичок (статус «после_диагностики»: пригласительная карточка), 1 = остальные]
     Object.keys(progOf).forEach(function (k) {
       var g = progOf[k];
