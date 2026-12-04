@@ -1002,7 +1002,7 @@ const INV={
     const row=document.createElement('div');row.className='ibtns';
     row.append(Object.assign(document.createElement('a'),{className:'pbtn pbtn2',href:SERV_URL,target:'_blank',rel:'noopener',textContent:'Подробности'}),
       Object.assign(document.createElement('a'),{className:'pbtn',href:'mailto:'+ADM_MAIL,textContent:'Записаться у администратора'}));
-    b.append(pp('iloop','Пока ваш персонаж ходит по одному и тому же маршруту: идёт к точке Б, но триггерящие его близкие отбрасывают его в точку А. Помоги своему персонажу перестать триггериться на близких и попасть в точку Б — приходи в работу с зубами и найди способ вернуть себя в точку Б.'),
+    b.append(pp('iloop','Пока ваш персонаж ходит по одному и тому же маршруту: идёт к точке Б, но триггерящие его близкие отбрасывают его в точку А. Помогите своему персонажу перестать триггериться на близких и попасть в точку Б — приходите в работу с зубами и найдите способ вернуть себя в точку Б.'),
       g,Object.assign(document.createElement('div'),{className:'ibox'}));b.lastChild.append(row,pp('imail',ADM_MAIL))}]};
 const ADM_MAIL='psyteeth@gmail.com',SERV_URL='https://psyteeth.ru/#services';
 const pp=(c,s)=>{const e=document.createElement('p');if(c)e.className=c;e.textContent=s;return e};
