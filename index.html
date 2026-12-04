@@ -1218,7 +1218,8 @@ const attackScene=(A0,done)=>{const p=byNick(A0.who);if(!p||p.lock&&!focus)retur
    двое ближайших подходят и стоят рядом, пока висит облачко. В сценку, на путь триггера и под чужие баблы не лезут. */
 let TOPICS=[],topicN=0,topicOn=false; // одна тема за раз
 fetch('data/topics.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(t=>{
-  TOPICS=(Array.isArray(t)?t:[]).map(x=>x&&{say:String(x.say||'').trim().slice(0,110),g:x.g=='ж'?'f':x.g=='м'?'m':''}).filter(x=>x&&x.say);
+  // who: ник персонажа — эту мысль думает только он (свои мысли персонажа, можно длиннее)
+  TOPICS=(Array.isArray(t)?t:[]).map(x=>x&&{who:String(x.who||'').trim(),say:String(x.say||'').trim().slice(0,x.who?180:110),g:x.g=='ж'?'f':x.g=='м'?'m':''}).filter(x=>x&&x.say);
   TOPICS.sort(()=>Math.random()-.5)}).catch(()=>{});
 const topicFree=o=>!o.lock&&!o.old&&!o.bot&&!o.sad&&!o.el.classList.contains('cast')&&!o.el.classList.contains('talk')&&!zoneHit(o)&&!nearTrig(o.x,o.y,o)&&!inAvoid(o.x,o.y);
 const topicOk=(x,y,o)=>!(zone&&x>zone.l&&x<zone.r&&y<zone.b)&&!nearTrig(x,y,o);
@@ -1229,7 +1230,8 @@ const topicTick=()=>{setTimeout(topicTick,6000+Math.random()*5000);
   if(topicOn||!TOPICS.length||focus||document.hidden||TRIG().length)return;
   const busy=scene||!!zone||AVOID.length>0; // идёт переписка: тема — только вдали, сзади и в стороне от неё
   const far=o=>!busy||o.y<.4&&!(zone&&o.x>zone.l-.08&&o.x<zone.r+.08);
-  const T=TOPICS[topicN%TOPICS.length],pool=act.filter(o=>topicFree(o)&&far(o)&&(!T.g||o.g==T.g));if(!pool.length)return;topicN++;
+  const T=TOPICS[topicN%TOPICS.length],pool=act.filter(o=>topicFree(o)&&far(o)&&(T.who?o.name===T.who:!T.g||o.g==T.g));
+  if(!pool.length){if(T.who&&!act.some(o=>o.name===T.who))topicN++;return}topicN++; // своя мысль ждёт, пока её хозяин свободен; нет его на сайте — дальше
   const p=pool[Math.random()*pool.length|0],ms=Math.max(13000,readMs(T.say,'dialog')+7000),sp0=p.sp,px=o=>Math.hypot((o.x-p.x)*AW,(o.y-p.y)*AH);
   topicOn=true;p.el.classList.remove('fadeT');p.el.classList.toggle('far',busy);const grp=[p];p.lock=true;p.sp=.000009;p.slowW=true;setFace(p,'задумчивый');say(p,T.say,ms,'think');
   const stroll=()=>{for(let k=0;k<8;k++){const x=Math.max(.06,Math.min(.94,p.x+(Math.random()<.5?-1:1)*(.04+Math.random()*.05))),y=Math.max(busy?0:.3,Math.min(busy?.4:.95,p.y+(Math.random()-.5)*.04));if(topicOk(x,y,p)){p.tx=x;p.ty=y;return}}p.tx=p.x;p.ty=p.y};
