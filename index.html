@@ -327,6 +327,53 @@ body.focus .allw{display:none}
     <div class="arena" id="arena"><div class="card" id="card" hidden></div></div>
   </div>
 </div>
+<!-- Универсальная женщина: собирательный образ всех участниц. Вход — еле заметная розовая точка среди серых (бывших) человечков. Набросок. -->
+<style>
+.uwdot{position:absolute;left:9%;top:92px;z-index:3;width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer}
+.uwdot::before{content:'';position:absolute;left:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#e46aa2;opacity:.28;transition:opacity .3s}
+.uwdot:hover::before,.uwdot:focus-visible::before{opacity:.7}
+.uw{position:fixed;inset:0;z-index:9999;display:grid;place-items:start center;overflow:auto;padding:16px;background:rgba(42,42,53,.35)}
+.uw[hidden]{display:none}
+.uwp{position:relative;box-sizing:border-box;width:min(980px,100%);padding:16px 18px 20px;border:2.5px solid var(--ink);border-radius:18px;background:var(--bg);color:var(--ink)}
+.uwx{position:absolute;right:10px;top:8px;width:40px;height:40px;border:0;background:none;font:700 26px/1 Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.uwh{margin:0 44px 2px 0;font:700 20px/1.2 Inter,system-ui,sans-serif}.uwsub{margin:0 0 8px;color:var(--mute);font-size:14px}
+.uwf{display:block;width:100%;height:auto}.uwf path{stroke:var(--ink);stroke-width:2.5;fill:var(--tooth,#fff)}.uwf .fl{fill:#e46aa2;stroke:none;opacity:.75}
+.uwf text{font:600 15px Inter,system-ui,sans-serif;fill:var(--mute);text-anchor:middle}.uwf .gum{stroke:var(--ink);stroke-width:2;opacity:.4}
+.uwg{display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1.25fr);grid-template-areas:"mk hero b" "mk hero a";gap:14px 16px;margin-top:12px;align-items:start}
+.uwmk{grid-area:mk;min-height:240px;padding:10px 12px;border:2px solid var(--ink);border-radius:12px}
+.uwmk h4{margin:0 0 6px;font:700 15px Inter,system-ui,sans-serif}.uwmk p{margin:0;color:var(--mute);font-size:14px}
+.uwhero{grid-area:hero;display:grid;justify-items:center;gap:10px;align-self:center}
+.uwhero svg{width:92px;height:auto}.uwhero svg *{stroke:var(--ink);stroke-width:2.5;fill:none;stroke-linecap:round}
+.uwpath{min-height:44px;padding:8px 14px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase;cursor:pointer}
+.uwpath.up{transform:rotate(-12deg)}.uwpath.dn{transform:rotate(12deg)}.uwpath[aria-pressed="true"]{background:#9FE1CB}.uwpath.dn[aria-pressed="true"]{background:#f3c9c4}
+.uwb{grid-area:b}.uwa{grid-area:a}
+.uwpt{margin:0 0 6px;font:700 17px Inter,system-ui,sans-serif}.uwpt span{font-weight:400}
+.uwch{display:flex;flex-wrap:wrap;gap:4px 6px;margin:0 0 8px;padding:0;list-style:none}.uwch li{padding:2px 8px;border:1.5px solid var(--ink);border-radius:10px;font-size:13px;line-height:1.35}
+.uwcl{margin:4px 0 2px;font:700 12px Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.uwcr{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:end}
+.uwm{position:relative;display:grid;justify-items:center;width:76px;padding-top:46px}
+.uwm svg{width:22px;height:auto}.uwm svg *{stroke:var(--c);stroke-width:3;fill:none;stroke-linecap:round}.uwm.dim{opacity:.55}
+.uwm b{font:600 11px/1.2 Inter,system-ui,sans-serif;text-align:center;color:var(--mute)}
+.uwm q{position:absolute;left:50%;top:0;box-sizing:border-box;width:100px;max-height:42px;overflow:hidden;margin-left:-50px;padding:3px 6px;border:1.5px solid var(--ink);border-radius:9px;background:var(--bub,#fff);font-size:11px;line-height:1.25;text-align:center;quotes:none;opacity:0;transition:opacity .5s}
+.uwm q.on{opacity:1}
+@media(max-width:700px){.uwg{grid-template-columns:minmax(0,1fr);grid-template-areas:"b" "hero" "a" "mk"}.uwhero{grid-auto-flow:column;align-items:center}.uwhero svg{width:60px}.uwmk{min-height:0}.uwp{padding:14px 12px 16px}}
+</style>
+<button class="uwdot" id="uwdot" type="button" aria-label="Универсальная женщина"></button>
+<div class="uw" id="uw" hidden role="dialog" aria-modal="true" aria-labelledby="uwh"><div class="uwp">
+  <button class="uwx" type="button" aria-label="Закрыть">×</button>
+  <h3 class="uwh" id="uwh">Универсальная женщина</h3><p class="uwsub"></p>
+  <svg class="uwf" role="img"></svg>
+  <div class="uwg">
+    <section class="uwmk" aria-live="polite"><h4>Маркеры пути</h4><p>Выберите путь: героя или лоха.</p></section>
+    <div class="uwhero">
+      <button class="uwpath up" type="button" data-w="b" aria-pressed="false">Путь героя</button>
+      <svg viewBox="0 0 40 84" aria-hidden="true"><circle cx="20" cy="14" r="12"/><path d="M15 12v.5M25 12v.5M14 18q6 5 12 0M20 26V77M9 50H31M7 77H33"/></svg>
+      <button class="uwpath dn" type="button" data-w="a" aria-pressed="false">Путь лоха</button>
+    </div>
+    <section class="uwb"><p class="uwpt">т. Б: <span>суммарно</span></p><ul class="uwch"></ul><p class="uwcl">Все СП + ОЧЛ</p><div class="uwcr"></div></section>
+    <section class="uwa"><p class="uwpt">т. А: <span>суммарно</span></p><ul class="uwch"></ul><p class="uwcl">Все АЖ</p><div class="uwcr"></div></section>
+  </div>
+</div></div>
 <script>
 {
 const $=s=>document.querySelector(s), rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -1474,6 +1521,60 @@ const nk=s=>String(s||'').normalize('NFD').replace(/\u0301/g,'').normalize('NFC'
 function openHashP(){const m=location.hash.match(/^#p=(.+)$/);if(!m||!P.length)return;let n;try{n=nk(decodeURIComponent(m[1]))}catch(e){return}
   const p=P.find(x=>!x.bot&&nk(x.name)===n);if(p&&p.el&&focus!==p)enterFocus(p)}
 addEventListener('hashchange',openHashP);
+/* Универсальная женщина (разметка и стили — перед этим скриптом) */
+(()=>{
+const FULL=10; // калибровок по зубу у всех женщин — зуб заполнен
+// роли, которые можно показывать: только они попадают в подписи толпы (имена и ники из таблицы на сайт не идут)
+const ROLES=['бывший муж','мама','папа','батя','отец','муж','свекровь','свекор','сестра','брат','бабушка','дедушка','тетя','дядя','начальник','начальница','сын','сыновья','дочь','мужики','мужчины','женщины','подруги','коллеги','одноклассники','учительница','врач'];
+const roleIn=s=>{const t=String(s||'').toLowerCase().replace(/ё/g,'е'),out=[];ROLES.forEach(r=>{if(t.includes(r)&&!out.some(o=>o.includes(r)))out.push(r)});return out};
+const ok=s=>s&&!/^уточнить/i.test(s.trim());
+const head=s=>String(s||'').split(/[(:;—]/)[0].replace(/\s+/g,' ').trim().replace(/[,.]$/,'').slice(0,48);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=$('#uw'),dot=$('#uwdot');
+$('#arena').append(dot);
+const women=()=>{const ppl=DATA.people||[],f=new Set();ppl.forEach((p,i)=>{if(p.g==='f')f.add(i)});return f};
+const formula=cnt=>{let s=`<line class="gum" x1="4" x2="${TW-4}" y1="30" y2="30"/><line class="gum" x1="4" x2="${TW-4}" y1="234" y2="234"/>`;
+  const one=(f,X,y0,low)=>{const w=WD[f%10],k=Math.min(cnt[f]||0,FULL),h=H*k/FULL,id='uwc'+f,tr=`translate(${X},${y0})${low?' scale(1,-1)':''}`;
+    // заливка от кончика коронки к десне
+    const ry=low?y0-H:y0+H-h;
+    return `<clipPath id="${id}"><path transform="${tr}" d="${shape(f%10,w)}"/></clipPath><path transform="${tr}" d="${shape(f%10,w)}"/>`+
+      (h?`<rect class="fl" clip-path="url(#${id})" x="${X}" y="${ry}" width="${w}" height="${h}"/>`:'')+
+      `<text x="${X+w/2}" y="${low?y0+26:y0-8}">${f}</text>`+(cnt[f]?`<text x="${X+w/2}" y="${low?y0-H-10:y0+H+20}" style="font-size:13px">${Math.min(cnt[f],FULL)}/${FULL}</text>`:'')};
+  s+=UP.map((f,i)=>one(f,xs[i],30,0)).join('')+LO.map((f,i)=>one(f,xs[i],234,1)).join('');return s};
+const fig=c=>`<svg viewBox="0 0 40 84" aria-hidden="true" style="--c:${c}"><circle cx="20" cy="14" r="11"/><path d="M20 26V77M9 50H31M7 77H33"/></svg>`;
+const crowd=(el,list,dim)=>{el.innerHTML=list.map(m=>`<div class="uwm${dim?' dim':''}" style="--c:${m.c}">${''}<q></q>${fig(m.c)}<b>${esc(m.r)}</b></div>`).join('')||'<p class="uwsub">пока пусто — добавится</p>';
+  [...el.children].forEach((d,i)=>{d._ph=list[i]?.ph||[]})};
+let timer=0;
+const talk=()=>{const ms=[...box.querySelectorAll('.uwm')].filter(m=>m._ph.length);if(!ms.length)return;
+  const m=ms[Math.random()*ms.length|0],q=m.querySelector('q');box.querySelectorAll('.uwm q.on').forEach(x=>x.classList.remove('on'));
+  q.textContent=m._ph[Math.random()*m._ph.length|0];q.classList.add('on')};
+const open=()=>{const W=women(),cnt={};let tot=0;
+  (DATA.prog||[]).forEach(([w,t,,cl])=>{if(W.has(w)&&/^[1-4][1-8]$/.test(t)&&cl>0){cnt[t]=(cnt[t]||0)+cl;tot+=Math.min(cl,FULL)}});
+  const done=Object.values(cnt).reduce((a,v)=>a+Math.min(v,FULL),0);
+  box.querySelector('.uwsub').textContent=`Собирательный образ всех участниц. Исследовано ${done} из ${32*FULL} калибровок: зуб заполняется, когда по нему ${FULL} калибровок.`;
+  const F=box.querySelector('.uwf');F.setAttribute('viewBox',`0 0 ${TW} 266`);F.setAttribute('aria-label',`Зубная формула: исследовано ${done} из ${32*FULL}`);F.innerHTML=formula(cnt);
+  const cards=(DATA.cards||[]).filter(c=>W.has(c[0])),fx=c=>c[2]||[];
+  const chips=(sel,arr)=>{const u=[...new Set(arr.filter(ok).map(head).filter(Boolean))];box.querySelector(sel+' .uwch').innerHTML=u.map(s=>`<li>${esc(s)}</li>`).join('')||'<li>пока пусто</li>'};
+  chips('.uwb',cards.map(c=>fx(c)[2]));chips('.uwa',cards.map(c=>fx(c)[1]));
+  // СП: роли из «Коммуникаций» участниц (с их фразами) + из «все_СП»; ОЧЛ — одна фигурка со своей фразой
+  const sp={};const addR=(r,ph,c)=>{(sp[r]=sp[r]||{r,c,ph:[]});if(ph)sp[r].ph.push(ph)};
+  (DATA.comm||[]).filter(c=>W.has(c[0])).forEach(c=>roleIn(c[1]).forEach(r=>addR(r,head(c[3])||'',/мама|сестра|свекровь|тет|бабушк|дочь|женщин|подруг|начальниц/.test(r)?'#e46aa2':'#4a86e8')));
+  cards.forEach(c=>roleIn(fx(c)[3]).forEach(r=>addR(r,'',/мама|сестра|свекровь|тет|бабушк|дочь|женщин|подруг/.test(r)?'#e46aa2':'#4a86e8')));
+  const spL=Object.values(sp).slice(0,12),och=cards.map(c=>fx(c)[5]).filter(ok).map(s=>head(s.replace(/^[^—]*%[^—]*—\s*/,'')));
+  if(och.length)spL.push({r:'ОЧЛ',c:'#8a7fd0',ph:och});
+  crowd(box.querySelector('.uwb .uwcr'),spL,false);
+  const aj={};cards.forEach(c=>roleIn(fx(c)[4]).concat(roleIn(fx(c)[0])).forEach(r=>{aj[r]=aj[r]||{r,c:'#9aa3b5',ph:[]}}));
+  const rx=(DATA.react||[]).filter(s=>s.length<60&&!/@/.test(s));Object.values(aj).forEach(m=>{for(let i=0;i<4&&rx.length;i++)m.ph.push(rx[Math.random()*rx.length|0])});
+  crowd(box.querySelector('.uwa .uwcr'),Object.values(aj).slice(0,12),true);
+  box.hidden=false;box.querySelector('.uwx').focus();clearInterval(timer);talk();timer=setInterval(talk,2600)};
+const close=()=>{box.hidden=true;clearInterval(timer);dot.focus()};
+dot.addEventListener('click',open);box.querySelector('.uwx').addEventListener('click',close);
+box.addEventListener('click',e=>{if(e.target===box)close()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)close()});
+const MK={b:['Путь героя','Маркеры появятся позже: что она делает и говорит, когда идёт в т. Б, и как на это реагируют СП и ОЧЛ.'],
+  a:['Путь лоха','Маркеры появятся позже: что она делает и говорит, когда идёт в т. А, и как на это реагируют АЖ.']};
+box.querySelectorAll('.uwpath').forEach(b=>b.addEventListener('click',()=>{const w=b.dataset.w;box.querySelectorAll('.uwpath').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  const mk=box.querySelector('.uwmk');mk.querySelector('h4').textContent='Маркеры пути — '+MK[w][0].toLowerCase();mk.querySelector('p').textContent=MK[w][1]}));
+})();
 }
 /* «Статистика»: читаем файлы сайта расписания; если не загрузились, кнопки нет */
 {
