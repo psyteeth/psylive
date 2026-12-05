@@ -1103,7 +1103,17 @@ const intenRender=(p,box)=>{const I=DATA.inten;if(!I||!I.m||!I.m.length)return;
   d.querySelector('.iv').textContent=`${pc[L]}% · ${lv}`;
   const bar=d.querySelector('.ibar');bar.setAttribute('aria-valuenow',pc[L]);bar.setAttribute('aria-label','Интенсивность '+pc[L]+'%');bar.firstChild.style.left=pc[L]+'%';
   d.lastChild.textContent=[`${I.m[L]}: ${v[L]} из ${I.max[L]} эфиров`,...pc.slice(0,L).map((x,i)=>`${I.m[i]} ${x}%`).reverse()].join(' · ');
-  box.append(d)};
+  minsRender(w,d);box.append(d)};
+/* Минуты (live.json: mins = {m: [месяцы inten + текущий], start, rows: [номер, [[эфиров, СР, сек по зубу, сек не по зубу, сек не определено], …]]}).
+   Запись на эфир = 15 мин; СР — голосовые от 5 мин из лога бота ИО. Строки: последний полный месяц и текущий (если в нём есть СР). */
+const minsRender=(w,d)=>{const M=DATA.mins;if(!M||!M.m||!M.m.length)return;const row=(M.rows||[]).find(r=>r[0]===w);if(!row)return;
+  const mn=s=>Math.round(s/60),C=M.m.length-1,L=C-1;
+  const txt=i=>{const c=row[1][i];if(!c)return'';const[ef,n,st,sn,su]=c,sr=mn(st+sn+su),out=[];
+    if(ef)out.push(`эфиры ${ef*15} мин`);
+    if(n)out.push(`СР ${n} · ${sr} мин`+(st+sn?` (по зубу ${mn(st)}, не по зубу ${mn(sn)})`:''));
+    if(ef&&n)out.push(`всего ${ef*15+sr} мин`);
+    return out.length?`${M.m[i]}${i===C?' (идёт)':''}: `+out.join(' · '):''};
+  [L,C].filter(i=>i>=0&&(i<C||row[1][i][1])).map(txt).filter(Boolean).forEach(t=>{const p=document.createElement('p');p.className='nv';p.textContent=t;d.append(p)})};
 const cardRender=p=>{const box=PL.querySelector('.cardx'),{kt,sum}=cardOf(p);box.innerHTML='';
   const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
   const line=(lab,val)=>{const e=el('p');e.append(el('b',null,lab+': '),val?document.createTextNode(val):el('span','nv','—'));return e};
