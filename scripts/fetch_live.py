@@ -27,7 +27,7 @@ TOOTH_RE = re.compile(r"^[1-4][1-8]$")
 CARD_TOOTH_RE = re.compile(r"^(?:[1-4][1-8]|все)$")  # в карточках и prog: «все» — диагностика без номера зуба
 UPDATED_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$")
 BAD_TEXT_RE = re.compile(r"https?:|www\.|@\w|#|\d{5,}")
-STATS_KEYS = {"blocks", "comm", "table_people", "efir_unmatched", "efir_ambiguous", "reports", "reports_matched", "point_b", "point_b_matched", "zub_msgs", "self_teeth", "nick_teeth", "cards", "inten"}
+STATS_KEYS = {"blocks", "comm", "table_people", "efir_unmatched", "efir_ambiguous", "reports", "reports_matched", "point_b", "point_b_matched", "zub_msgs", "self_teeth", "nick_teeth", "cards", "inten", "mins"}
 MONTH3_RE = re.compile(r"янв|фев|мар|апр|май|июн|июл|авг|сен|окт|ноя|дек")
 
 
@@ -195,6 +195,25 @@ def clean(raw, pools):
                 or not all(isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= imax[j] for j, v in enumerate(x[1]))):
             raise Bad(f"inten.rows[{i}]")
         out_in.append([x[0], x[1]])
+    # минуты: {m: [месяцы inten.m + текущий], start: "yyyy-mm-dd" | "", rows: [[номер, [[эфиров, СР, сек по зубу, сек не по зубу, сек не определено], …]]]}
+    mins = raw.get("mins") or {"m": [], "start": "", "rows": []}
+    if not isinstance(mins, dict) or set(mins) != {"m", "start", "rows"}:
+        raise Bad("mins")
+    mm, mst, mrows = mins["m"], mins["start"], mins["rows"]
+    if (not isinstance(mm, list) or len(mm) > 4 or not all(isinstance(x, str) and MONTH3_RE.fullmatch(x) for x in mm)
+            or not isinstance(mst, str) or not re.fullmatch(r"(\d{4}-\d{2}-\d{2})?", mst)
+            or not isinstance(mrows, list) or len(mrows) > 400):
+        raise Bad("mins: месяцы")
+    out_mi = []
+    lim = (999, 2000, 10**6, 10**6, 10**6)
+    for i, x in enumerate(mrows):
+        if (not isinstance(x, list) or len(x) != 2 or not isinstance(x[0], int) or isinstance(x[0], bool)
+                or not 0 <= x[0] < len(out_people) or not isinstance(x[1], list) or len(x[1]) != len(mm)
+                or not all(isinstance(c, list) and len(c) == 5
+                           and all(isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= lim[k] for k, v in enumerate(c))
+                           for c in x[1])):
+            raise Bad(f"mins.rows[{i}]")
+        out_mi.append([x[0], x[1]])
     # исследованность зуба: [номер, зуб, диагностика 0–6, калибровок 0–49, в «Исцелении» 0/1] — только числа
     prog = raw.get("prog", [])
     if not isinstance(prog, list) or len(prog) > 400:
@@ -227,6 +246,7 @@ def clean(raw, pools):
         "cards": out_k,
         "sums": out_su,
         "inten": {"m": im, "max": imax, "rows": out_in},
+        "mins": {"m": mm, "start": mst, "rows": out_mi},
         "prog": out_pr,
         "react": [text_ok(x, 40, "react") for x in react],
         "bot": [text_ok(x, 130, "bot") for x in bot],

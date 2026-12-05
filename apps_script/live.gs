@@ -123,6 +123,9 @@ function readInput_() {
     var sv = st.getDataRange().getDisplayValues(), ni = sv.length ? sv[0].map(function (h) { return String(h).trim().toLowerCase(); }).indexOf('имя') : -1;
     if (ni >= 0) people = sv.slice(1).map(function (r) { return r[ni]; });
   }
+  // саморегуляции: лог бота ИО (одна строка = одна СР ≥ 5 мин) и дата начала лога (СР_Сводка!B1)
+  var srs = chats.getSheetByName('СР_Лог'), srsum = chats.getSheetByName('СР_Сводка');
+  var srLog = srs ? srs.getDataRange().getDisplayValues() : [], srStart = srsum ? String(srsum.getRange('B1').getDisplayValue() || '').trim() : '';
   var now = new Date();
   var cur = MONTHS[+Utilities.formatDate(now, CONFIG.TZ, 'M') - 1] + ' ' + Utilities.formatDate(now, CONFIG.TZ, 'yyyy');
   var months = SpreadsheetApp.openById(CONFIG.EFIRY_ID).getSheets().map(function (s) {
@@ -139,7 +142,7 @@ function readInput_() {
     var sk = pt.getSheetByName('Калибровки');
     if (sk) ptCal = sk.getDataRange().getDisplayValues();
   }
-  return { ptPeople: ptPeople, ptComm: ptComm, ptCards: ptCards, ptCal: ptCal, msgs: msgs, champ: champ, months: months, current: cur, aliases: typeof ALIASES !== 'undefined' ? ALIASES : {},
+  return { ptPeople: ptPeople, ptComm: ptComm, ptCards: ptCards, ptCal: ptCal, srLog: srLog, srStart: srStart, msgs: msgs, champ: champ, months: months, current: cur, aliases: typeof ALIASES !== 'undefined' ? ALIASES : {},
     nicks: typeof NICKS !== 'undefined' ? NICKS : {}, exclude: typeof EXCLUDE !== 'undefined' ? EXCLUDE : [],
     names: people, hide: typeof HIDE !== 'undefined' ? HIDE : [], pinned: typeof PINNED !== 'undefined' ? PINNED : {}, merge: typeof MERGE !== 'undefined' ? MERGE : {},
     phraseKeep: typeof PHRASE_KEEP !== 'undefined' ? PHRASE_KEEP : [], phraseDrop: typeof PHRASE_DROP !== 'undefined' ? PHRASE_DROP : [] };
@@ -247,7 +250,7 @@ function efirNames_(display) {
  */
 var WEEKDAYS = { 'ПН': 1, 'ВТ': 1, 'СР': 1, 'ЧТ': 1, 'ПТ': 1, 'СБ': 1, 'ВС': 1 };
 function efirGrid_(display) {
-  var weeks = [], day = '', tr = '', slots = {}, who = {}, max = 0;
+  var weeks = [], day = '', tr = '', slots = {}, who = {}, cnt = {}, max = 0;
   for (var h = 0; h < display.length && !weeks.length; h++) {
     display[h].forEach(function (v, c) { if (/НЕДЕЛЯ/i.test(v)) weeks.push(c); });
   }
@@ -263,11 +266,11 @@ function efirGrid_(display) {
       if (!slots[k]) { slots[k] = 1; max++; }
       String(row[c + 1] || '').split(',').forEach(function (p) {
         var n = norm_(p);
-        if (n && n.length >= 3 && !EFIR_JUNK.test(n) && !MAT.test(n)) (who[n] || (who[n] = {}))[k] = 1;
+        if (n && n.length >= 3 && !EFIR_JUNK.test(n) && !MAT.test(n)) { (who[n] || (who[n] = {}))[k] = 1; cnt[n] = (cnt[n] || 0) + 1; }
       });
     }
   });
-  return { max: max, who: who };
+  return { max: max, who: who, cnt: cnt };
 }
 
 // Разгрузочная версия: мат пишем полностью. Слово, запиканное в чате («п***ц», «х*йня», «за*бали»),
@@ -550,7 +553,7 @@ function buildLive_(inp, nowMs, salt, hash) {
   });
 
   // интенсивность: три последних полных месяца (текущий ещё идёт и записан наперёд — не берём)
-  var inten = { m: [], max: [], rows: [] }, intenOf = new Map();
+  var inten = { m: [], max: [], rows: [] }, intenOf = new Map(), intenKeys = [], slotsOf = new Map();
   (function () {
     var cur = inp.current.split(' '), mi = MONTHS.indexOf(cur[0]), y = +cur[1];
     for (var back = 3; back >= 1; back--) {
@@ -564,6 +567,7 @@ function buildLive_(inp, nowMs, salt, hash) {
       var g = efirGrid_(tab.display), col = inten.m.length, seen = new Map();
       if (!g.max) continue;
       inten.m.push(MONTHS[j].slice(0, 3).toLowerCase());
+      intenKeys.push(yy + '-' + ('0' + (j + 1)).slice(-2));
       inten.max.push(g.max);
       Object.keys(g.who).forEach(function (n) {
         efirParts(n).forEach(function (x) {
@@ -572,6 +576,9 @@ function buildLive_(inp, nowMs, salt, hash) {
           var s = seen.get(p) || {};
           Object.keys(g.who[n]).forEach(function (k) { s[k] = 1; });
           seen.set(p, s);
+          var sl = slotsOf.get(p) || [];
+          sl[col] = (sl[col] || 0) + (g.cnt[n] || 0);
+          slotsOf.set(p, sl);
         });
       });
       seen.forEach(function (s, p) {
@@ -989,6 +996,30 @@ function buildLive_(inp, nowMs, salt, hash) {
   });
   stats.inten = inten.rows.length;
 
+  // минуты: эфиры (запись = 15 мин) за месяцы inten.m и СР из «СР_Лог» за те же месяцы + текущий.
+  // mins = { m: [месяцы], start: 'yyyy-mm-dd' (с какого дня СР делятся на «по зубу / не по зубу»), rows: [номер, [[эфиров, СР, сек по зубу, сек не по зубу, сек не определено], …]] }
+  var curP = inp.current.split(' '), curKey = curP[1] + '-' + ('0' + (MONTHS.indexOf(curP[0]) + 1)).slice(-2);
+  var mins = { m: inten.m.concat([curP[0].slice(0, 3).toLowerCase()]), start: /^\d{4}-\d{2}-\d{2}$/.test(inp.srStart || '') ? inp.srStart : '', rows: [] };
+  var mKeys = intenKeys.concat([curKey]), minOf = new Map();
+  var cell5 = function (p) { var a = minOf.get(p); if (!a) { a = mKeys.map(function () { return [0, 0, 0, 0, 0]; }); minOf.set(p, a); } return a; };
+  slotsOf.forEach(function (sl, p) { if (!idx.has(p)) return; var a = cell5(p); sl.forEach(function (v, i) { a[i][0] = Math.min(v || 0, 999); }); });
+  if (inp.srLog && inp.srLog.length > 1) {
+    var SH = {};
+    inp.srLog[0].forEach(function (h, i) { SH[String(h).trim().toLowerCase()] = i; });
+    var sc = function (r, k) { var i = SH[k]; return i == null ? '' : String(r[i] || '').trim(); };
+    var seenSR = {};
+    inp.srLog.slice(1).forEach(function (r) {
+      var key = sc(r, 'ключ'), p = byUser(sc(r, 'username')), sec = parseInt(sc(r, 'секунды').replace(/\s/g, ''), 10), mi = mKeys.indexOf(sc(r, 'день_мск').slice(0, 7));
+      if (!p || !idx.has(p) || mi < 0 || !(sec >= 300) || (key && seenSR[key])) return;
+      if (key) seenSR[key] = 1;
+      var t = sc(r, 'метка').toLowerCase(), c = cell5(p)[mi];
+      c[1]++;
+      c[/^по зуб/.test(t) ? 2 : /^не по зуб/.test(t) ? 3 : 4] += Math.min(sec, 4 * 3600);
+    });
+  }
+  minOf.forEach(function (a, p) { if (a.some(function (c) { return c.some(Boolean); })) mins.rows.push([idx.get(p), a]); });
+  stats.mins = mins.rows.length;
+
   // реплики толпы: короткие ответы из чата («жесть», «ахахах», «ору»)
   var react = [], seenR = {};
   seq.slice().reverse().forEach(function (m) {
@@ -1024,6 +1055,7 @@ function buildLive_(inp, nowMs, salt, hash) {
     cards: cards,
     sums: sums,
     inten: inten,
+    mins: mins,
     prog: prog,
     solo: solo,
     react: react,
