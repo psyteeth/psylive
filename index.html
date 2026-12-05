@@ -348,7 +348,10 @@ body.focus .allw{display:none}
 .uwpath.up{transform:rotate(-12deg)}.uwpath.dn{transform:rotate(12deg)}.uwpath[aria-pressed="true"]{background:#9FE1CB}.uwpath.dn[aria-pressed="true"]{background:#f3c9c4}
 .uwb{grid-area:b}.uwa{grid-area:a}
 .uwpt{margin:0 0 6px;font:700 17px Inter,system-ui,sans-serif}.uwpt span{font-weight:400}
-.uwch{display:flex;flex-wrap:wrap;gap:4px 6px;margin:0 0 8px;padding:0;list-style:none}.uwch li{padding:2px 8px;border:1.5px solid var(--ink);border-radius:10px;font-size:13px;line-height:1.35}
+.uwcloud{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"w1 w2" "c c" "w3 w4";align-items:center;justify-items:center;gap:2px 8px;margin:0 0 10px;padding:10px 8px;border:2px solid var(--ink);border-radius:14px;background:var(--bub,#fff)}
+.uwcloud span{max-width:100%;overflow-wrap:anywhere;font:600 13px/1.2 Inter,system-ui,sans-serif;text-align:center;color:var(--mute)}.uwcloud .c{grid-area:c;padding:4px 0;font:800 24px/1.1 Inter,system-ui,sans-serif;color:var(--ink)}
+.uwcloud .w1{grid-area:w1;font-size:16px}.uwcloud .w2{grid-area:w2;font-size:15px}.uwcloud .w3{grid-area:w3;font-size:14px}.uwcloud .w4{grid-area:w4}
+.uwcloud.cb .c{color:#1D9E75}.uwcloud.ca .c{color:#d2452f}
 .uwcl{margin:4px 0 2px;font:700 12px Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
 .uwcr{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:end}
 .uwm{position:relative;display:grid;justify-items:center;width:76px;padding-top:46px}
@@ -370,8 +373,8 @@ body.focus .allw{display:none}
       <svg viewBox="0 0 40 84" aria-hidden="true"><circle cx="20" cy="14" r="12"/><path d="M15 12v.5M25 12v.5M14 18q6 5 12 0M20 26V77M9 50H31M7 77H33"/></svg>
       <button class="uwpath dn" type="button" data-w="a" aria-pressed="false">Путь лоха</button>
     </div>
-    <section class="uwb"><p class="uwpt">т. Б: <span>суммарно</span></p><ul class="uwch"></ul><p class="uwcl">Все СП + ОЧЛ</p><div class="uwcr"></div></section>
-    <section class="uwa"><p class="uwpt">т. А: <span>суммарно</span></p><ul class="uwch"></ul><p class="uwcl">Все АЖ</p><div class="uwcr"></div></section>
+    <section class="uwb"><p class="uwpt">т. Б: <span>облако слов</span></p><div class="uwcloud cb"></div><p class="uwcl">Все СП + ОЧЛ</p><div class="uwcr"></div></section>
+    <section class="uwa"><p class="uwpt">т. А: <span>облако слов</span></p><div class="uwcloud ca"></div><p class="uwcl">Все АЖ</p><div class="uwcr"></div></section>
   </div>
 </div></div>
 <script>
@@ -1523,6 +1526,8 @@ function openHashP(){const m=location.hash.match(/^#p=(.+)$/);if(!m||!P.length)r
 addEventListener('hashchange',openHashP);
 /* Универсальная женщина (разметка и стили — перед этим скриптом) */
 (()=>{
+// первое слово — в центре, крупно; остальные четыре — вокруг
+const UW_B=['охуенная','счастливая','сильная, всемогущая','уверенная','спокойная'],UW_A=['никчёмная','беспомощная','некрасивая','несчастная','тревожная'];
 const FULL=10; // калибровок по зубу у всех женщин — зуб заполнен
 // роли, которые можно показывать: только они попадают в подписи толпы (имена и ники из таблицы на сайт не идут)
 const ROLES=['бывший муж','мама','папа','батя','отец','муж','свекровь','свекор','сестра','брат','бабушка','дедушка','тетя','дядя','начальник','начальница','сын','сыновья','дочь','мужики','мужчины','женщины','подруги','коллеги','одноклассники','учительница','врач'];
@@ -1554,8 +1559,9 @@ const open=()=>{const W=women(),cnt={};let tot=0;
   box.querySelector('.uwsub').textContent=`Собирательный образ всех участниц. Исследовано ${done} из ${32*FULL} калибровок: зуб заполняется, когда по нему ${FULL} калибровок.`;
   const F=box.querySelector('.uwf');F.setAttribute('viewBox',`0 0 ${TW} 266`);F.setAttribute('aria-label',`Зубная формула: исследовано ${done} из ${32*FULL}`);F.innerHTML=formula(cnt);
   const cards=(DATA.cards||[]).filter(c=>W.has(c[0])),fx=c=>c[2]||[];
-  const chips=(sel,arr)=>{const u=[...new Set(arr.filter(ok).map(head).filter(Boolean))];box.querySelector(sel+' .uwch').innerHTML=u.map(s=>`<li>${esc(s)}</li>`).join('')||'<li>пока пусто</li>'};
-  chips('.uwb',cards.map(c=>fx(c)[2]));chips('.uwa',cards.map(c=>fx(c)[1]));
+  // облака т.А / т.Б: смыслы, которые чаще всего пишут женщины в диагностике («самое страшное» / «самое охуенное с зубом»), 129 ответов
+  const cloud=(sel,w)=>{box.querySelector(sel).innerHTML=w.map((x,i)=>`<span class="${i?'w'+i:'c'}">${esc(x)}</span>`).join('')};
+  cloud(".uwcloud.cb",UW_B);cloud(".uwcloud.ca",UW_A);
   // СП: роли из «Коммуникаций» участниц (с их фразами) + из «все_СП»; ОЧЛ — одна фигурка со своей фразой
   const sp={};const addR=(r,ph,c)=>{(sp[r]=sp[r]||{r,c,ph:[]});if(ph)sp[r].ph.push(ph)};
   (DATA.comm||[]).filter(c=>W.has(c[0])).forEach(c=>roleIn(c[1]).forEach(r=>addR(r,head(c[3])||'',/мама|сестра|свекровь|тет|бабушк|дочь|женщин|подруг|начальниц/.test(r)?'#e46aa2':'#4a86e8')));
