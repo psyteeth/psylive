@@ -348,7 +348,7 @@ body.focus .allw{display:none}
 .uwpath.up{transform:rotate(-12deg)}.uwpath.dn{transform:rotate(12deg)}.uwpath[aria-pressed="true"]{background:#9FE1CB}.uwpath.dn[aria-pressed="true"]{background:#f3c9c4}
 .uwb{grid-area:b}.uwa{grid-area:a}
 .uwpt{margin:0 0 6px;font:700 17px Inter,system-ui,sans-serif}.uwpt span{font-weight:400}
-.uwcloud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"w1 w2 w3" "c c c" "w4 w5 w6";align-items:center;justify-items:center;gap:2px 8px;margin:0 0 10px;padding:10px 8px;border:2px solid var(--ink);border-radius:14px;background:var(--bub,#fff)}
+.uwcloud{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"w1 w2" "c c" "w3 w4";align-items:center;justify-items:center;gap:2px 8px;margin:0 0 10px;padding:10px 8px;border:2px solid var(--ink);border-radius:14px;background:var(--bub,#fff)}
 .uwcloud span{max-width:100%;overflow-wrap:anywhere;font:600 13px/1.2 Inter,system-ui,sans-serif;text-align:center;color:var(--mute)}.uwcloud .c{grid-area:c;padding:4px 0;font:800 24px/1.1 Inter,system-ui,sans-serif;color:var(--ink)}
 .uwcloud .w1{grid-area:w1;font-size:16px}.uwcloud .w2{grid-area:w2;font-size:16px}.uwcloud .w3{grid-area:w3;font-size:15px}.uwcloud .w4{grid-area:w4;font-size:14px}.uwcloud .w5{grid-area:w5}.uwcloud .w6{grid-area:w6}
 .uwcloud.cb .c{color:#1D9E75}.uwcloud.ca .c{color:#d2452f}
@@ -1527,8 +1527,8 @@ function openHashP(){const m=location.hash.match(/^#p=(.+)$/);if(!m||!P.length)r
 addEventListener('hashchange',openHashP);
 /* Универсальная женщина (разметка и стили — перед этим скриптом) */
 (()=>{
-// первое слово — в центре, крупно; остальные шесть — вокруг (по убыванию частоты)
-const UW_B=['охуенная','счастливая','всемогущая','целостная','уверенная','спокойная','свободная'],UW_A=['никчёмная','беспомощная','некрасивая','несчастная','тревожная','ненужная','виноватая'];
+// первое слово — в центре, крупно; остальные четыре — вокруг (по убыванию частоты)
+const UW_B=['охуенная','счастливая','всемогущая','целостная','уверенная'],UW_A=['никчёмная','беспомощная','некрасивая','несчастная','тревожная'];
 const FULL=10; // калибровок по зубу у всех женщин — зуб заполнен
 // роли, которые можно показывать: только они попадают в подписи толпы (имена и ники из таблицы на сайт не идут)
 const ROLES=['бывший муж','мама','папа','батя','отец','муж','свекровь','свекор','сестра','брат','бабушка','дедушка','тетя','дядя','начальник','начальница','сын','сыновья','дочь','мужики','мужчины','женщины','подруги','коллеги','одноклассники','учительница','врач'];
@@ -1560,7 +1560,7 @@ const open=()=>{const W=women(),cnt={};let tot=0;
   box.querySelector('.uwsub').textContent=`Собирательный образ всех участниц. Исследовано ${done} из ${32*FULL} калибровок: зуб заполняется, когда по нему ${FULL} калибровок.`;
   const F=box.querySelector('.uwf');F.setAttribute('viewBox',`0 0 ${TW} 266`);F.setAttribute('aria-label',`Зубная формула: исследовано ${done} из ${32*FULL}`);F.innerHTML=formula(cnt);
   const cards=(DATA.cards||[]).filter(c=>W.has(c[0])),fx=c=>c[2]||[];
-  // облака т.А / т.Б: смыслы, которые чаще всего пишут женщины в диагностике («самое страшное» / «самое охуенное с зубом»), 129 ответов; всё, что набрало 10+ ответов, похожие смыслы слиты
+  // облака т.А / т.Б: смыслы, которые чаще всего пишут женщины в диагностике («самое страшное» / «самое охуенное с зубом»), 129 ответов; пять самых частых смыслов, похожие слиты
   const cloud=(sel,w)=>{box.querySelector(sel).innerHTML=w.map((x,i)=>`<span class="${i?'w'+i:'c'}">${esc(x)}</span>`).join('')};
   cloud(".uwcloud.cb",UW_B);cloud(".uwcloud.ca",UW_A);
   // СП: роли из «Коммуникаций» участниц (с их фразами) + из «все_СП»; ОЧЛ — одна фигурка со своей фразой
