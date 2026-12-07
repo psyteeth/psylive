@@ -1215,7 +1215,10 @@ const cardRender=p=>{const box=PL.querySelector('.cardx'),{kt,sum}=cardOf(p);box
     d.open=cardOpen.has(key);d.addEventListener('toggle',()=>{d.open?cardOpen.add(key):cardOpen.delete(key)});
     // в свёрнутой строке — точка Б этого зуба
     const pb=el('span',null,' · ');pb.append(el('b',null,'Т. Б: '),f[2]?document.createTextNode(soft(f[2])):el('span','nv','—'));s0.append(el('b',null,t+'🦷'),pb);
-    CF.forEach((lab,j)=>{const s=el('li');s.append(lab+': ',f[j]?document.createTextNode(soft(f[j])):el('span','nv','—'));sub.append(s)});d.append(s0,sub);li.append(d);ul.append(li)});box.append(ul)}
+    /* «тема • СП: … • АЖ: …» — каждый пункт «•» с новой строки (так пишется триггер) */
+    const bul=(s,t)=>t.split(/\s*•\s*/).forEach((x,k)=>{if(!k){s.append(document.createTextNode(soft(x)));return}
+      const b=el('span');b.style.cssText='display:block;padding-left:1em;text-indent:-.7em';b.append('• '+soft(x));s.append(b)});
+    CF.forEach((lab,j)=>{const s=el('li');s.append(lab+': ');if(!f[j])s.append(el('span','nv','—'));else bul(s,f[j]);sub.append(s)});d.append(s0,sub);li.append(d);ul.append(li)});box.append(ul)}
   // портрет зуба: из калибровок, атак и стычек; каждый элемент — абзац
   const sm=el('div','sum');sm.append(el('b',null,'Портрет зуба:'));
   if(sum&&sum.length)sum.forEach(x=>sm.append(el('p',null,soft(x))));else sm.append(el('span','nv',' появится после калибровок.'));box.append(sm)};
