@@ -1064,7 +1064,8 @@ const progRender=(p,box)=>{const w=(DATA.people||[]).findIndex(x=>x.n===p.name);
     d.innerHTML=toothSvg('tc'+w+'_'+t,dg,cl,'ptooth')+'<div class="ptx"></div>';
     const tx=d.querySelector('.ptx'),P=(c,s)=>{const e=document.createElement('p');if(c)e.className=c;e.textContent=s;tx.append(e);return e};
     P('pbig',t==='все'?`Все зубы исследованы на ${pc}%`:`Зуб ${t} исследован на ${pc}%`);
-    P(null,(dg>=6?'диагностика пройдена':`диагностика ${dg} / 6`)+` · калибровки ${cl} / ${CALN}`);
+    P(null,dg>=6?'диагностика пройдена':`диагностика: ${dg} из 6`);
+    P(null,`калибровки: ${cl} из ${CALN}`);
     if(cl>=CALN){const b=document.createElement('button');b.type='button';b.className='pbtn';b.textContent='Открыть портрет зуба';
       b.onclick=()=>{const s=box.querySelector('.sum');if(s){s.scrollIntoView({behavior:'smooth',block:'center'});s.classList.add('flash');setTimeout(()=>s.classList.remove('flash'),1500)}};tx.append(b)}
     box.append(d)})};
