@@ -1239,9 +1239,12 @@ const enterFocus=p=>{stat.ev('человечек/'+p.name);if(curScene)curScene.
   if(focus)focus.el.classList.remove('hero');
   if(sel)pick(sel);focus=p;fT=null;plOpen=false;C.hidden=true;plTab=storiesOf(p).length||!ATK.some(a=>a.who===p.name)?'life':'atk';
   document.body.classList.add('focus');p.el.classList.add('hero');p.lock=false;p.next=0;
+  /* адрес карточки в ссылке: после обновления страницы откроется снова (см. openHashP) */
+  try{history.replaceState(null,'','#p='+encodeURIComponent(p.name.normalize('NFD').replace(/́/g,'').normalize('NFC')))}catch(e){}
   PL.hidden=false;markTeeth();plRender();$('.stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
 const exitFocus=()=>{if(!focus)return;if(curScene)curScene.stop();scene=false;queue=[];newbStop();
   focus.el.classList.remove('hero');focus=null;fT=null;document.body.classList.remove('focus');PL.hidden=true;markTeeth();
+  if(/^#p=/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   act.forEach(o=>{if(!o.lock){o.next=0;target(o)}});kick(2500)};
 const tap=p=>{if(p.sad||p.bot)return;if(focus===p)return;enterFocus(p)};
 PL.querySelector('.back').addEventListener('click',exitFocus);
