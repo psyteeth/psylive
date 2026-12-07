@@ -299,7 +299,8 @@ function clean_(t, maxLen, pinned) {
   if (!pinned && /[^.!?…]\s[А-ЯЁA-Z][а-яёa-z]+/.test(t.replace(/^[^А-ЯЁA-Zа-яёa-z]+/, ''))) return null;
   // «на улице», «по улице» — не адрес
   if (PERSONAL.test(t.replace(/(?:на|по|с|из|на ту)\s+улиц[аеуы]?(?![а-яё])/gi, ' '))) return null; // адрес, телефон, карта, банк
-  if (SURNAME.test(t)) return null;                                    // слово с заглавной, похожее на фамилию
+  // слово с заглавной, похожее на фамилию («Здарова», «Здорово» — приветствие, не фамилия)
+  if (SURNAME.test(t.replace(/(^|[^а-яё])Зд[ао]ров[аоы]?(?![а-яё])/g, '$1'))) return null;
   if (!pinned && hasCommonName_(t)) return null;                       // «Руслан, …», «Ленка» — обращение к кому-то
   return t;
 }
