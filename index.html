@@ -1246,7 +1246,8 @@ const enterFocus=p=>{stat.ev('человечек/'+p.name);if(curScene)curScene.
   if(sel)pick(sel);focus=p;fT=null;plOpen=false;C.hidden=true;plTab=storiesOf(p).length||!ATK.some(a=>a.who===p.name)?'life':'atk';
   document.body.classList.add('focus');p.el.classList.add('hero');p.lock=false;p.next=0;
   /* адрес карточки в ссылке: после обновления страницы откроется снова (см. openHashP) */
-  try{history.replaceState(null,'','#p='+encodeURIComponent(p.name.normalize('NFD').replace(/́/g,'').normalize('NFC')))}catch(e){}
+  // пробел → «_»: ссылка без пробелов не рвётся в мессенджерах (openHashP читает «_» как пробел)
+  try{history.replaceState(null,'','#p='+encodeURIComponent(p.name.normalize('NFD').replace(/́/g,'').normalize('NFC').replace(/ /g,'_')))}catch(e){}
   PL.hidden=false;markTeeth();plRender();$('.stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
 const exitFocus=()=>{if(!focus)return;if(curScene)curScene.stop();scene=false;queue=[];newbStop();
   focus.el.classList.remove('hero');focus=null;fT=null;document.body.classList.remove('focus');PL.hidden=true;markTeeth();
@@ -1615,7 +1616,9 @@ addEventListener('hashchange',fromHash);fromHash();
 /* ссылка на человечка (её шлёт бот диагностики): live.psyteeth.ru/#p=Ник — сразу открывает его карточку */
 const nk=s=>String(s||'').normalize('NFD').replace(/\u0301/g,'').normalize('NFC').toLowerCase().replace(/ё/g,'е').replace(/[\s_-]+/g,' ').trim();
 function openHashP(){const m=location.hash.match(/^#p=(.+)$/);if(!m||!P.length)return;let n;try{n=nk(decodeURIComponent(m[1]))}catch(e){return}
-  const p=P.find(x=>!x.bot&&nk(x.name)===n);if(p&&p.el&&focus!==p)enterFocus(p)}
+  // мессенджеры рвут ссылку на пробеле («#p=Божья милость» → «#p=Божья»): если точного совпадения нет — единственный ник, который так начинается
+  const L=P.filter(x=>!x.bot),pre=L.filter(x=>nk(x.name).startsWith(n+' '));
+  const p=L.find(x=>nk(x.name)===n)||(pre.length===1?pre[0]:null);if(p&&p.el&&focus!==p)enterFocus(p)}
 addEventListener('hashchange',openHashP);
 /* Универсальная женщина (разметка и стили — перед этим скриптом) */
 (()=>{
