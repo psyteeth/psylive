@@ -717,10 +717,12 @@ const storyScene=(C,done)=>{const [i,role,f0,said,a,fa,aa,faa,b,fb,portal,tooth]
     parts=txt=>{const out=[];String(txt).split(/(?<=[.!?…])\s+/).forEach(x=>{if(out.length&&(out[out.length-1]+' '+x).length<=170)out[out.length-1]+=' '+x;else out.push(x)});return out},
     // реплики идут быстрее, а бабл висит дольше
     // keep — реплика из группы: баблы триггеров висят вместе, пока не ответит участник
-    line=(who,txt,kind,keep)=>parts(txt).forEach(x=>{const ms=readMs(x,'dialog');at(t,()=>{
+    // темп стычки: следующая реплика — через время чтения (2,6–5 с), а бабл висит ещё ~6 с после неё,
+    // так что 2–3 последние реплики видны вместе и читаются как перепалка
+    line=(who,txt,kind,keep)=>parts(txt).forEach(x=>{const ms=Math.min(5000,Math.max(2600,1600+String(x).length*38));at(t,()=>{
         if(who===p)SS.forEach(o=>{if(o.keep){o.keep=false;o.el.classList.remove('talk')}}); // ответила — группа баблов уходит
         else if(SS.includes(who)&&!keep)SS.forEach(o=>{if(o!==who){o.keep=false;o.el.classList.remove('talk')}}); /* заговорил другой триггер — бабл соседа убираем, чтобы не наложились */
-        who.keep=!!keep;say(who,x,keep?40000:ms+2600,kind);unclash(who)});t+=ms+700}),
+        who.keep=!!keep;say(who,x,keep?40000:ms+6500,kind);unclash(who)});t+=ms}),
     // «второй: Что происходит?» — когда подписи одинаковые («мужик, мужик, мужик»); «свекровь: …» — по роли
     ordOf=x=>{const rm=multi&&String(x).match(/^([а-яё -]+):\s*(.+)$/i);if(!rm)return null;const rk=rm[1].trim().toLowerCase(),ORD=['первый','второй','третий'],
       ri=ORD.includes(rk)?ORD.indexOf(rk):roles.indexOf(rk);return ri>=0&&SS[ri]?[SS[ri],rm[2]]:null},
@@ -817,17 +819,17 @@ const storyScene=(C,done)=>{const [i,role,f0,said,a,fa,aa,faa,b,fb,portal,tooth]
     const sx=Math.max(.08,Math.min(.92,s.x+(side=='l'?.24:-.24))),[x,y]=feetPx({x:sx,y:s.y});el.style.left=x+'px';el.style.top=y+'px';A.append(el);toys.push(el);
     requestAnimationFrame(()=>el.classList.add('on'))};
   // 1б. «до_триггера»: участник один, до прихода триггера («гуляет / Чё-то поныть хочется»)
-  if(intro.length){wait(2600);
+  if(intro.length){wait(1400);
     intro.forEach(x=>{
       if(!isAct(x))return line(p,x,'');
       const walk=/гуля|ход|выход|бега|броди|идёт|идет/i.test(x);
       at(t,()=>{setFace(p,/груст|ноет|скуча|печал/i.test(x)?'грустный':/весел|радост|смеёт|смеет|танцу/i.test(x)?'восторг':'улыбка');
         if(walk)for(let k=0;k<3;k++)timers.push(setTimeout(()=>{p.sp=.00012;p.tx=cx+(side=='l'?-.16:.16)+(Math.random()-.5)*.18;p.ty=cy-.06+Math.random()*.12},k*1200))});
-      wait(3400)});
+      wait(2200)});
     at(t,()=>{s.tx=cx;inS=true;if(puff)s.sp=.0011;p.tx=cx+(side=='l'?-.16:.16);p.ty=cy});
     if(puff)puffs(t,8);
   }
-  wait(puff?2200:3600);
+  wait(puff?2000:2400);
   at(t,()=>sF(f0||'злой'));
   if(puff)wait(1400); // отдышаться
   if(PACE.test(sAct))at(t,paceOn);
@@ -844,13 +846,13 @@ const storyScene=(C,done)=>{const [i,role,f0,said,a,fa,aa,faa,b,fb,portal,tooth]
         proofs.push(prop(p,e,[mx+(k%2?15:-15),y1-82+(k>>1)*30]))}))}
     else at(t,()=>{p.el.classList.add('small');setFace(p,'грустный');if(multi)still();else roam(true)}); // окружили — стоит
     // ответ со строчной — действие («игнорирует его»): его играют, бабла нет; «действие: Реплика» — бабл с репликой
-    const ans=(x,k)=>{const [xa,xb]=actSplit(x);if(/^представля/i.test(xa))thinkPic();else if(/^дума/i.test(xa)&&xb)line(p,xb,'think');else if(xb)line(p,xb,k);else wait(3400)};
+    const ans=(x,k)=>{const [xa,xb]=actSplit(x);if(/^представля/i.test(xa))thinkPic();else if(/^дума/i.test(xa)&&xb)line(p,xb,'think');else if(xb)line(p,xb,k);else wait(1900)};
     if(a)ans(a,'pa');
     at(t-2500,()=>sF(fa||'улыбка'));
     if(aa)ans(aa,'paa');
     // реакция_после_А: «Непутёвенький ты мой» — баблом; действие («успокаивается») — лицом
     const ra=C[12]||'';if(ra){const [,rb_]=actSplit(ra);if(rb_)sLine(rb_);else wait(2000)}
-    at(t,()=>{if(thinkA)p.el.classList.remove('talk','think');setFace(p,/доказ/i.test(aAct)?'грустный':'улыбка');/* доказывал — грустит и под «непутёвенький», до точки Б */sF(faa||'растерянный')});wait(3200);
+    at(t,()=>{if(thinkA)p.el.classList.remove('talk','think');setFace(p,/доказ/i.test(aAct)?'грустный':'улыбка');/* доказывал — грустит и под «непутёвенький», до точки Б */sF(faa||'растерянный')});wait(1600);
   }
   // 4. точка Б: носится, кричит, игрушки летят по всей квартире. Зуб мигает всё время, пока он в Б.
   if(b){
@@ -862,7 +864,7 @@ const storyScene=(C,done)=>{const [i,role,f0,said,a,fa,aa,faa,b,fb,portal,tooth]
       // зуб симптомит, пока участник в Б улыбается, а оппоненты — нет
       const happy=o=>/улыбка|восторг|очки/.test(o.fc||''),sym=()=>{if(happy(p)&&!SS.some(happy))flashTooth(tooth)};
       if(tooth){sym();blink=setInterval(sym,2100)}fidget()});
-    const tb=t,[ba,bb]=actSplit(b);yawn(ba);if(bb)line(p,bb,'pb');else wait(3400);
+    const tb=t,[ba,bb]=actSplit(b);yawn(ba);if(bb)line(p,bb,'pb');else wait(1900);
     // игрушки — только если они есть в самой истории (у Сереги есть, у Ани — нет)
     if(/игрушк/i.test([said,a,aa,b,C[13],...chain].join(' ')))for(let k=0,n=Math.min(8,Math.max(4,(t-tb)/800|0));k<n;k++)at(tb+900+k*((t-tb-1200)/n),()=>toys.push(throwToy(p,k)));
     at(tb+1800,()=>sF(fb||'злой'));
@@ -923,7 +925,7 @@ const storyScene=(C,done)=>{const [i,role,f0,said,a,fa,aa,faa,b,fb,portal,tooth]
         yawn(xa);
         if(/швабр|метл/i.test(xa)){morph();wait(2700)} // «берёт швабру: …» — превращение, в руке швабра
         if(/очк/i.test(xa))at(t,()=>{setFace(p,'',true);p.el.classList.add('swag')}); // «надевает очки: …» — очки, качается вразвалку
-        if(xb){wait(hug?900:0);line(p,xb,'pb')}else wait(3400)}
+        if(xb){wait(hug?900:0);line(p,xb,'pb')}else wait(1900)}
       else line(p,x,'pb');
     });
   }
