@@ -222,7 +222,7 @@ def clean(raw, pools):
     for i, x in enumerate(prog):
         num = lambda v, hi: isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= hi
         if (not isinstance(x, list) or len(x) != 5 or not num(x[0], len(out_people) - 1) or not isinstance(x[1], str)
-                or not CARD_TOOTH_RE.match(x[1]) or not num(x[2], 6) or not num(x[3], 49) or x[4] not in (0, 1)):
+                or not CARD_TOOTH_RE.match(x[1]) or not num(x[2], 7) or not num(x[3], 49) or x[4] not in (0, 1)):
             raise Bad(f"prog[{i}]")
         out_pr.append(list(x))
     react = raw.get("react", [])
