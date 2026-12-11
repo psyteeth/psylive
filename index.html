@@ -208,6 +208,15 @@ body.newb .tooth.off{opacity:1}
 .way .fl{stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round}
 body.hasway .uwdot{display:none}@media(min-width:900px){body.hasway:not(.playing) .arena>.p:not(.cmpn){visibility:hidden}}body.playing .arena>.way{display:none}
 @media(prefers-reduced-motion:reduce){.way .wb{transition:none}}
+/* Живой портрет зуба (portret.js): на широком экране занимает площадку справа от карточки, на телефоне — внутри карточки */
+.prt{position:relative;color:#26262e;user-select:none}.prt svg{display:block;width:100%}.prt svg text{font-family:Inter,system-ui,sans-serif;fill:#26262e;text-anchor:middle}
+.prt svg .e{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;dominant-baseline:central}.prt .ln{fill:none;stroke:#26262e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.prt .ptt{touch-action:none;cursor:ns-resize}@keyframes prtf{50%{transform:scale(1.05,.93) skewY(-1.5deg)}}.prt .fl{animation:prtf .5s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.prt .fl{animation:none}}
+.prt button{height:44px;min-width:44px;padding:0;border:2px solid #26262e;border-radius:22px;background:#fff;color:#26262e;font:700 20px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.prt .prc{display:flex;align-items:center;gap:8px;padding:6px 12px 10px}.prt .prc .pgo{flex:none;font-size:14px;padding:0 12px;min-width:112px;white-space:nowrap;margin-right:auto}.prt .prc input{width:150px;min-width:60px;flex:0 1 150px;height:44px;accent-color:#1D9E75}
+.prt .prx{position:absolute;right:10px;top:8px;z-index:2}.pl .prt{margin:8px -14px 6px;border-top:2px dashed var(--fig);border-bottom:2px dashed var(--fig)}
+.pl .cardx .sum .pbtn{margin:8px 0 2px}
+body.portr .arena>.p,body.portr .arena>:not(.prt),body.portr .uwdot{display:none!important}@media(min-width:900px){body.portr .arena{height:auto;align-self:start}}
 .pl h3{margin:4px 0 0;font:700 18px Inter,system-ui,sans-serif}.pl .empty{margin:0;color:var(--mute)}
 .pl ol{margin:0;padding-left:28px;display:grid;gap:2px}.pl li button{min-height:36px;padding:4px 8px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:500 16px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
 .pl li button:hover{background:var(--accs)}.pl li.on button{background:var(--acc);color:var(--acct);font-weight:700}
@@ -421,6 +430,7 @@ body.focus .allw{display:none}
     <section class="uwa"><p class="uwpt">т. А: <span>облако слов</span></p><div class="uwcloud ca"></div><p class="uwcl">Все АЖ</p><div class="uwcr"></div></section>
   </div>
 </div></div>
+<script src="portret.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -1322,7 +1332,7 @@ const cardRender=p=>{const box=PL.querySelector('.cardx'),{kt,sum}=cardOf(p);box
   const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
   const line=(lab,val)=>{const e=el('p');e.append(el('b',null,lab+': '),val?document.createTextNode(val):el('span','nv','—'));return e};
   const nb=!p.bot&&progOf(p).find(r=>!r[4]);document.body.classList.toggle('newb',!!nb);if(!nb)newbStop();
-  if(nb){wayStop();return newbRender(p,box,kt,nb)}
+  if(nb){prtClose();wayStop();return newbRender(p,box,kt,nb)}
   wayStart(p);document.body.classList.toggle('playing',scene);
   box.append(line('Имя',p.name));
   if(!p.bot){progRender(p,box);intenRender(p,box)}
@@ -1342,7 +1352,15 @@ const cardRender=p=>{const box=PL.querySelector('.cardx'),{kt,sum}=cardOf(p);box
   // до 49 калибровок он «предварительный»; показываем, только когда пройдены все элементы карточки хотя бы одного зуба
   const PG=p.bot?[]:progOf(p),full=PG.some(r=>r[2]>=ELN),fin=PG.some(r=>r[2]>=ELN&&r[3]>=CALN),sm=el('div','sum');sm.append(el('b',null,fin?'Портрет зуба:':'Предварительный портрет:'));
   if(full&&sum&&sum.length)sum.forEach(x=>{const m=x.match(/^(Главная подсказка:)\s*(.+)$/),e=el('p',null,m?null:soft(x));if(m)e.append(el('b',null,m[1]+' '),soft(m[2]));sm.append(e)});
-  else sm.append(el('span','nv',' появится, когда карточка зуба будет заполнена.'));box.append(sm)};
+  else sm.append(el('span','nv',' появится, когда карточка зуба будет заполнена.'));box.append(sm);
+  // живой портрет: открытая картинка переживает перерисовку карточки; во время сцены закрывается
+  const PT=window.PORTRET;if(!PT)return;const can=full&&PT.has(p.name);if(PT.who&&(!can||scene))prtClose();if(!can)return;
+  const b=el('button','pbtn',PT.who===p.name?'Закрыть картинку':'Открыть картинкой');b.type='button';b.onclick=()=>{PT.who===p.name?prtClose():prtOpen(p);cardRender(p);
+    if(PT.el)PT.el.scrollIntoView({behavior:RM?'auto':'smooth',block:innerWidth<900?'start':'nearest'})};sm.append(b);if(PT.who===p.name)prtOpen(p)};
+const prtClose=()=>{window.PORTRET&&PORTRET.close(true);document.body.classList.remove('portr')};
+const prtOpen=p=>{if(curScene){curScene.stop();scene=false}queue=[];const wide=innerWidth>=900,host=wide?A:PL.querySelector('.cardx');document.body.classList.toggle('portr',wide);
+  PORTRET.open(p.name,host,{soft,onclose:()=>{document.body.classList.remove('portr');if(focus)cardRender(focus)}})};
+addEventListener('resize',()=>{if(focus&&window.PORTRET&&PORTRET.who===focus.name)prtOpen(focus)});
 const plRender=()=>{const L=plList(),shown=plOpen?L:L.slice(0,10);
   cardRender(focus);
   PL.querySelectorAll('.pltabs button').forEach(b=>{const t=b.dataset.t;b.setAttribute('aria-label',`${TABN[t]}: ${plAll(t).length}`);b.setAttribute('aria-selected',t==plTab)});
@@ -1367,7 +1385,7 @@ const enterFocus=p=>{stat.ev('человечек/'+p.name);if(curScene)curScene.
   // пробел → «_»: ссылка без пробелов не рвётся в мессенджерах (openHashP читает «_» как пробел)
   try{history.replaceState(null,'','#p='+encodeURIComponent(p.name.normalize('NFD').replace(/́/g,'').normalize('NFC').replace(/ /g,'_')))}catch(e){}
   PL.hidden=false;markTeeth();plRender();cmpnSync();$('.stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
-const exitFocus=()=>{if(!focus)return;if(curScene)curScene.stop();scene=false;queue=[];newbStop();wayStop();document.body.classList.remove('playing');
+const exitFocus=()=>{if(!focus)return;if(curScene)curScene.stop();scene=false;queue=[];newbStop();wayStop();prtClose();document.body.classList.remove('playing');
   focus.el.classList.remove('hero');focus=null;fT=null;cmpnSync();document.body.classList.remove('focus');PL.hidden=true;markTeeth();
   if(/^#p=/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   act.forEach(o=>{if(!o.lock){o.next=0;target(o)}});kick(2500)};
