@@ -215,7 +215,8 @@ body.hasway .uwdot{display:none}@media(min-width:900px){body.hasway:not(.playing
 .prt button{height:44px;min-width:44px;padding:0;border:2px solid #26262e;border-radius:22px;background:#fff;color:#26262e;font:700 20px/1 Inter,system-ui,sans-serif;cursor:pointer}
 .prt .prc{display:flex;align-items:center;gap:8px;padding:6px 12px 10px}.prt .prc .pgo{flex:none;font-size:14px;padding:0 12px;min-width:112px;white-space:nowrap;margin-right:auto}.prt .prc input{width:150px;min-width:60px;flex:0 1 150px;height:44px;accent-color:#1D9E75}
 .prt .prx{position:absolute;right:10px;top:8px;z-index:2}.pl .prt{margin:8px -14px 6px;border-top:2px dashed var(--fig);border-bottom:2px dashed var(--fig)}
-.pl .cardx .sum .pbtn{margin:8px 0 2px}
+.pl .cardx .sum .pbtn{margin:8px 0 2px}.psn{border-radius:4px;transition:background-color .4s;-webkit-box-decoration-break:clone;box-decoration-break:clone}.psn.on{background:#9FE1CB;color:#26262e;box-shadow:0 0 0 3px #9FE1CB}
+.prt .pcap{margin:4px 14px 6px;padding:8px 12px;min-height:6.2em;border-radius:10px;background:#9FE1CB;color:#26262e;font-size:15px;line-height:1.4}.prt .pcap[hidden]{display:none}
 body.portr .arena>.p,body.portr .arena>:not(.prt),body.portr .uwdot{display:none!important}@media(min-width:900px){body.portr .arena{height:auto;align-self:start}}
 .pl h3{margin:4px 0 0;font:700 18px Inter,system-ui,sans-serif}.pl .empty{margin:0;color:var(--mute)}
 .pl ol{margin:0;padding-left:28px;display:grid;gap:2px}.pl li button{min-height:36px;padding:4px 8px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:500 16px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
@@ -1351,7 +1352,8 @@ const cardRender=p=>{const box=PL.querySelector('.cardx'),{kt,sum}=cardOf(p);box
   // портрет зуба: из калибровок, атак и стычек; каждый элемент — абзац
   // до 49 калибровок он «предварительный»; показываем, только когда пройдены все элементы карточки хотя бы одного зуба
   const PG=p.bot?[]:progOf(p),full=PG.some(r=>r[2]>=ELN),fin=PG.some(r=>r[2]>=ELN&&r[3]>=CALN),sm=el('div','sum');sm.append(el('b',null,fin?'Портрет зуба:':'Предварительный портрет:'));
-  if(full&&sum&&sum.length)sum.forEach(x=>{const m=x.match(/^(Главная подсказка:)\s*(.+)$/),e=el('p',null,m?null:soft(x));if(m)e.append(el('b',null,m[1]+' '),soft(m[2]));sm.append(e)});
+  if(full&&sum&&sum.length)sum.forEach(x=>{const m=x.match(/^(Главная подсказка:)\s*(.+)$/),e=el('p');if(m){const w=el('span','psn');w.append(el('b',null,m[1]+' '),soft(m[2]));e.append(w)}
+    else soft(x).split(/(?<=[.!?…])\s+(?=[А-ЯЁ\d«])/).forEach((t,k)=>e.append(k?' ':'',el('span','psn',t)));sm.append(e)});
   else sm.append(el('span','nv',' появится, когда карточка зуба будет заполнена.'));box.append(sm);
   // живой портрет: открытая картинка переживает перерисовку карточки; во время сцены закрывается
   const PT=window.PORTRET;if(!PT)return;const can=full&&PT.has(p.name);if(PT.who&&(!can||scene))prtClose();if(!can)return;
@@ -1359,7 +1361,7 @@ const cardRender=p=>{const box=PL.querySelector('.cardx'),{kt,sum}=cardOf(p);box
     if(PT.el)PT.el.scrollIntoView({behavior:RM?'auto':'smooth',block:innerWidth<900?'start':'nearest'})};sm.append(b);if(PT.who===p.name)prtOpen(p)};
 const prtClose=()=>{window.PORTRET&&PORTRET.close(true);document.body.classList.remove('portr')};
 const prtOpen=p=>{if(curScene){curScene.stop();scene=false}queue=[];const wide=innerWidth>=900,host=wide?A:PL.querySelector('.cardx');document.body.classList.toggle('portr',wide);
-  PORTRET.open(p.name,host,{soft,onclose:()=>{document.body.classList.remove('portr');if(focus)cardRender(focus)}})};
+  PORTRET.open(p.name,host,{soft,text:PL.querySelector('.cardx .sum'),onclose:()=>{document.body.classList.remove('portr');if(focus)cardRender(focus)}})};
 addEventListener('resize',()=>{if(focus&&window.PORTRET&&PORTRET.who===focus.name)prtOpen(focus)});
 const plRender=()=>{const L=plList(),shown=plOpen?L:L.slice(0,10);
   cardRender(focus);

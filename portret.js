@@ -2,12 +2,14 @@
    Пустой зуб — точка А (отвержение точки Б 100%), полный — точка Б. Схема — по эскизу владельца (12.12.2026).
    Тексты берутся из карточки и калибровок человека; только ники и роли, без имён.
    Показывается в карточке, когда у зуба пройдены все 7 элементов (см. cardRender в index.html).
-   PORTRET.has(ник) · PORTRET.open(ник, куда, {soft, onclose}) · PORTRET.close() */
+   Текст портрета подсвечивается вместе с картинкой: read = [начало фразы, от, до] по наполненности зуба.
+   PORTRET.has(ник) · PORTRET.open(ник, куда, {soft, onclose, text: блок с фразами .psn}) · PORTRET.close() */
 window.PORTRET=(()=>{
 const DATA={'Сантьяго':{tooth:'43',
   b:['охуенный успешный красавчик','большой и свободный как моя мошонка'],a:['уебище, ничтожество','маленькое и игривое'],
   bT:['охуенный','успешный красавчик','большой и свободный','как моя мошонка'],aT:['уебище,','ничтожество','маленькое и игривое'],
   free:['успешные, гибкие, охуенные','переобувалы, говорят, что хотят'],freeSay:['😈 я хуже, чем ты думаешь,','я теперь только так и буду,','смазывай пердуху'],
+  read:[['43-й держит',0,.18],['Батя осуждающе',.18,.4],['Внутри тревожный',.4,.58],['Прячет он',.58,.78],['Зуб нужен',.78,.92],['Куда идём',.92,1],['Главная подсказка',.985,1]],
   // что кричат ему те, кого он отвергает: пустой зуб, по дороге, полный
   shout:['лошара!',['лошара','конченый'],'о, идёт!',['ну наконец-то','ты!'],'здорово!'],
   // три лица человека при пустом зубе: 🙃 🤥 😇
@@ -67,7 +69,7 @@ const DR=`<g stroke="#26262e" stroke-width="2.4" stroke-linejoin="round" stroke-
 <path fill="#fff3b0" d="M2 -24C12 -26 22 -22 26 -16C18 -10 8 -10 0 -14Z"/><path d="M13 -22L14 -12" stroke-width="4"/><path fill="none" stroke-width="5.5" d="M-6 -31L29 -19"/>
 <path fill="#26262e" stroke="none" d="M60 -30C66 -30 68 -26 66 -23C62 -23 59 -26 60 -30Z"/></g>`;
 
-const STOP=[0,60,100];let el=null,S=null,D=null,Y=LAY.wide,who='',v=0,raf=0,tm=0,play=false,drag=false,onclose=null;
+const STOP=[0,60,100];let TX=null,el=null,S=null,D=null,Y=LAY.wide,who='',v=0,raf=0,tm=0,play=false,drag=false,onclose=null;
 const q=c=>el.querySelector(c);
 const draw=()=>{const f=v/100,t=Y===LAY.tall,r=(a,b)=>C((f-a)/(b-a)),rej=Math.round(100-v);let o='';
  // нарциссический нарратив: при пустом зубе разбросан по всему листу, потом сжимается к маленькой точке А
@@ -103,22 +105,25 @@ const draw=()=>{const f=v/100,t=Y===LAY.tall,r=(a,b)=>C((f-a)/(b-a)),rej=Math.ro
  o+=tx(D.chief,...Y.bl,20,r(.86,1),1)+bub(...Y.cl,t?D.threatT:D.threat,14,r(.86,1),'туча');
  const [fx,fy,up]=Y.fs;o+=up?bub(fx,fy,gx-88,gy-21,D.freeSay,13,r(.88,1)):bub(fx,fy,gx-109,gy-1,D.freeSay,13,r(.88,1));
  const y=70-67*f,[zx,zy,zk]=Y.tt;o+=`<g class="ptt" transform="translate(${zx} ${zy}) scale(${zk})"><rect width="60" height="72" fill="transparent"/><clipPath id="prtc"><path d="${T}"/></clipPath><path d="${T}" fill="#fff"/><path clip-path="url(#prtc)" fill="${f<.34?'#9FE1CB':f<.75?'#7cc3a8':'#4b9c7b'}" d="M0 ${y}Q15 ${y-2} 30 ${y}T60 ${y}V72H0Z"/><path d="${T}" fill="none" stroke="#26262e" stroke-width="2.2"/></g>`;
+ // фраза портрета про то, что сейчас на картинке; на телефоне она же — под картинкой
+ const now=[];if(TX)TX.querySelectorAll('.psn').forEach(e=>{const w=D.read.find(w=>e.textContent.startsWith(w[0])),on=!!w&&f>=w[1]&&(f<w[2]||w[2]==1);e.classList.toggle('on',on);if(on)now.push(e.textContent)});
+ const cap=q('.pcap'),ct=t?now.pop()||'':'';cap.hidden=!t||!TX;if(cap.textContent!==ct)cap.textContent=ct;
  S.innerHTML=o;const g=q('input');g.value=v;g.setAttribute('aria-valuetext',`зуб полон на ${Math.round(v)}%, отвержение точки Б ${rej}%`)};
 const set=x=>{v=C(x/100)*100;draw()};
 const run=(a,b,ms,then)=>{const t0=performance.now(),s=t=>{if(!el)return;const p=C((t-t0)/ms);set(L(a,b,ez(p)));if(p<1)raf=requestAnimationFrame(s);else then&&then()};raf=requestAnimationFrame(s)};
 const stop=()=>{play=false;cancelAnimationFrame(raf);clearTimeout(tm);if(el)q('.pgo').textContent='Само ходит'};
 const go=to=>{stop();RM?set(to):run(v,to,Math.max(700,Math.abs(to-v)*28))};
-const SEQ=[60,100,60,0],auto=i=>{if(!play||!el)return;run(v,SEQ[i],3200,()=>tm=setTimeout(()=>auto((i+1)%4),3500))};
+const SEQ=[60,100,60,0],auto=i=>{if(!play||!el)return;run(v,SEQ[i],Math.max(900,Math.abs(SEQ[i]-v)*110),()=>tm=setTimeout(()=>auto((i+1)%4),3500))};
 const lay=()=>{if(!el||!el.clientWidth)return;Y=el.clientWidth<560?LAY.tall:LAY.wide;S.setAttribute('viewBox',`0 0 ${Y.W} ${Y.H}`);draw()};
 const ro=new ResizeObserver(()=>lay());
-const build=()=>{el=document.createElement('div');el.className='prt';el.innerHTML=`<button class="prx" type="button" aria-label="Закрыть картинку">×</button><svg role="img"></svg><div class="prc"><button class="pgo" type="button">Само ходит</button><button class="pmi" type="button" aria-label="Убавить зуб">−</button><input type="range" min="0" max="100" step="1" aria-label="Наполненность зуба"><button class="ppl" type="button" aria-label="Наполнить зуб">+</button></div>`;
+const build=()=>{el=document.createElement('div');el.className='prt';el.innerHTML=`<button class="prx" type="button" aria-label="Закрыть картинку">×</button><svg role="img"></svg><p class="pcap" hidden></p><div class="prc"><button class="pgo" type="button">Само ходит</button><button class="pmi" type="button" aria-label="Убавить зуб">−</button><input type="range" min="0" max="100" step="1" aria-label="Наполненность зуба"><button class="ppl" type="button" aria-label="Наполнить зуб">+</button></div>`;
  S=q('svg');q('.prx').onclick=()=>close();q('.pgo').onclick=()=>{if(play)return stop();stop();play=true;q('.pgo').textContent='Пауза';auto(v<59?0:v<99?1:2)};
  q('input').oninput=e=>{stop();set(+e.target.value)};q('.ppl').onclick=()=>go(STOP.find(x=>x>v+1)??100);q('.pmi').onclick=()=>go([...STOP].reverse().find(x=>x<v-1)??0);
  // уровень можно тянуть прямо на зубе
  const at=e=>{const b=S.getBoundingClientRect(),y=(e.clientY-b.top)/b.height*Y.H;set(100-((y-Y.tt[1])/Y.tt[2]-3)/67*100)};
  S.onpointerdown=e=>{if(e.target.closest('.ptt')){stop();drag=true;S.setPointerCapture(e.pointerId);at(e)}};S.onpointermove=e=>drag&&at(e);S.onpointerup=S.onpointercancel=()=>drag=false};
-const close=quiet=>{if(!el)return;stop();ro.disconnect();el.remove();el=null;who='';const f=onclose;onclose=null;if(f&&!quiet)f()};
+const close=quiet=>{if(!el)return;stop();ro.disconnect();el.remove();el=null;who='';if(TX)TX.querySelectorAll('.psn.on').forEach(e=>e.classList.remove('on'));TX=null;const f=onclose;onclose=null;if(f&&!quiet)f()};
 const open=(name,host,o={})=>{if(!DATA[name])return;if(el&&who!==name)close(true);say=o.soft||(t=>t);D=DATA[name];
  if(!el){v=0;build();who=name;S.setAttribute('aria-label',`${name}, ${D.tooth}-й зуб: как меняются он и его окружение, когда зуб наполняется`);ro.observe(el)}
- onclose=o.onclose||null;if(el.parentNode!==host)host.append(el);lay();document.fonts&&document.fonts.ready.then(()=>el&&draw())};
+ onclose=o.onclose||null;TX=o.text||null;if(el.parentNode!==host)host.append(el);lay();document.fonts&&document.fonts.ready.then(()=>el&&draw())};
 return {has:n=>!!DATA[n],open,close,get who(){return who},get el(){return el},set}})();
