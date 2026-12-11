@@ -67,6 +67,7 @@ body[data-v="1"] .tooth path,body[data-v="1"] .p svg,body[data-v="2"] .tooth pat
 body[data-v="1"] .hd,body[data-v="2"] .hd{fill:var(--bg);stroke:var(--c);stroke-width:3}body[data-v="1"] .hd{fill:#ffd95a}body[data-v="2"] .hd{fill:#fff} /* смайлики: на белом блокноте лица жёлтые, на жёлтом — белые */body[data-v="1"] .bd,body[data-v="2"] .bd{stroke-width:2.5}
 .nm{position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;display:none;color:var(--nm,var(--ink));font-weight:700}
 
+/* гостю карточки не открываются: курсор обычный */.guest .p{cursor:default}
 .p:hover .nm,.p.hi .nm,.p:focus-visible .nm{display:block}
 .p.hi svg{filter:drop-shadow(0 0 5px var(--acc)) drop-shadow(0 0 2px var(--acc))}
 .p.old{opacity:var(--op,.3);filter:grayscale(1);pointer-events:none}
@@ -486,7 +487,7 @@ const mk=(d,kind)=>{const bot=kind===true,sad=kind=='sad';
   p.tx=p.x;p.ty=p.y;
   const el=document.createElement('div');el.className='p'+(old?' old':'')+(sad?' sad':'');el.style.setProperty('--c',p.c);
   if(old){el.setAttribute('aria-hidden','true');el.style.setProperty('--op',(.1+Math.random()*.3).toFixed(2))} // старые: просто рисунок на заднем плане
-  else{el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',p.name+(p.teeth.length?', зуб '+p.teeth.join(', '):''))}
+  else{if(member)asButton(el);el.setAttribute('aria-label',p.name+(p.teeth.length?', зуб '+p.teeth.join(', '):''))}
   if(bot){el.className+=' botem';el.innerHTML=`<div class="b"></div><svg viewBox="0 0 40 84" aria-hidden="true"><text x="20" y="58" text-anchor="middle" style="font-size:46px">🤖</text></svg><span class="nm"></span>`}
   else el.innerHTML=`<div class="b"></div><svg viewBox="0 0 40 84" aria-hidden="true"><ellipse class="sh" cx="20" cy="79" rx="15" ry="3"/><circle class="hd" cx="20" cy="14" r="12"/><rect class="hs" x="8" y="2" width="24" height="24"/>${bot?'<text class="em" x="20" y="15">🤖</text>':''}<g class="face"></g><path class="bd" d="M20 26V77M9 50H31M7 77H33"/></svg><span class="nm"></span>`;
   el.querySelector('.nm').textContent=p.name;
@@ -494,6 +495,14 @@ const mk=(d,kind)=>{const bot=kind===true,sad=kind=='sad';
   p.el=el;p.b=el.querySelector('.b');A.append(el);if(!bot)setFace(p,'база');return p};
 
 let P=[],act=[],old=[],bot=null,DATA=DEMO,sel=null;
+/* Гость (зашёл просто на сайт) смотрит площадку и нажимает на зубы, карточки людей ему не открываются.
+   Участник пришёл по ссылке на человечка (#p=Ник): видит его карточку и может открывать остальных, пока не закроет вкладку.
+   Это режим показа, а не защита: data/live.json открыт всем. */
+let member=false;try{member=sessionStorage.getItem('psyMember')==='1'}catch(e){}
+document.body.classList.toggle('guest',!member);
+const asButton=el=>{el.tabIndex=0;el.setAttribute('role','button')};
+const letIn=()=>{if(member)return;member=true;try{sessionStorage.setItem('psyMember','1')}catch(e){}
+  document.body.classList.remove('guest');act.forEach(p=>asButton(p.el))};
 /* зона сценки (доли ширины и высоты): пока идёт сценка, туда никто не заходит */
 let zone=null;
 /* места, куда гуляющим нельзя: баблы диалога и участники разговора (прямоугольники в пикселях площадки) */
@@ -1354,7 +1363,7 @@ const cmpnSync=()=>{cmpn.forEach(s=>{s.el.remove();if(P.includes(s))P.splice(P.i
     const s=mk({n:a.name||'',g:a.g||'u',t:[]},'sad');s.sad=true;s.lock=false;s.gaze=focus;s.el.classList.add('cmpn');s.el.style.setProperty('--c',COL[a.g]||COL.u);
     s.el.removeAttribute('role');s.el.tabIndex=-1;if(a.g=='f')s.el.querySelector('.bd').setAttribute('d','M20 26V46M9 38H31M20 44L10 66H30ZM16 66V77M24 66V77M13 77H17M23 77H27'); // женщина: юбка
     setFace(s,a.face);s.x=s.tx=focus.x>.5?.12:.88;s.y=s.ty=.6;P.push(s);cmpn.push(s);place(s);target(s)})};
-const tap=p=>{if(p.sad||p.bot)return;if(focus===p)return;enterFocus(p)};
+const tap=p=>{if(!member||p.sad||p.bot)return;if(focus===p)return;enterFocus(p)};
 PL.querySelector('.back').addEventListener('click',exitFocus);
 PL.querySelector('.more').addEventListener('click',()=>{plOpen=!plOpen;plRender()});
 PL.querySelector('.pltabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.t==plTab)return;
@@ -1719,7 +1728,7 @@ const nk=s=>String(s||'').normalize('NFD').replace(/\u0301/g,'').normalize('NFC'
 function openHashP(){const m=location.hash.match(/^#p=(.+)$/);if(!m||!P.length)return;let n;try{n=nk(decodeURIComponent(m[1]))}catch(e){return}
   // мессенджеры рвут ссылку на пробеле («#p=Божья милость» → «#p=Божья»): если точного совпадения нет — единственный ник, который так начинается
   const L=P.filter(x=>!x.bot),pre=L.filter(x=>nk(x.name).startsWith(n+' '));
-  const p=L.find(x=>nk(x.name)===n)||(pre.length===1?pre[0]:null);if(p&&p.el&&focus!==p)enterFocus(p)}
+  const p=L.find(x=>nk(x.name)===n)||(pre.length===1?pre[0]:null);if(!p||!p.el)return;letIn();if(focus!==p)enterFocus(p)}
 addEventListener('hashchange',openHashP);
 /* Универсальная женщина (разметка и стили — перед этим скриптом) */
 (()=>{
