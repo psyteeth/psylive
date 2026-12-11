@@ -34,6 +34,13 @@ button:focus-visible,.tooth:focus-visible,.p:focus-visible{outline:3px solid var
 .ctrl input{width:20px;height:20px;accent-color:var(--acc)}
 .info{margin:0;min-height:3em;font-size:1.05em}
 .info b{font-size:1.25em}
+/* сводка по выбранному зубу */
+.tsum{display:grid;gap:8px;margin:12px auto 10px;max-width:760px}.tsum[hidden],body.focus .tsum{display:none}.tsum p{margin:0}
+.tsum .tab{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.tsum .pt{align-self:stretch;padding:8px 12px;border:2px solid var(--ink);border-radius:14px;background:color-mix(in srgb,#E24B4A 14%,var(--bg))}.tsum .pt.ptb{background:color-mix(in srgb,#9FE1CB 45%,var(--bg))}
+.tsum small{display:block;margin-bottom:2px;color:var(--mute);font:700 12px/1.3 Inter,system-ui,sans-serif}
+.tsum .pt span{display:block;overflow-wrap:break-word}.tsum .ar{font-size:22px}@media(max-width:600px){.tsum{font-size:15px}.tsum .tab{gap:4px}.tsum .pt{padding:8px 9px}.tsum .ar{font-size:16px}}
+.tsum .tr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tsum .tr small{margin:0 2px 0 0}.tsum .tr span{padding:3px 10px;border:1.5px solid var(--ink);border-radius:999px;background:var(--bg);font-size:.95em}
 .stage{background:var(--stage);border-radius:var(--sr,18px);overflow:hidden;border:var(--sb,0)}
 .tw{overflow-x:auto}
 .teeth{display:block;width:100%;min-width:640px;height:auto;padding:6px 8px 0}
@@ -353,6 +360,7 @@ body.focus .allw{display:none}
   <div class="stage">
     <div class="tw" id="tw"><button class="tzoom" id="tzoom" type="button" aria-pressed="false">⤢ крупнее</button><svg class="teeth" id="teeth" role="group" aria-label="Зубная формула, 32 зуба"></svg><svg class="teeth teethM" id="teethM" role="group" aria-label="Зубная формула, 32 зуба"></svg></div>
     <div class="allw"><button id="all" class="allb" type="button" hidden>показать всех</button></div>
+    <div class="tsum" id="tsum" aria-live="polite" hidden></div>
     <section class="pl" id="pl" hidden aria-live="polite"><div class="plh"><button class="back" type="button">← все участники</button></div><div class="cardx"></div><div class="pltabs" role="tablist" aria-label="Что смотреть"><button type="button" role="tab" data-t="life"></button><button type="button" role="tab" data-t="atk"></button></div><h3 hidden></h3><p class="empty"></p><ol></ol><button class="more" type="button" hidden></button></section>
     <div class="arena" id="arena"><div class="card" id="card" hidden></div></div>
   </div>
@@ -502,7 +510,7 @@ let member=false;try{member=sessionStorage.getItem('psyMember')==='1'}catch(e){}
 document.body.classList.toggle('guest',!member);
 const asButton=el=>{el.tabIndex=0;el.setAttribute('role','button')};
 const letIn=()=>{if(member)return;member=true;try{sessionStorage.setItem('psyMember','1')}catch(e){}
-  document.body.classList.remove('guest');act.forEach(p=>asButton(p.el))};
+  document.body.classList.remove('guest');act.forEach(p=>asButton(p.el));if(sel)info()};
 /* зона сценки (доли ширины и высоты): пока идёт сценка, туда никто не заходит */
 let zone=null;
 /* места, куда гуляющим нельзя: баблы диалога и участники разговора (прямоугольники в пикселях площадки) */
@@ -1687,10 +1695,32 @@ const director=()=>{if(scene||focus||topicHold)return kick(2000); // на стр
 
 /* выбор зуба */
 const info=()=>{const I=$('#info');I.textContent='';
-  if(!sel){I.innerHTML=`Нажмите на зуб, чтобы собрать тех, кто с ним работает.`;return}
+  if(!sel){toothSum([]);I.innerHTML=`Нажмите на зуб, чтобы собрать тех, кто с ним работает.`;return}
   const a=act.filter(p=>p.hi);
   const b=document.createElement('b');b.textContent=`${sel} · ${cap(tname(sel))}`;I.append(b,document.createElement('br'),
-    a.length?a.map(p=>p.name).join(', '):'Сейчас с этим зубом никто не работает')};
+    !a.length?'Сейчас с этим зубом никто не работает':member?a.map(p=>p.name).join(', '):`${ruN(a.length,'Исследует','Исследуют','Исследуют')} ${a.length} ${ruN(a.length,'человек','человека','человек')}`);
+  toothSum(a)};
+/* Сводка по зубу: точки А и Б и кто триггерит — вместе по всем, кто с ним работает.
+   Имён рядом с ответами нет, слова идут по алфавиту: кто что сказал, не видно. Пока ответил один человек, сводки нет. */
+const TRG=[['бывший муж',/бывш[а-я]* муж[а-я]*/g],['муж',/(^|[^а-я])муж(а|у|ем|е)?(?![а-я])/g],['мама',/(^|[^а-я])(мам(а|ы|у|е|ой|очка)|мать)(?![а-я])/g],['папа',/(^|[^а-я])(пап(а|ы|у|е|ой)|бат(я|и|ю|е|ей)|отец|отца|отцу)(?![а-я])/g],
+  ['свекровь',/свекров/g],['бабушка',/бабушк/g],['дедушка',/дедушк/g],['тётя',/(^|[^а-я])тет(я|и|ю|е|ка|ки)(?![а-я])/g],['сестра',/сестр/g],['брат',/(^|[^а-я])брат(а|у|ья)?(?![а-я])/g],
+  ['дети',/(^|[^а-я])(сын|дочь|дочк|дет(и|ей|ям))/g],['начальство',/начальни/g],['коллеги',/коллег/g],['мужчины',/мужчин|мужик/g],['женщины',/женщин/g]];
+const trgIn=t=>{t=String(t||'').toLowerCase().replace(/ё/g,'е');const o=[];TRG.forEach(([n,re])=>{const u=t.replace(re,' ');if(u!==t){o.push(n);t=u}});return o};
+const toothSum=a=>{const B=$('#tsum');B.hidden=true;B.textContent='';if(!sel||!a.length)return;
+  const ppl=DATA.people||[],who=new Set(a.map(p=>ppl.findIndex(x=>x.n===p.name))),cs=(DATA.cards||[]).filter(c=>who.has(c[0])&&String(c[1])===sel).map(c=>[c[0],c[2]||[]]);
+  const val=s=>s&&!/^уточнить/i.test(s.trim())?s:'';
+  // из ответа — первые два слова-образа, без скобок и пояснений
+  const brief=s=>val(s).split(/[(:;—.•]/)[0].split(',').slice(0,2).map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>x&&x.length<40);
+  const words=k=>[...new Set(cs.flatMap(c=>brief(c[1][k])))].sort((x,y)=>x.localeCompare(y,'ru')),n=new Set(cs.filter(c=>val(c[1][1])||val(c[1][2])).map(c=>c[0])).size;
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  B.hidden=false;if(n<2){B.append(el('p',null,'Общая картина по зубу появится, когда диагностику пройдут хотя бы двое.'));return}
+  const box=(c,h,w)=>{const e=el('div','pt '+c);e.append(el('small',null,h),el('span',null,soft(w.join(', ')||'—')));return e},tab=el('div','tab'),ar=el('span','ar','→');ar.setAttribute('aria-hidden','true');
+  tab.append(box('pta','точка А · плохие зубы',words(1)),ar,box('ptb','точка Б · хорошие зубы',words(2)));B.append(tab);
+  // кто триггерит: у скольких человек встречается (карточки и стычки по этому зубу)
+  const T={},add=(i,t)=>trgIn(t).forEach(x=>(T[x]=T[x]||new Set()).add(i));
+  cs.forEach(([i,v])=>[0,3,4].forEach(k=>add(i,val(v[k]))));(DATA.comm||[]).forEach(c=>{if(who.has(c[0])&&String(c[11])===sel)add(c[0],c[1])});
+  const L=Object.entries(T).sort((x,y)=>y[1].size-x[1].size).slice(0,6);
+  if(L.length){const r=el('p','tr');r.append(el('small',null,'кто триггерит'));L.forEach(([x,q])=>r.append(el('span',null,x+(q.size>1?' ×'+q.size:''))));B.append(r)}};
 const pick=f=>{sel=sel===f?null:f;if(sel)stat.ev('зуб/'+sel);
   document.querySelectorAll('.tooth').forEach(g=>{g.classList.toggle('sel',g.dataset.f===sel);g.setAttribute('aria-pressed',g.dataset.f===sel)});
   P.forEach(p=>{p.hi=!!sel&&!p.old&&p.teeth.includes(sel);p.el.classList.toggle('hi',p.hi);p.el.classList.toggle('dim',!!sel&&!p.hi&&!p.bot);if(!p.lock){p.next=0;target(p)}});$('#all').hidden=!sel;info();
