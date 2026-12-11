@@ -7,9 +7,8 @@
 window.PORTRET=(()=>{
 const DATA={'Сантьяго':{tooth:'43',
   b:['охуенный успешный красавчик','большой и свободный как моя мошонка'],a:['уебище, ничтожество','маленькое и игривое'],
-  bT:['охуенный','успешный красавчик','большой и свободный','как моя мошонка'],aT:['уебище,','ничтожество','маленькое и игривое'],
   free:['успешные, гибкие, охуенные','переобувалы, говорят, что хотят'],freeSay:['😈 я хуже, чем ты думаешь,','я теперь только так и буду,','смазывай пердуху'],
-  read:[['43-й держит',0,.18],['Батя осуждающе',.18,.4],['Внутри тревожный',.4,.58],['Прячет он',.58,.78],['Зуб нужен',.78,.92],['Куда идём',.92,1],['Главная подсказка',.985,1]],
+  read:[['43-й ',0,.18],['Батя осуждающе',.18,.4],['Внутри тревожный',.4,.58],['Прячет он',.58,.78],['Зуб нужен',.78,.92],['Куда идём',.92,1],['Главная подсказка',.985,1]],
   // что кричат ему те, кого он отвергает: пустой зуб, по дороге, полный
   shout:['лошара!',['лошара','конченый'],'о, идёт!',['ну наконец-то','ты!'],'здорово!'],
   // три лица человека при пустом зубе: 🙃 🤥 😇
@@ -21,14 +20,14 @@ const DATA={'Сантьяго':{tooth:'43',
   chief:'Батя',threat:['«Усмирись! Ты должен','думать своей головой!»'],threatT:['«Усмирись!','Ты должен думать','своей головой!»']}};
 /* Две раскладки: wide — рядом с карточкой, tall — телефон. Пара чисел = [пустой зуб, полный зуб] */
 const LAY={
- wide:{W:800,H:600,ttx:400,atx:386,sB:[13,29],sA:[29,13],gx:[250,560],gy:[104,156],dx:[548,528],dy:[388,408],hx:226,hy:350,hp:2.2,hb:0,
+ wide:{W:800,H:600,gk:[.42,1],fz:1,ttx:400,atx:386,sB:[13,29],sA:[29,13],gx:[250,560],gy:[104,156],dx:[548,528],dy:[388,408],hx:226,hy:350,hp:2.2,hb:0,
   lab:(gx,gy,k)=>[gx+118*k+96,gy-6],oth:[226,270],good:[88,372],life:[354,372],pr:[[482,290],[646,290]],kin:[[422,352],[630,342],[400,420]],
   sh:[[112,84],[104,140],(gx,gy,k)=>[gx-112*k-62,gy-34*k],[730,112],[724,166]],dr:[378,516],ba:[134,396,1],bl:[112,508],cl:[130,262,134,330],fs:[318,138,0],fire:[-17,.93],tt:[690,448,1.3],
   nar:[[70,70,262,530],[728,71,512,534],[60,205,290,560],[748,216,486,560],[330,221,238,556],[716,348,540,558],[52,508,246,500],[560,205,528,506],[300,416,212,530],[640,475,560,530],[420,454,470,506]]},
- tall:{W:400,H:940,ttx:200,atx:158,sB:[13,27],sA:[27,13],gx:[200,200],gy:[126,282],dx:[178,296],dy:[642,710],hx:200,hy:418,hp:3,hb:500,
-  lab:(gx,gy,k,f)=>[gx+Math.min(f/.5,1)*100,gy+120*k+22],oth:[200,338],good:[88,442],life:[322,434],pr:[[104,550],[290,550]],kin:[[140,668],[312,624],[128,736]],
-  sh:[[82,118],[322,122],(gx,gy,k)=>[gx+112*k+46,gy-84*k],[330,192],[345,242]],dr:[40,890],ba:[92,562,.84],bl:[40,654],cl:[100,446,100,510],fs:[158,196,1],fire:[-22,.72],tt:[316,826,1.25],
-  nar:[[40,200,24,852],[362,130,290,846],[30,290,74,846],[366,300,284,876],[28,560,20,926],[372,600,256,836],[30,700,110,838],[366,470,218,836],[40,770,66,926],[350,740,262,900],[130,745,160,836]]}};
+ tall:{W:400,H:640,ttx:172,atx:158,sB:[12,16.4],sA:[16.4,12],gk:[.42,.85],fz:.92,gx:[200,200],gy:[92,162],dx:[178,286],dy:[498,492],hx:200,hy:305,hp:3,hb:500,
+  lab:(gx,gy,k,f)=>[gx+Math.min(f/.5,1)*100,gy+120*k+22],oth:[200,226],good:[86,329],life:[322,321],pr:[[104,417],[290,417]],kin:[[196,438],[322,398],[146,508]],
+  sh:[[78,84],[324,88],(gx,gy,k)=>[gx+112*k+46,gy-84*k],[314,88],[346,130]],dr:[40,575],ba:[92,404,.74],bl:[40,490],cl:[100,300,100,358],fs:[112,98,1],fire:[-22,.72],tt:[342,574,.86],
+  nar:[[40,136,22,612],[362,89,290,604],[30,197,64,618],[366,204,284,626],[28,381,18,632],[372,408,256,612],[30,476,110,577],[366,320,250,630],[40,524,60,634],[350,503,308,590],[130,507,160,577]]}};
 const C=t=>Math.max(0,Math.min(1,t)),ez=t=>t*t*(3-2*t),L=(a,b,t)=>a+(b-a)*t,M=(p,t)=>L(p[0],p[1],t),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const T="M10 8C18 2 26 6 30 9C34 6 42 2 50 8C58 15 56 30 52 40C49 48 49 58 46 66C44 71 39 70 38 64C36 56 35 48 30 48C25 48 24 56 22 64C21 70 16 71 14 66C11 58 11 48 8 40C4 30 2 15 10 8Z";
 const em=(c,x,y,s,o=1,rot=0)=>o<=.01||s<1?'':`<text class="e" opacity="${o}" font-size="${s}" transform="translate(${x} ${y}) rotate(${rot})">${c}</text>`;
@@ -71,52 +70,52 @@ const DR=`<g stroke="#26262e" stroke-width="2.4" stroke-linejoin="round" stroke-
 
 const STOP=[0,60,100];let TX=null,el=null,S=null,D=null,Y=LAY.wide,who='',v=0,raf=0,tm=0,play=false,drag=false,onclose=null;
 const q=c=>el.querySelector(c);
+const B=(x,y,px,py,l,fs,o,k)=>bub(x,y,px,py,l,fs*Y.fz,o,k);
 const draw=()=>{const f=v/100,t=Y===LAY.tall,r=(a,b)=>C((f-a)/(b-a)),rej=Math.round(100-v);let o='';
  // нарциссический нарратив: при пустом зубе разбросан по всему листу, потом сжимается к маленькой точке А
  NAR.forEach((e,i)=>{const [x0,y0,x1,y1]=Y.nar[i],x=L(x0,x1,f),y=L(y0,y1,C(f*1.6)),s=L(i%3?30:40,i%3?13:18,f),a=L(.24,.5,f);o+=e=='🌈'?rainbow(x,y,s,a):em(e,x,y,s,a)});
  // т.Б и т.А — зеркало: на сколько выросла одна, на столько уменьшилась другая
- const sB=M(Y.sB,f),sA=M(Y.sA,f),Bt=[...(t?D.bT:D.b)],At=[...(t?D.aT:D.a)];Bt[0]='т.Б: '+Bt[0];At[0]='т.А: '+At[0];
+ const sB=M(Y.sB,f),sA=M(Y.sA,f),Bt=[...D.b],At=[...D.a];Bt[0]='т.Б: '+Bt[0];At[0]='т.А: '+At[0];
  o+=tx(Bt,Y.ttx,14+sB,sB)+tx(At,Y.atx,Y.H-20-1.22*sA*(At.length-1),sA);
  // спарринг-партнёры растут, знак бледнеет ровно на столько, на сколько упало отвержение
- const gk=L(.42,1,f),gx=M(Y.gx,f),gy=M(Y.gy,f)+(t?0:72*f*(1-f));
+ const gk=M(Y.gk,f),gx=M(Y.gx,f),gy=M(Y.gy,f)+(t?0:72*f*(1-f));
  o+=`<g transform="translate(${gx} ${gy}) scale(${gk})">`+['😁','😎','🤪','🤬','😭'].map((e,i)=>{const x=(i-2)*44;return `<path class="ln" d="M${x} 18V48M${x-9} 28H${x+9}M${x-10} 48H${x+10}"/>`+em(e,x,0,36)}).join('')+tx(D.free,0,70,15,r(.4,.7))+'</g>';
  if(rej)o+=`<g opacity="${rej/100}" fill="none" stroke-linecap="round" transform="translate(${gx} ${gy+14*gk}) scale(${gk})"><path d="M-74 -74L74 74" stroke="#b93c33" stroke-width="17"/><path d="M-76 -72L72 76" stroke="#e2513f" stroke-width="12"/><circle r="106" stroke="#b93c33" stroke-width="18"/><circle cx="-1.6" r="105" stroke="#e2513f" stroke-width="13"/><path d="M-98 -38A105 105 0 0 1 -38 -98" stroke="#f3958a" stroke-width="5"/></g>`;
- const [lx,ly]=Y.lab(gx,gy,gk,f),lo=1-r(.74,.86),ps=L(14,32,1-f);o+=t?tx('УРОВЕНЬ ОТВЕРЖЕНИЯ',lx,ly,13.5,lo,1)+tx(`точки Б: ${rej}%`,lx,ly+4+ps*.62,L(15,21,1-f),lo,1):tx(['УРОВЕНЬ ОТВЕРЖЕНИЯ','точки Б'],lx,ly,13.5,lo,1)+tx(rej+'%',lx,ly+26+ps,ps,lo,1);
+ const [lx,ly]=Y.lab(gx,gy,gk,f),lo=1-r(.74,.86),ps=L(14,32,1-f);o+=t?tx(`ОТВЕРЖЕНИЕ т.Б: ${rej}%`,lx,ly,L(15,17,1-f),lo,1):tx(['УРОВЕНЬ ОТВЕРЖЕНИЯ','точки Б'],lx,ly,13.5,lo,1)+tx(rej+'%',lx,ly+26+ps,ps,lo,1);
  // желанный авторитет мельчает, маски сходят — остаются злые близкие
  const dx=M(Y.dx,f),dy=M(Y.dy,f),dk=L(t?1.2:1.35,.95,f),cy=dy+35*dk+19;
- o+=beast(dx,dy,dk,r(.15,.55))+tx('ЖЕЛАННЫЙ АВТОРИТЕТ',dx+10,cy,14,1-r(.12,.3),1)+tx(D.kin,Math.min(dx+14,Y.W-104),cy,13,r(.42,.58));
+ o+=beast(dx,dy,dk,r(.15,.55))+tx('ЖЕЛАННЫЙ АВТОРИТЕТ',dx+10,cy,14,1-r(.12,.3),1)+tx(D.kin,Math.min(dx+14,Y.W-104),cy,13*Y.fz,r(.42,.58));
  const s0=1-r(.05,.22),b1=r(.86,1),K=Y.kin,R=Y.pr;
- o+=bub(...R[0],dx-24*dk,dy-41*dk,D.praise[0],14,s0)+bub(...R[1],dx+26*dk,dy-43*dk,D.praise[1],14,s0);
- o+=bub(...K[0],dx-38*dk,dy-25*dk,D.kinSay[0],13,b1)+bub(...K[1],dx+30*dk,dy-40*dk,D.kinSay[1],13,b1)+bub(...K[2],dx-45*dk,dy+12*dk,D.kinSay[2],13,b1);
+ o+=B(...R[0],dx-24*dk,dy-41*dk,D.praise[0],14,s0)+B(...R[1],dx+26*dk,dy-43*dk,D.praise[1],14,s0);
+ o+=B(...K[0],dx-38*dk,dy-25*dk,D.kinSay[0],13,b1)+B(...K[1],dx+30*dk,dy-40*dk,D.kinSay[1],13,b1)+B(...K[2],dx-45*dk,dy+12*dk,D.kinSay[2],13,b1);
  // те, кого он отвергает, обзывают издалека; чем он ближе, тем больше ему рады
  const Q=Y.sh,W=D.shout,q0=1-r(.2,.34),q1=r(.34,.42)*(1-r(.76,.82)),q2=r(.84,.95),R0=106*gk,m=Q[2](gx,gy,gk);
- o+=bub(...Q[0],gx+Math.sign(Q[0][0]-gx)*R0,gy+8*gk,W[0],15,q0)+bub(...Q[1],gx+Math.sign(Q[1][0]-gx)*R0,gy+24*gk,W[1],13,q0)
-  +bub(...m,gx+Math.sign(m[0]-gx)*74*gk,gy-20*gk,W[2],13,q1)+bub(...Q[3],gx+92,gy-18,W[3],14,q2)+bub(...Q[4],gx+108,gy+2,W[4],14,q2);
+ o+=B(...Q[0],gx+Math.sign(Q[0][0]-gx)*R0,gy+8*gk,W[0],15,q0)+B(...Q[1],gx+Math.sign(Q[1][0]-gx)*R0,gy+24*gk,W[1],13,q0)
+  +B(...m,gx+Math.sign(m[0]-gx)*74*gk,gy-20*gk,W[2],13,q1)+B(...Q[3],gx+92,gy-18,W[3],14,q2)+B(...Q[4],gx+108,gy+2,W[4],14,q2);
  // сам: остаётся трёхголовым, пока отвержение не упадёт до 15%; боковые лица и облачка медленно уменьшаются
  const c=r(.04,.85),z=1-c,u=f**Y.hp,bs=L(1,.32,c),hx=Math.max(L(Y.hx,gx-88*gk,u)-Y.hb*u*(1-u),t?166*bs+4:0),hy=L(Y.hy,gy,u),ho=1-r(.93,1);
  if(ho>.01){const hs=26*z**.6;o+=`<g opacity="${ho}" transform="translate(${hx} ${hy})"><path class="ln" d="M0 16V${L(74,50,c)}M-9 ${L(60,29,c)}H9M-11 ${L(74,50,c)}H11"/><path class="ln" opacity="${C(z*3)}" d="M-25 ${16+hs/2}Q-18 44 0 48Q18 44 25 ${16+hs/2}"/>${em('😇',-27,16,hs,C(z*5))}${em('🤥',27,16,hs,C(z*5))}${em('🙂',0,0,L(28,36,c),1,180*z)}</g>`}
- const X=Y.hx,Z=Y.hy,bo=1-r(.76,.85),say3=(b,px,py,l)=>bub(b[0]-X,b[1]-Z,px,py,l,13,1);
+ const X=Y.hx,Z=Y.hy,bo=1-r(.76,.85),say3=(b,px,py,l)=>B(b[0]-X,b[1]-Z,px,py,l,13,1);
  if(bo>.01)o+=`<g opacity="${bo}" transform="translate(${hx} ${hy}) scale(${bs})">${say3(Y.oth,0,-20,D.others)+say3(Y.good,-42,17,t?D.goodT:D.good)+say3(Y.life,42,17,D.life)}</g>`;
  // хороший авторитет отделяется от злых близких и опускается к маленькой точке А
  const dn=ez(r(.6,1));o+=beast(L(dx,Y.dr[0],dn),L(dy,Y.dr[1],dn),L(dk*.6,.5,dn),0,r(.82,.92));
  // грозный родитель вылетает из средней головы и дышит огнём на свободных
  const p=r(.64,1),e=ez(p),[bx,by,bk]=Y.ba,ax=L(dx+22*dk,bx,e),ay=L(dy-27*dk,by,e),as=L(27*dk,88*bk,e);
  if(p>0)o+=em('🐲',ax,ay,as,C(p*8)*(1-r(.74,.84)))+`<g opacity="${r(.74,.84)}" transform="translate(${ax} ${ay}) rotate(-20) scale(${as/88*1.08})">${fire(r(.8,1),...Y.fire)}${DR}</g>`;
- o+=tx(D.chief,...Y.bl,20,r(.86,1),1)+bub(...Y.cl,t?D.threatT:D.threat,14,r(.86,1),'туча');
- const [fx,fy,up]=Y.fs;o+=up?bub(fx,fy,gx-88,gy-21,D.freeSay,13,r(.88,1)):bub(fx,fy,gx-109,gy-1,D.freeSay,13,r(.88,1));
+ o+=tx(D.chief,...Y.bl,20,r(.86,1),1)+B(...Y.cl,t?D.threatT:D.threat,14,r(.86,1),'туча');
+ const [fx,fy,up]=Y.fs;o+=up?B(fx,fy,gx-88,gy-21,D.freeSay,13,r(.88,1)):B(fx,fy,gx-109,gy-1,D.freeSay,13,r(.88,1));
  const y=70-67*f,[zx,zy,zk]=Y.tt;o+=`<g class="ptt" transform="translate(${zx} ${zy}) scale(${zk})"><rect width="60" height="72" fill="transparent"/><clipPath id="prtc"><path d="${T}"/></clipPath><path d="${T}" fill="#fff"/><path clip-path="url(#prtc)" fill="${f<.34?'#9FE1CB':f<.75?'#7cc3a8':'#4b9c7b'}" d="M0 ${y}Q15 ${y-2} 30 ${y}T60 ${y}V72H0Z"/><path d="${T}" fill="none" stroke="#26262e" stroke-width="2.2"/></g>`;
- // фраза портрета про то, что сейчас на картинке; на телефоне она же — под картинкой
- const now=[];if(TX)TX.querySelectorAll('.psn').forEach(e=>{const w=D.read.find(w=>e.textContent.startsWith(w[0])),on=!!w&&f>=w[1]&&(f<w[2]||w[2]==1);e.classList.toggle('on',on);if(on)now.push(e.textContent)});
- const cap=q('.pcap'),ct=t?now.pop()||'':'';cap.hidden=!t||!TX;if(cap.textContent!==ct)cap.textContent=ct;
+ // фраза портрета про то, что сейчас на картинке
+ if(TX)TX.querySelectorAll('.psn').forEach(e=>{const w=D.read.find(w=>e.textContent.startsWith(w[0])),on=!!w&&f>=w[1]&&(f<w[2]||w[2]==1);e.classList.toggle('on',on)});
  S.innerHTML=o;const g=q('input');g.value=v;g.setAttribute('aria-valuetext',`зуб полон на ${Math.round(v)}%, отвержение точки Б ${rej}%`)};
 const set=x=>{v=C(x/100)*100;draw()};
 const run=(a,b,ms,then)=>{const t0=performance.now(),s=t=>{if(!el)return;const p=C((t-t0)/ms);set(L(a,b,ez(p)));if(p<1)raf=requestAnimationFrame(s);else then&&then()};raf=requestAnimationFrame(s)};
 const stop=()=>{play=false;cancelAnimationFrame(raf);clearTimeout(tm);if(el)q('.pgo').textContent='Само ходит'};
 const go=to=>{stop();RM?set(to):run(v,to,Math.max(700,Math.abs(to-v)*28))};
 const SEQ=[60,100,60,0],auto=i=>{if(!play||!el)return;run(v,SEQ[i],Math.max(900,Math.abs(SEQ[i]-v)*110),()=>tm=setTimeout(()=>auto((i+1)%4),3500))};
-const lay=()=>{if(!el||!el.clientWidth)return;Y=el.clientWidth<560?LAY.tall:LAY.wide;S.setAttribute('viewBox',`0 0 ${Y.W} ${Y.H}`);draw()};
+const lay=()=>{if(!el||!el.clientWidth)return;Y=el.clientWidth<560?LAY.tall:LAY.wide;el.classList.toggle('tall',Y===LAY.tall);if(play&&Y===LAY.tall)stop();S.setAttribute('viewBox',`0 0 ${Y.W} ${Y.H}`);draw()};
 const ro=new ResizeObserver(()=>lay());
-const build=()=>{el=document.createElement('div');el.className='prt';el.innerHTML=`<button class="prx" type="button" aria-label="Закрыть картинку">×</button><svg role="img"></svg><p class="pcap" hidden></p><div class="prc"><button class="pgo" type="button">Само ходит</button><button class="pmi" type="button" aria-label="Убавить зуб">−</button><input type="range" min="0" max="100" step="1" aria-label="Наполненность зуба"><button class="ppl" type="button" aria-label="Наполнить зуб">+</button></div>`;
+const build=()=>{el=document.createElement('div');el.className='prt';el.innerHTML=`<button class="prx" type="button" aria-label="Закрыть картинку">×</button><svg role="img"></svg><div class="prc"><button class="pgo" type="button">Само ходит</button><button class="pmi" type="button" aria-label="Убавить зуб">−</button><input type="range" min="0" max="100" step="1" aria-label="Наполненность зуба"><button class="ppl" type="button" aria-label="Наполнить зуб">+</button></div>`;
  S=q('svg');q('.prx').onclick=()=>close();q('.pgo').onclick=()=>{if(play)return stop();stop();play=true;q('.pgo').textContent='Пауза';auto(v<59?0:v<99?1:2)};
  q('input').oninput=e=>{stop();set(+e.target.value)};q('.ppl').onclick=()=>go(STOP.find(x=>x>v+1)??100);q('.pmi').onclick=()=>go([...STOP].reverse().find(x=>x<v-1)??0);
  // уровень можно тянуть прямо на зубе

@@ -690,11 +690,11 @@ function buildLive_(inp, nowMs, salt, hash) {
     });
   });
 
-  // интенсивность: три последних полных месяца (текущий ещё идёт и записан наперёд — не берём)
-  var inten = { m: [], max: [], rows: [] }, intenOf = new Map(), intenKeys = [], slotsOf = new Map();
+  // интенсивность: три последних полных месяца; идущий — отдельно, в inten.now: таблица на него уже составлена и люди записаны наперёд
+  var inten = { m: [], max: [], rows: [] }, intenOf = new Map(), intenKeys = [], slotsOf = new Map(), nowOf = new Map();
   (function () {
     var cur = inp.current.split(' '), mi = MONTHS.indexOf(cur[0]), y = +cur[1];
-    for (var back = 3; back >= 1; back--) {
+    for (var back = 3; back >= 0; back--) {
       var j = mi - back, yy = y;
       if (j < 0) { j += 12; yy--; }
       var name = MONTHS[j] + ' ' + yy;
@@ -704,9 +704,12 @@ function buildLive_(inp, nowMs, salt, hash) {
       if (!tab) continue;
       var g = efirGrid_(tab.display), col = inten.m.length, seen = new Map();
       if (!g.max) continue;
+      if (!back) inten.now = { m: MONTHS[j].slice(0, 3).toLowerCase(), max: g.max, rows: [] };
+      else {
       inten.m.push(MONTHS[j].slice(0, 3).toLowerCase());
       intenKeys.push(yy + '-' + ('0' + (j + 1)).slice(-2));
       inten.max.push(g.max);
+      }
       Object.keys(g.who).forEach(function (n) {
         efirParts(n).forEach(function (x) {
           var p = match(x, true);
@@ -714,12 +717,14 @@ function buildLive_(inp, nowMs, salt, hash) {
           var s = seen.get(p) || {};
           Object.keys(g.who[n]).forEach(function (k) { s[k] = 1; });
           seen.set(p, s);
+          if (!back) return;
           var sl = slotsOf.get(p) || [];
           sl[col] = (sl[col] || 0) + (g.cnt[n] || 0);
           slotsOf.set(p, sl);
         });
       });
       seen.forEach(function (s, p) {
+        if (!back) { nowOf.set(p, Object.keys(s).length); return; }
         var a = intenOf.get(p) || [];
         a[col] = Object.keys(s).length;
         intenOf.set(p, a);
@@ -1138,6 +1143,7 @@ function buildLive_(inp, nowMs, salt, hash) {
     var v = inten.m.map(function (_, i) { return Math.min(a[i] || 0, inten.max[i]); });
     if (v.some(Boolean)) inten.rows.push([idx.get(p), v]);
   });
+  nowOf.forEach(function (v, p) { if (idx.has(p)) inten.now.rows.push([idx.get(p), Math.min(v, inten.now.max)]); });
   stats.inten = inten.rows.length;
 
   // минуты: эфиры (запись = 15 мин) за месяцы inten.m и СР из «СР_Лог» за те же месяцы + текущий.

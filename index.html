@@ -216,7 +216,8 @@ body.hasway .uwdot{display:none}@media(min-width:900px){body.hasway:not(.playing
 .prt .prc{display:flex;align-items:center;gap:8px;padding:6px 12px 10px}.prt .prc .pgo{flex:none;font-size:14px;padding:0 12px;min-width:112px;white-space:nowrap;margin-right:auto}.prt .prc input{width:150px;min-width:60px;flex:0 1 150px;height:44px;accent-color:#1D9E75}
 .prt .prx{position:absolute;right:10px;top:8px;z-index:2}.pl .prt{margin:8px -14px 6px;border-top:2px dashed var(--fig);border-bottom:2px dashed var(--fig)}
 .pl .cardx .sum .pbtn{margin:8px 0 2px}.psn{border-radius:4px;transition:background-color .4s;-webkit-box-decoration-break:clone;box-decoration-break:clone}.psn.on{background:#9FE1CB;color:#26262e;box-shadow:0 0 0 3px #9FE1CB}
-.prt .pcap{margin:4px 14px 6px;padding:8px 12px;min-height:6.2em;border-radius:10px;background:#9FE1CB;color:#26262e;font-size:15px;line-height:1.4}.prt .pcap[hidden]{display:none}
+/* на телефоне «Само ходит» не нужна: только бегунок и плюс-минус */
+.prt.tall .pgo{display:none}.prt.tall .prc{gap:14px;padding:6px 18px 8px}.prt.tall .prc input{flex:1;width:auto}
 body.portr .arena>.p,body.portr .arena>:not(.prt),body.portr .uwdot{display:none!important}@media(min-width:900px){body.portr .arena{height:auto;align-self:start}}
 .pl h3{margin:4px 0 0;font:700 18px Inter,system-ui,sans-serif}.pl .empty{margin:0;color:var(--mute)}
 .pl ol{margin:0;padding-left:28px;display:grid;gap:2px}.pl li button{min-height:36px;padding:4px 8px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:500 16px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
@@ -1248,21 +1249,20 @@ const intenRender=(p,box)=>{const I=DATA.inten;if(!I||!I.m||!I.m.length)return;
   const w=(DATA.people||[]).findIndex(x=>x.n===p.name),row=(I.rows||[]).find(r=>r[0]===w),v=row?row[1]:I.m.map(()=>0);
   const pc=I.m.map((_,i)=>Math.round(100*v[i]/I.max[i])),L=pc.length-1,lv=v[L]?INTL.find(([t])=>pc[L]<t)[1]:'эфиров не было';
   const d=document.createElement('div');d.className='int';
-  d.innerHTML='<p><b>Интенсивность:</b> <span class="iv"></span></p><div class="ibar" role="meter" aria-valuemin="0" aria-valuemax="100"><i></i></div><p class="nv"></p>';
-  d.querySelector('.iv').textContent=`${pc[L]}% · ${lv}`;
+  d.innerHTML='<p><b>Интенсивность:</b> <span class="iv"></span></p><div class="ibar" role="meter" aria-valuemin="0" aria-valuemax="100"><i></i></div>';
+  d.querySelector('.iv').textContent=`${pc[L]}% ${MIN3[I.m[L]]||I.m[L]} · ${lv}`;
   const bar=d.querySelector('.ibar');bar.setAttribute('aria-valuenow',pc[L]);bar.setAttribute('aria-label','Интенсивность '+pc[L]+'%');bar.firstChild.style.left=pc[L]+'%';
-  d.lastChild.textContent=[`${I.m[L]}: ${v[L]} из ${I.max[L]} эфиров`,...pc.slice(0,L).map((x,i)=>`${I.m[i]} ${x}%`).reverse()].join(' · ');
-  minsRender(w,d);box.append(d)};
+  intenNote(w,d,I,pc);box.append(d)};
+const MIN3={янв:'в январе',фев:'в феврале',мар:'в марте',апр:'в апреле',май:'в мае',июн:'в июне',июл:'в июле',авг:'в августе',сен:'в сентябре',окт:'в октябре',ноя:'в ноябре',дек:'в декабре'};
 /* Минуты (live.json: mins = {m: [месяцы inten + текущий], start, rows: [номер, [[эфиров, СР, сек по зубу, сек не по зубу, сек не определено], …]]}).
-   Запись на эфир = 15 мин; СР — голосовые от 5 мин из лога бота ИО. Строки: последний полный месяц и текущий (если в нём есть СР). */
-const minsRender=(w,d)=>{const M=DATA.mins;if(!M||!M.m||!M.m.length)return;const row=(M.rows||[]).find(r=>r[0]===w);if(!row)return;
-  const mn=s=>Math.round(s/60),C=M.m.length-1,L=C-1;
-  const txt=i=>{const c=row[1][i];if(!c)return'';const[ef,n,st,sn,su]=c,sr=mn(st+sn+su),out=[];
-    if(ef)out.push(`эфиры ${ef*15} мин`);
-    if(n)out.push(`СР ${n} · ${sr} мин`+(st+sn?` (по зубу ${mn(st)}, не по зубу ${mn(sn)})`:''));
-    if(ef&&n)out.push(`всего ${ef*15+sr} мин`);
-    return out.length?`${M.m[i]}${i===C?' (идёт)':''}: `+out.join(' · '):''};
-  [L,C].filter(i=>i>=0&&(i<C||row[1][i][1])).map(txt).filter(Boolean).forEach(t=>{const p=document.createElement('p');p.className='nv';p.textContent=t;d.append(p)})};
+   Запись на эфир = 15 мин; СР — голосовые от 5 мин из лога бота ИО.
+   Одна маленькая подпись под полосой: процент эфиров по месяцам и сколько СР накопилось всего, дробью «по зубу / не по зубу».
+   Идущий месяц — inten.now = {m, max, rows: [номер, записан]}: таблица на него составлена заранее, считаем так же; пока его нет в данных — не показываем. */
+const intenNote=(w,d,I,pc)=>{const M=DATA.mins||{},mr=((M.rows||[]).find(r=>r[0]===w)||[])[1]||[],mn=s=>Math.round(s/60),N=I.now;
+  const [n,y,o,u]=[1,2,3,4].map(j=>mr.reduce((s,c)=>s+c[j],0));
+  const add=t=>{const p=document.createElement('p');p.className='nv';p.textContent=t;d.append(p)};
+  add('эфиры: '+[...I.m.map((m,i)=>`${m} ${pc[i]}%`),...(N&&N.max?[`${N.m} ${Math.round(100*(((N.rows||[]).find(r=>r[0]===w)||[])[1]||0)/N.max)}%`]:[])].join(' · '));
+  if(n)add(`СР всего: ${y+o?`${mn(y)}/${mn(o)} мин (по зубу/нет)`:''}${u?`${y+o?' + ':''}${mn(u)} мин`:''}`)};
 /* Путь человечка по эфирам (live.json: path = {start, rows:[номер,[день от start,…]], talks:[номер,день,участник,тренер,суть]}).
    Тропа: точка — день с эфиром, чем длиннее пропуск, тем длиннее пунктир (но не бесконечно); зелёная точка — есть разговор.
    Гора: весь путь от т. А к т. Б, отметка каждые 30 эфиров; нажатие на отметку открывает тот день на тропе.

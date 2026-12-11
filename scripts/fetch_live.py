@@ -184,7 +184,7 @@ def clean(raw, pools):
         out_su.append([x[0], [text_ok(t, 1200, f"sums[{i}]") for t in x[1]]])
     # интенсивность: {m: ["сен", …], max: [30, …], rows: [[номер, [посещено, …]]]} — только числа и названия месяцев
     inten = raw.get("inten") or {"m": [], "max": [], "rows": []}
-    if not isinstance(inten, dict) or set(inten) != {"m", "max", "rows"}:
+    if not isinstance(inten, dict) or set(inten) - {"now"} != {"m", "max", "rows"}:
         raise Bad("inten")
     im, imax, irows = inten["m"], inten["max"], inten["rows"]
     if (not isinstance(im, list) or len(im) > 3 or not all(isinstance(x, str) and MONTH3_RE.fullmatch(x) for x in im)
@@ -199,6 +199,15 @@ def clean(raw, pools):
                 or not all(isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= imax[j] for j, v in enumerate(x[1]))):
             raise Bad(f"inten.rows[{i}]")
         out_in.append([x[0], x[1]])
+    # идущий месяц (может не быть): now = {m: "дек", max: 38, rows: [[номер, записан], …]}
+    now, out_now = inten.get("now"), None
+    if now is not None:
+        n_ok = lambda v, hi: isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= hi
+        if (not isinstance(now, dict) or set(now) != {"m", "max", "rows"} or not isinstance(now["m"], str) or not MONTH3_RE.fullmatch(now["m"])
+                or not n_ok(now["max"], 200) or not now["max"] or not isinstance(now["rows"], list) or len(now["rows"]) > 400
+                or not all(isinstance(x, list) and len(x) == 2 and n_ok(x[0], len(out_people) - 1) and n_ok(x[1], now["max"]) for x in now["rows"])):
+            raise Bad("inten.now")
+        out_now = {"m": now["m"], "max": now["max"], "rows": [[x[0], x[1]] for x in now["rows"]]}
     # минуты: {m: [месяцы inten.m + текущий], start: "yyyy-mm-dd" | "", rows: [[номер, [[эфиров, СР, сек по зубу, сек не по зубу, сек не определено], …]]]}
     mins = raw.get("mins") or {"m": [], "start": "", "rows": []}
     if not isinstance(mins, dict) or set(mins) != {"m", "start", "rows"}:
@@ -279,7 +288,7 @@ def clean(raw, pools):
         "comm": out_c,
         "cards": out_k,
         "sums": out_su,
-        "inten": {"m": im, "max": imax, "rows": out_in},
+        "inten": {"m": im, "max": imax, "rows": out_in, **({"now": out_now} if out_now else {})},
         "mins": {"m": mm, "start": mst, "rows": out_mi},
         "path": {"start": pst, "rows": [[x[0], x[1]] for x in prows], "talks": out_pt},
         "prog": out_pr,
