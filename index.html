@@ -34,13 +34,16 @@ button:focus-visible,.tooth:focus-visible,.p:focus-visible{outline:3px solid var
 .ctrl input{width:20px;height:20px;accent-color:var(--acc)}
 .info{margin:0;min-height:3em;font-size:1.05em}
 .info b{font-size:1.25em}
-/* сводка по выбранному зубу */
-.tsum{display:grid;gap:8px;margin:12px auto 10px;max-width:760px}.tsum[hidden],body.focus .tsum{display:none}.tsum p{margin:0}
+/* экран выбранного зуба: точки А и Б, десять зубов до паспорта, билет */
+.tsum{display:grid;gap:16px;margin:12px auto 18px;max-width:680px}.tsum[hidden],body.focus .tsum{display:none}.tsum p{margin:0}
 .tsum .tab{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
 .tsum .pt{align-self:stretch;padding:8px 12px;border:2px solid var(--ink);border-radius:14px;background:color-mix(in srgb,#E24B4A 14%,var(--bg))}.tsum .pt.ptb{background:color-mix(in srgb,#9FE1CB 45%,var(--bg))}
-.tsum small{display:block;margin-bottom:2px;color:var(--mute);font:700 12px/1.3 Inter,system-ui,sans-serif}
+.tsum small{display:block;margin-bottom:2px;color:var(--mute);font:700 12px/1.3 Inter,system-ui,sans-serif}.tsum .src{margin-top:6px;color:var(--mute);font-size:.88em}
+.tsum .ten{display:grid;gap:8px}.tsum .ten>div{display:grid;grid-template-columns:76px minmax(0,370px) 46px;gap:8px;align-items:center;font-size:.92em}.tsum .ten .r{display:flex;gap:3px}.tsum .ten svg{flex:1 1 0;width:0;max-width:34px;fill:var(--tooth);stroke:var(--ink);stroke-width:4;stroke-linejoin:round}.tsum .ten svg.y{fill:var(--c)}.tsum .ten .k{text-align:right;font-weight:700;white-space:nowrap}
+.tsum .tkt{display:grid;grid-template-columns:minmax(0,1fr) 58px;border:2px solid var(--ink);border-radius:14px;background:color-mix(in srgb,#9FE1CB 45%,var(--bg))}.tsum .tkt>div{display:grid;gap:8px;justify-items:start;padding:14px}.tsum .tkt .h{font:800 20px/1.2 Inter,system-ui,sans-serif}
+.tsum .tkt i{display:grid;place-items:center;border-left:2px dashed var(--ink);font:800 13px Inter,system-ui,sans-serif;letter-spacing:.12em}.tsum .tkt i span{writing-mode:vertical-rl;transform:rotate(180deg)}
+.tsum .tkt a{padding:11px 18px;border:2px solid var(--ink);border-radius:999px;background:#6a4fd0;color:#fff;font:700 15px/1.3 Inter,system-ui,sans-serif;text-align:center;text-decoration:none}.tsum .tkt a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .tsum .pt span{display:block;overflow-wrap:break-word}.tsum .ar{font-size:22px}@media(max-width:600px){.tsum{font-size:15px}.tsum .tab{gap:4px}.tsum .pt{padding:8px 9px}.tsum .ar{font-size:16px}}
-.tsum .tr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tsum .tr small{margin:0 2px 0 0}.tsum .tr span{padding:3px 10px;border:1.5px solid var(--ink);border-radius:999px;background:var(--bg);font-size:.95em}
 .stage{background:var(--stage);border-radius:var(--sr,18px);overflow:hidden;border:var(--sb,0)}
 .tw{overflow-x:auto}
 .teeth{display:block;width:100%;min-width:640px;height:auto;padding:6px 8px 0}
@@ -56,7 +59,9 @@ button:focus-visible,.tooth:focus-visible,.p:focus-visible{outline:3px solid var
   .tw:not(.tbig) .tzoom{position:absolute;top:0;right:4px;float:none} /* кнопка не занимает отдельную строку: формула выше */
   .tbig::after{content:"← листайте →";position:sticky;left:8px;display:block;width:max-content;font:600 12px Inter,system-ui,sans-serif;color:var(--mute);padding:2px 8px}}
 .tooth{cursor:pointer}
-.tooth path{fill:var(--tooth);stroke:var(--tink);stroke-width:var(--tw);stroke-linejoin:round}
+/* тон зуба: чем больше было диагностик, тем темнее (--dg ставит toneTeeth); в карточке человека — без тона */
+.tooth path{fill:color-mix(in srgb,#6a4fd0 var(--dg,0%),var(--tooth));stroke:var(--tink);stroke-width:var(--tw);stroke-linejoin:round}
+:where(body.focus) .tooth path{fill:var(--tooth)}
 .tooth:hover path,.tooth:focus-visible path{fill:var(--accs)}
 .tooth.sel path{fill:var(--acc)}
 .num{fill:var(--tnum);font:700 21px Inter,system-ui,sans-serif;text-anchor:middle}
@@ -1700,27 +1705,30 @@ const info=()=>{const I=$('#info');I.textContent='';
   const b=document.createElement('b');b.textContent=`${sel} · ${cap(tname(sel))}`;I.append(b,document.createElement('br'),
     !a.length?'Сейчас с этим зубом никто не работает':member?a.map(p=>p.name).join(', '):`${ruN(a.length,'Исследует','Исследуют','Исследуют')} ${a.length} ${ruN(a.length,'человек','человека','человек')}`);
   toothSum(a)};
-/* Сводка по зубу: точки А и Б и кто триггерит — вместе по всем, кто с ним работает.
-   Имён рядом с ответами нет, слова идут по алфавиту: кто что сказал, не видно. Пока ответил один человек, сводки нет. */
-const TRG=[['бывший муж',/бывш[а-я]* муж[а-я]*/g],['муж',/(^|[^а-я])муж(а|у|ем|е)?(?![а-я])/g],['мама',/(^|[^а-я])(мам(а|ы|у|е|ой|очка)|мать)(?![а-я])/g],['папа',/(^|[^а-я])(пап(а|ы|у|е|ой)|бат(я|и|ю|е|ей)|отец|отца|отцу)(?![а-я])/g],
-  ['свекровь',/свекров/g],['бабушка',/бабушк/g],['дедушка',/дедушк/g],['тётя',/(^|[^а-я])тет(я|и|ю|е|ка|ки)(?![а-я])/g],['сестра',/сестр/g],['брат',/(^|[^а-я])брат(а|у|ья)?(?![а-я])/g],
-  ['дети',/(^|[^а-я])(сын|дочь|дочк|дет(и|ей|ям))/g],['начальство',/начальни/g],['коллеги',/коллег/g],['мужчины',/мужчин|мужик/g],['женщины',/женщин/g]];
-const trgIn=t=>{t=String(t||'').toLowerCase().replace(/ё/g,'е');const o=[];TRG.forEach(([n,re])=>{const u=t.replace(re,' ');if(u!==t){o.push(n);t=u}});return o};
-const toothSum=a=>{const B=$('#tsum');B.hidden=true;B.textContent='';if(!sel||!a.length)return;
-  const ppl=DATA.people||[],who=new Set(a.map(p=>ppl.findIndex(x=>x.n===p.name))),cs=(DATA.cards||[]).filter(c=>who.has(c[0])&&String(c[1])===sel).map(c=>[c[0],c[2]||[]]);
-  const val=s=>s&&!/^уточнить/i.test(s.trim())?s:'';
-  // из ответа — первые два слова-образа, без скобок и пояснений
-  const brief=s=>val(s).split(/[(:;—.•]/)[0].split(',').slice(0,2).map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>x&&x.length<40);
-  const words=k=>[...new Set(cs.flatMap(c=>brief(c[1][k])))].sort((x,y)=>x.localeCompare(y,'ru')),n=new Set(cs.filter(c=>val(c[1][1])||val(c[1][2])).map(c=>c[0])).size;
-  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-  B.hidden=false;if(n<2){B.append(el('p',null,'Общая картина по зубу появится, когда диагностику пройдут хотя бы двое.'));return}
-  const box=(c,h,w)=>{const e=el('div','pt '+c);e.append(el('small',null,h),el('span',null,soft(w.join(', ')||'—')));return e},tab=el('div','tab'),ar=el('span','ar','→');ar.setAttribute('aria-hidden','true');
-  tab.append(box('pta','точка А · плохие зубы',words(1)),ar,box('ptb','точка Б · хорошие зубы',words(2)));B.append(tab);
-  // кто триггерит: у скольких человек встречается (карточки и стычки по этому зубу)
-  const T={},add=(i,t)=>trgIn(t).forEach(x=>(T[x]=T[x]||new Set()).add(i));
-  cs.forEach(([i,v])=>[0,3,4].forEach(k=>add(i,val(v[k]))));(DATA.comm||[]).forEach(c=>{if(who.has(c[0])&&String(c[11])===sel)add(c[0],c[1])});
-  const L=Object.entries(T).sort((x,y)=>y[1].size-x[1].size).slice(0,6);
-  if(L.length){const r=el('p','tr');r.append(el('small',null,'кто триггерит'));L.forEach(([x,q])=>r.append(el('span',null,x+(q.size>1?' ×'+q.size:''))));B.append(r)}};
+/* Диагностики за всё время (DATA.diag из таблицы; пока её нет в live.json — data/diag.json):
+   {from,to,teeth:{зуб:[сколько, [слова точки А], [слова точки Б]]}}. Только прилагательные, без имён. В паспорт они не идут. */
+let DIAG=null;
+const diagOf=()=>DATA.diag&&Object.keys(DATA.diag.teeth||{}).length?DATA.diag:DIAG;
+const toneTeeth=()=>{const d=diagOf();if(!d)return;const mx=Math.max(1,...Object.values(d.teeth).map(x=>x[0]));
+  document.querySelectorAll('.tooth').forEach(g=>g.style.setProperty('--dg',((d.teeth[g.dataset.f]||[0])[0]/mx*62).toFixed(1)+'%'))};
+fetch('data/diag.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.teeth){DIAG=d;toneTeeth();if(sel)info()}}).catch(()=>{});
+/* Экран зуба: общие точки А и Б, сколько людей осталось собрать до паспорта (10 женщин и 10 мужчин из нынешних участников), билет */
+const PASS=10,TEN='M8 12C18 2 28 10 38 10S58 2 68 12C76 24 70 44 66 58C62 78 60 100 52 102C45 103 46 72 38 72S31 103 24 102C16 100 14 78 10 58C6 44 0 24 8 12Z';
+const dayRu=s=>{const [y,m,d]=s.split('-').map(Number);return `${d} ${WM[m-1]} ${y}`};
+const toothSum=a=>{const B=$('#tsum');B.hidden=!sel;B.textContent='';if(!sel)return;
+  const el=(t,c,...x)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...x);return e},D=diagOf(),d=D&&D.teeth[sel];
+  if(d&&(d[1].length||d[2].length)){const box=(c,h,w)=>el('div','pt '+c,el('small','',h),el('span','',soft(w.join(', ')||'—'))),ar=el('span','ar','→');ar.setAttribute('aria-hidden','true');
+    B.append(el('div','',el('div','tab',box('pta','точка А · плохие зубы',d[1]),ar,box('ptb','точка Б · хорошие зубы',d[2])),
+      el('p','src',`На основе ${d[0]} ${ruN(d[0],'диагностики','диагностик','диагностик')} с ${dayRu(D.from)} по ${dayRu(D.to)}`)))}
+  const n=g=>Math.min(PASS,a.filter(p=>p.g===g).length),f=n('f'),m=n('m'),lf=PASS-f,lm=PASS-m;
+  const row=(t,k,c)=>{const r=el('span','r');r.innerHTML=Array.from({length:PASS},(_,i)=>`<svg viewBox="-2 0 80 108"${i<k?' class="y"':''}><path d="${TEN}"/></svg>`).join('');r.setAttribute('aria-hidden','true');
+    const e=el('div','',el('span','',t),r,el('span','k',`${k}/${PASS}`));e.style.setProperty('--c',c);return e};
+  const L=[lf&&`${lf} ${ruN(lf,'женщина','женщины','женщин')}`,lm&&`${lm} ${ruN(lm,'мужчина','мужчины','мужчин')}`].filter(Boolean);
+  B.append(el('div','ten',el('b','',`Паспорт зуба ${sel} появится, когда соберём ${PASS} женщин и ${PASS} мужчин`),row('женщины',f,COL.f),row('мужчины',m,COL.m),
+    el('p','src',L.length?`Осталось собрать: ${L.join(' и ')}.`:'Все собраны, паспорт готовится.')));
+  const go=el('a','','Контакт администратора');go.href='https://t.me/psyteeth';go.target='_blank';go.rel='noopener';
+  const st=el('i','',el('span','',`ЗУБ ${sel}`));st.setAttribute('aria-hidden','true');
+  B.append(el('div','tkt',el('div','',el('p','h',`Войди в историю зуба\u00a0${sel}`),el('p','','Беспокоит этот зуб? Приходи на диагностику, а потом в работу.'),go),st))};
 const pick=f=>{sel=sel===f?null:f;if(sel)stat.ev('зуб/'+sel);
   document.querySelectorAll('.tooth').forEach(g=>{g.classList.toggle('sel',g.dataset.f===sel);g.setAttribute('aria-pressed',g.dataset.f===sel)});
   P.forEach(p=>{p.hi=!!sel&&!p.old&&p.teeth.includes(sel);p.el.classList.toggle('hi',p.hi);p.el.classList.toggle('dim',!!sel&&!p.hi&&!p.bot);if(!p.lock){p.next=0;target(p)}});$('#all').hidden=!sel;info();
@@ -1749,7 +1757,7 @@ const start=d=>{DATA=d;
     g.innerHTML=`<circle cx="${g.dataset.x}" cy="${g.dataset.y}" r="14"/><text x="${g.dataset.x}" y="${g.dataset.y}">${n}</text>`});
   const upd=d.updated?new Date(d.updated).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'}):null;
   $('#cnt').textContent=d.demo?'Демо: живые данные не загрузились':`Активных участников: ${act.length}`;
-  info();requestAnimationFrame(tick);
+  toneTeeth();info();requestAnimationFrame(tick);
   kick(1200);openHashP();
 };
 fetch('data/live.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>d.people&&d.people.length?d:DEMO).catch(()=>DEMO).then(start);

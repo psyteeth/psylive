@@ -19,6 +19,8 @@ var CONFIG = {
   EFIRY_ID: 'ВСТАВЬТЕ_ID_ТАБЛИЦЫ_ЭФИРОВ',
   // таблица «Участники психостоматологии»: зубы, согласие на показ, коммуникации (пусто = не читать)
   PEOPLE_ID: 'ВСТАВЬТЕ_ID_ТАБЛИЦЫ_УЧАСТНИКОВ',
+  // таблица «Диагностика АБ» (ответы формы): общие точки А и Б по зубам (пусто = не читать)
+  DIAG_ID: 'ВСТАВЬТЕ_ID_ТАБЛИЦЫ_ДИАГНОСТИК',
   // случайная строка: от неё зависит, какой ник у кого. Сменить = все ники перемешаются.
   SALT: 'ВСТАВЬТЕ_СЛУЧАЙНУЮ_СТРОКУ',
   TZ: 'Europe/Moscow',
@@ -113,6 +115,87 @@ function hashGs_(s) {
   return (((d[0] & 255) << 24) >>> 0) + ((d[1] & 255) << 16) + ((d[2] & 255) << 8) + (d[3] & 255);
 }
 
+/**
+ * Общие точки А и Б по зубам: таблица диагностик («Диагностика АБ», ответы формы) с первой записи.
+ * На сайт уходят только прилагательные («слабая», «уверенная»), самые частые: ни имён, ни историй.
+ * Возвращает { from, to, teeth: { '47': [сколько диагностик, [точка А], [точка Б]] } }.
+ */
+var DIAG_STOP = ('какая такая которая другая младшая старшая нижняя верхняя каждая самая вся моя твоя своя первая вторая новая сама одна никакая молочная передняя коренная остальная последняя ' +
+  'собая забившая желающая имеющая странная работая вылетевшая выполненная моргинальная маргинальная шампающая неуследившая стремная верящая неоправдавшая белая').split(' ');
+var DIAG_YO = { 'легкая': 'лёгкая', 'веселая': 'весёлая', 'никчемная': 'никчёмная', 'уебищная': 'уёбищная', 'заебанная': 'заёбанная', 'удовлетворенная': 'удовлетворённая', 'раздраженная': 'раздражённая',
+  'темная': 'тёмная', 'хуевая': 'хуёвая', 'напряженная': 'напряжённая', 'конченная': 'конченая', 'защищенная': 'защищённая', 'тяжелая': 'тяжёлая', 'не красивая': 'некрасивая', 'не уверенная': 'неуверенная' };
+function diagWords_(s) {
+  s = String(s || '').replace(/\([^)]*\)?/g, ' ');
+  var out = [], re = /[А-Яа-яЁё]+/g, m;
+  while ((m = re.exec(s))) {
+    var w = m[0], before = s.slice(0, m.index);
+    if (/^[А-ЯЁ]/.test(w) && !/(^|[.!?,\n]\s*)$/.test(before)) continue; // заглавная посреди фразы: может быть имя или фамилия
+    w = w.toLowerCase().replace(/ё/g, 'е');
+    if (w.length < 5) continue;
+    if (!/(ая|яя)$/.test(w)) {
+      if (!/(ый|ий|ой)$/.test(w)) continue;
+      w = w.replace(/([кгхщшчж])ий$/, '$1ая').replace(/(ый|ой)$/, 'ая').replace(/ий$/, 'яя');
+    }
+    if (/(ская|цкая)$/.test(w) || DIAG_STOP.indexOf(w) >= 0) continue;
+    if (/(^|\s)не\s+$/i.test(before)) w = 'не ' + w;
+    w = DIAG_YO[w] || w;
+    if (out.indexOf(w) < 0) out.push(w);
+  }
+  return out;
+}
+function diagDate_(s) { // «2/10/2025 20:12:01» (месяц/день) или «10.02.2025»
+  var m = String(s || '').match(/^(\d{1,2})([.\/])(\d{1,2})[.\/](\d{4})/);
+  if (!m) return '';
+  var mo = m[2] === '/' ? m[1] : m[3], d = m[2] === '/' ? m[3] : m[1];
+  return m[4] + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2);
+}
+function diagTeeth_(rows) {
+  var H = (rows && rows[0] || []).map(function (h) { return String(h).trim().toLowerCase(); });
+  var at = function (re) { for (var i = 0; i < H.length; i++) if (re.test(H[i])) return i; return -1; };
+  var cT = at(/^номер зуба/), cA = at(/^самое страшное/), cB = at(/^самое охуенное/), cD = at(/^(timestamp|отметка времени)/);
+  var none = { from: '', to: '', teeth: {} };
+  if (cT < 0 || cA < 0 || cB < 0 || cD < 0) return none;
+  var D = {}, all = [{}, {}], from = '', to = '';
+  rows.slice(1).forEach(function (r) {
+    var day = diagDate_(r[cD]);
+    if (day && (!from || day < from)) from = day;
+    if (day && day > to) to = day;
+    if (!String(r[cA] || '').trim() && !String(r[cB] || '').trim()) return;
+    var w = [diagWords_(r[cA]), diagWords_(r[cB])], seen = {};
+    // «11 лет», «1 год», «4мес» — возраст, а не зуб
+    (String(r[cT]).match(/(^|[^\d.])[1-4][1-8](?!\d|\s*(?:лет|год|г(?![а-яё])|мес))/g) || []).forEach(function (t) {
+      t = t.slice(-2);
+      if (seen[t]) return;
+      seen[t] = 1;
+      var d = D[t] = D[t] || { n: 0, w: [{}, {}] };
+      d.n++;
+      [0, 1].forEach(function (k) { w[k].forEach(function (x) { if (!d.w[k][x]) all[k][x] = (all[k][x] || 0) + 1; d.w[k][x] = (d.w[k][x] || 0) + 1; }); });
+    });
+  });
+  if (!from) return none;
+  var teeth = {};
+  Object.keys(D).sort().forEach(function (t) {
+    teeth[t] = [D[t].n].concat([0, 1].map(function (k) {
+      var c = D[t].w[k], L = Object.keys(c).filter(function (x) { return !(k === 0 && /^(уверенная|хорошая)$/.test(x)); });
+      L.sort(function (a, b) { return c[b] - c[a] || all[k][b] - all[k][a] || (a < b ? -1 : 1); });
+      var G = L.filter(function (x) { return c[x] > 1 || all[k][x] > 1; }); // встречается не раз: заодно отсеивает опечатки
+      return (G.length > 1 ? G : L).slice(0, 5);
+    }));
+  });
+  return { from: from, to: to, teeth: teeth };
+}
+function readDiag_() {
+  if (!CONFIG.DIAG_ID || CONFIG.DIAG_ID.indexOf('ВСТАВЬТЕ') >= 0) return [];
+  try {
+    var L = SpreadsheetApp.openById(CONFIG.DIAG_ID).getSheets();
+    for (var i = 0; i < L.length; i++) {
+      var v = L[i].getDataRange().getDisplayValues();
+      if (v[0].some(function (h) { return /^номер зуба/i.test(String(h).trim()); })) return v;
+    }
+  } catch (e) { Logger.log('Таблица диагностик не открылась: ' + e.message); } // сайт возьмёт последние известные точки
+  return [];
+}
+
 function readInput_() {
   var chats = SpreadsheetApp.openById(CONFIG.CHATS_ID);
   var msgs = chats.getSheetByName(CONFIG.MSG_SHEET).getDataRange().getDisplayValues();
@@ -143,7 +226,7 @@ function readInput_() {
     var sk = pt.getSheetByName('Калибровки');
     if (sk) ptCal = sk.getDataRange().getDisplayValues();
   }
-  return { ptPeople: ptPeople, ptComm: ptComm, ptCards: ptCards, ptCal: ptCal, ptPath: ptPath, srLog: srLog, srStart: srStart, msgs: msgs, champ: champ, months: months, current: cur, aliases: typeof ALIASES !== 'undefined' ? ALIASES : {},
+  return { diag: readDiag_(), ptPeople: ptPeople, ptComm: ptComm, ptCards: ptCards, ptCal: ptCal, ptPath: ptPath, srLog: srLog, srStart: srStart, msgs: msgs, champ: champ, months: months, current: cur, aliases: typeof ALIASES !== 'undefined' ? ALIASES : {},
     nicks: typeof NICKS !== 'undefined' ? NICKS : {}, exclude: typeof EXCLUDE !== 'undefined' ? EXCLUDE : [],
     names: people, hide: typeof HIDE !== 'undefined' ? HIDE : [], pinned: typeof PINNED !== 'undefined' ? PINNED : {}, merge: typeof MERGE !== 'undefined' ? MERGE : {},
     phraseKeep: typeof PHRASE_KEEP !== 'undefined' ? PHRASE_KEEP : [], phraseDrop: typeof PHRASE_DROP !== 'undefined' ? PHRASE_DROP : [] };
@@ -1169,6 +1252,7 @@ function buildLive_(inp, nowMs, salt, hash) {
     mins: mins,
     path: path,
     prog: prog,
+    diag: diagTeeth_(inp.diag),
     solo: solo,
     react: react,
     bot: bot,

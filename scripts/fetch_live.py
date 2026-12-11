@@ -25,6 +25,8 @@ GS = ROOT / "apps_script" / "live.gs"
 
 TOOTH_RE = re.compile(r"^[1-4][1-8]$")
 CARD_TOOTH_RE = re.compile(r"^(?:[1-4][1-8]|все)$")  # в карточках и prog: «все» — диагностика без номера зуба
+DIAG_WORD_RE = re.compile(r"^(?:не )?[а-яё]{3,30}(?:ая|яя)$")  # общие точки А и Б: только прилагательные
+DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 UPDATED_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$")
 BAD_TEXT_RE = re.compile(r"https?:|www\.|@\w|#|\d{5,}")
 STATS_KEYS = {"blocks", "comm", "table_people", "efir_unmatched", "efir_ambiguous", "reports", "reports_matched", "point_b", "point_b_matched", "zub_msgs", "self_teeth", "nick_teeth", "cards", "inten", "mins", "path"}
@@ -246,6 +248,15 @@ def clean(raw, pools):
                 or not CARD_TOOTH_RE.match(x[1]) or not num(x[2], 7) or not num(x[3], 49) or x[4] not in (0, 1)):
             raise Bad(f"prog[{i}]")
         out_pr.append(list(x))
+    diag = raw.get("diag") or {"from": "", "to": "", "teeth": {}}  # нет в ответе — сайт берёт data/diag.json
+    if not isinstance(diag, dict) or set(diag) != {"from", "to", "teeth"} or not isinstance(diag["teeth"], dict):
+        raise Bad("diag")
+    if diag["teeth"] and not all(isinstance(diag[k], str) and DAY_RE.match(diag[k]) for k in ("from", "to")):
+        raise Bad("diag: даты")
+    for t, x in diag["teeth"].items():
+        if (not TOOTH_RE.match(t) or not isinstance(x, list) or len(x) != 3 or not isinstance(x[0], int) or not 0 < x[0] < 10000
+                or not all(isinstance(w, list) and len(w) <= 5 and all(isinstance(v, str) and DIAG_WORD_RE.match(v) for v in w) for w in x[1:])):
+            raise Bad(f"diag.teeth[{t}]")
     react = raw.get("react", [])
     if not isinstance(react, list) or len(react) > 80:
         raise Bad("react")
@@ -270,6 +281,7 @@ def clean(raw, pools):
         "mins": {"m": mm, "start": mst, "rows": out_mi},
         "path": {"start": pst, "rows": [[x[0], x[1]] for x in prows], "talks": out_pt},
         "prog": out_pr,
+        "diag": {k: diag[k] for k in ("from", "to", "teeth")},
         "react": [text_ok(x, 40, "react") for x in react],
         "bot": [text_ok(x, 130, "bot") for x in bot],
         "stats": {**stats, "blocks": blocks},
