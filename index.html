@@ -177,6 +177,24 @@ body.newb .tooth.off{opacity:1}
 @media(prefers-reduced-motion:reduce){.nbs .nbseg,.nbs .nbbub{transition:none}}.nbs.nbstill .nbseg,.nbs.nbstill .nbbub{transition:none}
 .pl .back,.pl .more{min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;cursor:pointer;justify-self:start}
 .pl .pltabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}/* два кружка без подписей: чёрный — сцены, белый — атаки; у выбранного — кольцо */.pl .pltabs button{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;border-radius:50%;cursor:pointer}.pl .pltabs button::before{content:'';box-sizing:border-box;width:24px;height:24px;border:2px solid var(--ink);border-radius:50%;background:var(--bg)}.pl .pltabs button[data-t=life]::before{background:var(--ink)}.pl .pltabs button[aria-selected=true]::before{outline:2px solid var(--ink);outline-offset:3px}
+/* Путь человечка по эфирам: тропа (по дням) и гора (весь путь) */
+.way{position:relative;z-index:4;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:var(--ink);font-family:Inter,system-ui,sans-serif}
+.arena>.way{position:absolute;inset:0;padding:10px 14px 12px}.pl>.way{height:490px;margin:0 -14px;padding:8px 10px;border-top:2px dashed var(--fig);border-bottom:2px dashed var(--fig)}
+.way .wh{display:flex;align-items:center;gap:10px;min-height:44px}.way .wh b{font:700 18px/1.2 Inter,system-ui,sans-serif}.way .wh span{color:var(--mute);font-size:14px}
+.way .wt{margin-left:auto;flex:none;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
+.way .ws{position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}.way .wi{position:relative;height:100%}.way .wi svg{position:absolute;left:0;top:0;display:block;overflow:visible}
+.way .wl{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1 8}.way .wl.nx{opacity:.35}
+.way .st{cursor:pointer}.way .st .h{fill:transparent}.way .st .d{fill:var(--ink);stroke:var(--ink);stroke-width:2}.way .st.nx .d{fill:var(--bg)}.way .st.tk .d{fill:#1D9E75}.way .st.tk.nx .d{fill:#9FE1CB}
+.way .st:focus-visible{outline:none}.way .st:focus-visible .d{stroke:var(--acc);stroke-width:5}
+.way text{font:500 13px Inter,system-ui,sans-serif;fill:var(--mute);text-anchor:middle}.way .st.on text{font-weight:800;fill:var(--ink)}.way .mo,.way .ml{font-weight:700;fill:var(--ink)}
+.way .wm .bo{fill:none;stroke:var(--fig);stroke-width:3;stroke-linecap:round}.way .wm .he{stroke-width:3.2}.way .wm .fa{fill:none;stroke:#1d1d1d;stroke-width:1.9;stroke-linecap:round}
+.way .wb{position:absolute;box-sizing:border-box;width:150px;padding:8px 11px;border:2px solid var(--bubl);border-radius:14px;background:var(--bub);color:var(--bubi);font:500 14px/1.3 Inter,system-ui,sans-serif;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+.way .wb.on{opacity:1}.way .wb.tr{background:#E1F5EE;color:#04342C}.way .wb::after{content:'';position:absolute;bottom:-8px;left:var(--tl,24px);width:12px;height:12px;background:inherit;border-right:2px solid var(--bubl);border-bottom:2px solid var(--bubl);transform:rotate(45deg)}
+.way .wf{display:flex;align-items:center;gap:10px;min-height:52px}.way .wg{flex:1;min-width:0;text-align:center;font-size:15px;line-height:1.3}.way .wg.nv{color:var(--mute)}
+.way .wa{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:2px solid var(--ink);border-radius:50%;background:var(--bg);color:var(--ink);font:700 20px/1 Inter,system-ui,sans-serif;cursor:pointer}.way .wa[disabled]{opacity:.3;cursor:default}
+.way .fl{stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round}
+body.hasway .uwdot{display:none}@media(min-width:900px){body.hasway:not(.playing) .arena>.p{visibility:hidden}}body.playing .arena>.way{display:none}
+@media(prefers-reduced-motion:reduce){.way .wb{transition:none}}
 .pl h3{margin:4px 0 0;font:700 18px Inter,system-ui,sans-serif}.pl .empty{margin:0;color:var(--mute)}
 .pl ol{margin:0;padding-left:28px;display:grid;gap:2px}.pl li button{min-height:36px;padding:4px 8px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:500 16px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
 .pl li button:hover{background:var(--accs)}.pl li.on button{background:var(--acc);color:var(--acct);font-weight:700}
@@ -1208,11 +1226,78 @@ const minsRender=(w,d)=>{const M=DATA.mins;if(!M||!M.m||!M.m.length)return;const
     if(ef&&n)out.push(`всего ${ef*15+sr} мин`);
     return out.length?`${M.m[i]}${i===C?' (идёт)':''}: `+out.join(' · '):''};
   [L,C].filter(i=>i>=0&&(i<C||row[1][i][1])).map(txt).filter(Boolean).forEach(t=>{const p=document.createElement('p');p.className='nv';p.textContent=t;d.append(p)})};
+/* Путь человечка по эфирам (live.json: path = {start, rows:[номер,[день от start,…]], talks:[номер,день,участник,тренер,суть]}).
+   Тропа: точка — день с эфиром, чем длиннее пропуск, тем длиннее пунктир (но не бесконечно); зелёная точка — есть разговор.
+   Гора: весь путь от т. А к т. Б, отметка каждые 30 эфиров; нажатие на отметку открывает тот день на тропе.
+   На широкой странице путь стоит на площадке, на телефоне — в начале карточки. Пока играет сцена, площадка отдана ей. */
+let WAY=null;
+const WM=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],WM3=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const wayOf=p=>{const H=DATA.path;if(!H||!H.start||p.bot)return null;const w=(DATA.people||[]).findIndex(x=>x.n===p.name),r=(H.rows||[]).find(x=>x[0]===w);if(!r||!r[1].length)return null;
+  const t0=Date.parse(H.start),D=[];r[1].forEach((d,i)=>{const l=D[D.length-1];if(l&&l.d===d){l.n++;l.k=i+1}else{const t=new Date(t0+d*864e5);D.push({d,n:1,k:i+1,day:t.getUTCDate(),m:t.getUTCMonth(),y:t.getUTCFullYear(),t:null})}});
+  (H.talks||[]).forEach(x=>{if(x[0]===w){const s=D.find(s=>s.d===x[1]);if(s)s.t=x.slice(2)}});return{D,N:r[1].length}};
+const wayStop=()=>{if(!WAY)return;cancelAnimationFrame(WAY.raf);WAY.ro.disconnect();WAY.el.remove();WAY=null;document.body.classList.remove('hasway')};
+const ruN=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
+const wayMan=(c,cls)=>`<g class="wm ${cls}"><path class="bo" d="M0 -48V0M-14 -27H14M-15 0H15"/><circle class="he" cy="-61" r="13" fill="var(--hf,#ffd95a)" stroke="${c}"/><path class="fa" d="M-4.5 -66v4M4.5 -66v4M-6 -58Q0 -51 6 -58"/></g>`;
+const wayStart=p=>{if(WAY&&WAY.p===p)return wayPlace();wayStop();const w=wayOf(p);if(!w)return;
+  const el=document.createElement('section');el.className='way';el.setAttribute('aria-label','Путь по эфирам');
+  el.innerHTML='<div class="wh"><b aria-live="polite"></b><span></span><button class="wt" type="button"></button></div><div class="ws"><div class="wi"></div></div><div class="wf"><button class="wa" type="button" aria-label="Предыдущий эфир">‹</button><div class="wg"></div><button class="wa" type="button" aria-label="Следующий эфир">›</button></div>';
+  WAY={p,el,D:w.D,N:w.N,i:w.D.length-1,all:false,raf:0,w:0,h:0,ro:null};document.body.classList.add('hasway');
+  const [pr,nx]=el.querySelectorAll('.wa');
+  pr.onclick=()=>wayGo(WAY.i-1);nx.onclick=()=>wayGo(WAY.i+1);el.querySelector('.wt').onclick=()=>{WAY.all=!WAY.all;stat.ev('путь/'+(WAY.all?'весь':'по дням'));wayDraw()};
+  const hit=e=>{const g=e.target.closest('.st');if(!g)return;if(WAY.all){WAY.all=false;WAY.i=+g.dataset.i;wayDraw()}else wayGo(+g.dataset.i)};
+  el.addEventListener('click',hit);el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.st')){e.preventDefault();hit(e)}});
+  WAY.ro=new ResizeObserver(()=>{if(!WAY)return;wayPlace();const s=el.querySelector('.ws');if(s.clientWidth&&(s.clientWidth!==WAY.w||s.clientHeight!==WAY.h))wayDraw()});
+  const sp=document.getElementById('stp'),sb=document.getElementById('stb');if(!sp.hidden){sp.hidden=true;sb.setAttribute('aria-expanded','false');sb.textContent='Статистика ▾'} // окно статистики закрывало бы путь
+  wayPlace();wayDraw();WAY.ro.observe(el);
+  if(WAY.D.length>1&&!RM){const last=WAY.i;WAY.i=last-1;wayGo(last)}}; // при открытии делает последний шаг
+const wayPlace=()=>{const wide=innerWidth>=900,host=wide?A:PL;if(WAY.el.parentNode!==host)wide?A.append(WAY.el):PL.querySelector('.plh').after(WAY.el)};
+const wayGo=i=>{const W=WAY;if(!W||i<0||i>=W.D.length)return;const from=W.X[W.i],near=Math.abs(i-W.i)<4;W.i=i;wayMark();
+  const to=W.X[i];cancelAnimationFrame(W.raf);if(RM||!near)return wayAt(to,true);
+  const t0=performance.now(),ms=Math.min(1600,500+Math.abs(to-from)*5),st=t=>{if(WAY!==W||W.all)return;const x=Math.min(1,(t-t0)/ms),e=x<.5?2*x*x:1-(-2*x+2)**2/2;wayAt(from+(to-from)*e,x>=1);if(x<1)W.raf=requestAnimationFrame(st)};
+  wayAt(from,false);W.raf=requestAnimationFrame(st)};
+// человечек в точке x тропы; done — пришёл: показать тренера и разговор
+const wayAt=(x,done)=>{const W=WAY,e=W.el,s=e.querySelector('.ws'),me=e.querySelector('.wm.me'),tr=e.querySelector('.wm.tr'),[b1,b2]=e.querySelectorAll('.wb'),y=W.Y(x);
+  me.setAttribute('transform',`translate(${x.toFixed(1)} ${(y-9).toFixed(1)})`);s.scrollLeft=x+37-W.w/2; /* середина между человечком и тренером */
+  const t=done?W.D[W.i].t:null,tx=x+78;tr.style.display=t&&t[1]?'':'none';
+  [b1,b2].forEach((b,k)=>{const v=t&&t[k];b.classList.toggle('on',!!v);b.textContent=v?soft(v):''});
+  if(!t)return;const ty=W.Y(tx);tr.setAttribute('transform',`translate(${tx.toFixed(1)} ${(ty-9).toFixed(1)})`);
+  // бабл участника — левее, тренера — правее; хвостики над головами
+  const L1=x-(t[1]?118:75),L2=x+42;b1.style.left=L1+'px';b1.style.setProperty('--tl',(x-L1-8)+'px');b2.style.left=L2+'px';b2.style.setProperty('--tl',(tx-L2-8)+'px');
+  b1.style.top=Math.max(0,y-98-b1.offsetHeight)+'px';b2.style.top=Math.max(0,ty-98-b2.offsetHeight)+'px'};
+const wayMark=()=>{const W=WAY,s=W.D[W.i],e=W.el,f=W.p.g==='f',q=c=>e.querySelector(c);
+  q('.wh b').textContent=`${s.day} ${WM[s.m]}`+(s.y!==W.D[W.D.length-1].y?' '+s.y:'');
+  q('.wh span').textContent=(s.n>1?`эфиры ${s.k-s.n+1}–${s.k}`:`эфир ${s.k}`)+` из ${W.N}`;q('.wt').textContent='весь путь';
+  const g=q('.wg'),got=s.t&&s.t[2];g.classList.toggle('nv',!got);
+  g.textContent=got?(W.p.g==='m'?'Понял: ':f?'Поняла: ':'Вывод: ')+soft(got):(W.p.g==='m'?'был':f?'была':'эфир')+(W.p.g==='m'||f?(s.n>1?` на ${s.n} эфирах за день`:' на эфире'):'');
+  const[a,b]=e.querySelectorAll('.wa');a.hidden=b.hidden=false;a.disabled=!W.i;b.disabled=W.i===W.D.length-1;
+  e.querySelectorAll('.st').forEach(n=>{const i=+n.dataset.i;n.classList.toggle('on',i===W.i);n.classList.toggle('nx',i>W.i)});
+  const nx=q('.wl.nx'),pa=q('.wl:not(.nx)');pa.setAttribute('d',W.line(W.X[0],W.X[W.i]));nx.setAttribute('d',W.line(W.X[W.i],W.X[W.X.length-1]))};
+const wayDraw=()=>{const W=WAY,s=W.el.querySelector('.ws'),box=W.el.querySelector('.wi');cancelAnimationFrame(W.raf);W.w=s.clientWidth;W.h=s.clientHeight;if(!W.w)return;
+  if(W.all)return wayAll(box);
+  const H=W.h,pad=Math.max(130,W.w/2);let x=pad;W.X=W.D.map((d,i)=>{if(i)x+=30+Math.min(d.d-W.D[i-1].d,24)*7;return x});const TW=x+pad+40,base=H-62;
+  W.Y=x=>base+Math.sin(x/58)*12+Math.sin(x/23)*4;W.line=(a,b)=>{let d='';for(let u=a;u<b;u+=6)d+=(d?'L':'M')+u.toFixed(1)+' '+W.Y(u).toFixed(1);return d+(d?'L':'M')+b.toFixed(1)+' '+W.Y(b).toFixed(1)};
+  box.style.width=TW+'px';box.innerHTML=`<svg width="${TW}" height="${H}"><path class="wl"/><path class="wl nx"/>`+W.D.map((d,i)=>{const X=W.X[i],Y=W.Y(X),l=i?W.D[i-1]:null,nm=!l||l.m!==d.m||l.y!==d.y;
+    return `<g class="st${d.t?' tk':''}" data-i="${i}" role="button" tabindex="0" aria-label="${d.day} ${WM[d.m]}"><rect class="h" x="${X-18}" y="${Y-18}" width="36" height="${H-Y+14}"/><circle class="d" cx="${X}" cy="${Y}" r="${d.n>1?8:6}"/><text x="${X}" y="${H-24}">${d.day}</text>${nm?`<text class="mo" x="${X}" y="${H-7}">${WM3[d.m]}${!i||l.y!==d.y?' '+d.y:''}</text>`:''}</g>`}).join('')+
+    wayMan('#1D9E75','tr')+wayMan(W.p.c||'#e0659c','me')+'</svg><div class="wb"></div><div class="wb tr"></div>';
+  wayMark();wayAt(W.X[W.i],true)};
+const wayAll=box=>{const W=WAY,w=W.w,H=W.h,N=W.N,top=(Math.floor(N/30)+1)*30,M=top+Math.max(10,top*.12),x0=34,x1=w-40,yA=H-64,yB=96;box.style.width=w+'px';
+  const X=k=>x0+(x1-x0)*k/M,Y=k=>{const t=k/M;return yA+(yB-yA)*t+Math.sin(t*Math.PI*5)*Math.min(16,H*.04)*(1-t)},ln=(a,b)=>{let d='';const n=60;for(let i=0;i<=n;i++){const k=a+(b-a)*i/n;d+=(i?'L':'M')+X(k).toFixed(1)+' '+Y(k).toFixed(1)}return d};
+  const ms=[];for(let k=30;k<=N;k+=30)ms.push(k);const ev=Math.max(1,Math.ceil(ms.length*62/(x1-x0)));
+  const st=k=>{const i=W.D.findIndex(d=>d.k>=k),d=W.D[i];return{i,d}},F=W.D[0];
+  box.innerHTML=`<svg width="${w}" height="${H}"><path class="wl" d="${ln(0,N)}"/><path class="wl nx" d="${ln(N,M)}"/>`+
+    `<g class="st on" data-i="0" role="button" tabindex="0" aria-label="Первый эфир"><rect class="h" x="${X(0)-22}" y="${Y(0)-22}" width="60" height="64"/><circle class="d" cx="${X(0)}" cy="${Y(0)}" r="8" style="fill:var(--bg)"/><text class="ml" x="4" y="${Y(0)+30}" style="text-anchor:start">точка А</text><text x="4" y="${Y(0)+47}" style="text-anchor:start">${WM3[F.m]} ${F.y}</text></g>`+
+    ms.map((k,j)=>{const{i,d}=st(k),lab=(ms.length-1-j)%ev===0;return `<g class="st" data-i="${i}" role="button" tabindex="0" aria-label="${k} эфиров, ${d.day} ${WM[d.m]}"><circle class="h" cx="${X(k)}" cy="${Y(k)}" r="22"/><circle class="d" cx="${X(k)}" cy="${Y(k)}" r="7"/>${lab?`<text class="ml" x="${X(k)+8}" y="${Y(k)+26}">${k}</text><text x="${X(k)+8}" y="${Y(k)+42}">${WM3[d.m]}</text>`:''}</g>`}).join('')+
+    `<path class="fl" d="M${X(M)} ${Y(M)}v-46l26 10-26 10" fill="${W.p.c||'#e0659c'}"/><text class="ml" x="${w-4}" y="${Y(M)+24}" style="text-anchor:end">точка Б</text>`+wayMan(W.p.c||'#e0659c','me')+'</svg>';
+  box.querySelector('.wm').setAttribute('transform',`translate(${X(N).toFixed(1)} ${(Y(N)-5).toFixed(1)})`);
+  const L=W.D[W.D.length-1],mo=(L.y-F.y)*12+L.m-F.m+(L.day>=F.day?0:-1),e=W.el;
+  e.querySelector('.wh b').textContent=`${N} ${ruN(N,'эфир','эфира','эфиров')}`;e.querySelector('.wh span').textContent=mo>0?`за ${mo} ${ruN(mo,'месяц','месяца','месяцев')}`:'только в начале';e.querySelector('.wt').textContent='по дням';
+  const g=e.querySelector('.wg');g.className='wg nv';g.textContent=`Следующая отметка — ${top}, осталось ${top-N}`;e.querySelectorAll('.wa').forEach(b=>b.hidden=true)};
 const cardRender=p=>{const box=PL.querySelector('.cardx'),{kt,sum}=cardOf(p);box.innerHTML='';
   const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
   const line=(lab,val)=>{const e=el('p');e.append(el('b',null,lab+': '),val?document.createTextNode(val):el('span','nv','—'));return e};
   const nb=!p.bot&&progOf(p).find(r=>!r[4]);document.body.classList.toggle('newb',!!nb);if(!nb)newbStop();
-  if(nb)return newbRender(p,box,kt,nb);
+  if(nb){wayStop();return newbRender(p,box,kt,nb)}
+  wayStart(p);document.body.classList.toggle('playing',scene);
   box.append(line('Имя',p.name));
   if(!p.bot){progRender(p,box);intenRender(p,box)}
   const T=[...new Set([...teethOf(p),...Object.keys(kt)].map(String))].sort((x,y)=>(x==='все')-(y==='все')||x-y); // «все» (диагностика без номера) — в конце
@@ -1254,7 +1339,7 @@ const enterFocus=p=>{stat.ev('человечек/'+p.name);if(curScene)curScene.
   // пробел → «_»: ссылка без пробелов не рвётся в мессенджерах (openHashP читает «_» как пробел)
   try{history.replaceState(null,'','#p='+encodeURIComponent(p.name.normalize('NFD').replace(/́/g,'').normalize('NFC').replace(/ /g,'_')))}catch(e){}
   PL.hidden=false;markTeeth();plRender();cmpnSync();$('.stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
-const exitFocus=()=>{if(!focus)return;if(curScene)curScene.stop();scene=false;queue=[];newbStop();
+const exitFocus=()=>{if(!focus)return;if(curScene)curScene.stop();scene=false;queue=[];newbStop();wayStop();document.body.classList.remove('playing');
   focus.el.classList.remove('hero');focus=null;fT=null;cmpnSync();document.body.classList.remove('focus');PL.hidden=true;markTeeth();
   if(/^#p=/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   act.forEach(o=>{if(!o.lock){o.next=0;target(o)}});kick(2500)};
@@ -1720,7 +1805,7 @@ Promise.all([J(SCH+'stats.json'),J(SCH+'topics.json')]).then(([st,tp])=>{
   if(v&&v.from_short&&v.to_short){const sv=document.getElementById('stv');sv.lastElementChild.textContent=v.from_short+' → '+v.to_short;sv.hidden=false}
   W.hidden=false;
   let o=false;try{o=localStorage.getItem('psyStats')==='1'}catch(e){}
-  set(o);
+  if(!(o&&document.body.classList.contains('hasway')))set(o); // открыта карточка с путём — окно его не закрывает
 });
 }
 </script>
