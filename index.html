@@ -176,7 +176,7 @@ body.newb .tooth.off{opacity:1}
 .nbs .nbbub text{font:500 14px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central}
 @media(prefers-reduced-motion:reduce){.nbs .nbseg,.nbs .nbbub{transition:none}}.nbs.nbstill .nbseg,.nbs.nbstill .nbbub{transition:none}
 .pl .back,.pl .more{min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;cursor:pointer;justify-self:start}
-.pl .pltabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.pl .pltabs button{min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 15px Inter,system-ui,sans-serif;cursor:pointer}.pl .pltabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.pl .pltabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}/* два кружка без подписей: чёрный — сцены, белый — атаки; у выбранного — кольцо */.pl .pltabs button{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;border-radius:50%;cursor:pointer}.pl .pltabs button::before{content:'';box-sizing:border-box;width:24px;height:24px;border:2px solid var(--ink);border-radius:50%;background:var(--bg)}.pl .pltabs button[data-t=life]::before{background:var(--ink)}.pl .pltabs button[aria-selected=true]::before{outline:2px solid var(--ink);outline-offset:3px}
 .pl h3{margin:4px 0 0;font:700 18px Inter,system-ui,sans-serif}.pl .empty{margin:0;color:var(--mute)}
 .pl ol{margin:0;padding-left:28px;display:grid;gap:2px}.pl li button{min-height:36px;padding:4px 8px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:500 16px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
 .pl li button:hover{background:var(--accs)}.pl li.on button{background:var(--acc);color:var(--acct);font-weight:700}
@@ -1228,7 +1228,7 @@ const cardRender=p=>{const box=PL.querySelector('.cardx'),{kt,sum}=cardOf(p);box
   if(sum&&sum.length)sum.forEach(x=>sm.append(el('p',null,soft(x))));else sm.append(el('span','nv',' появится после калибровок.'));box.append(sm)};
 const plRender=()=>{const L=plList(),shown=plOpen?L:L.slice(0,10);
   cardRender(focus);
-  PL.querySelectorAll('.pltabs button').forEach(b=>{const t=b.dataset.t;b.textContent=`${TABN[t]} · ${plAll(t).length}`;b.setAttribute('aria-selected',t==plTab)});
+  PL.querySelectorAll('.pltabs button').forEach(b=>{const t=b.dataset.t;b.setAttribute('aria-label',`${TABN[t]}: ${plAll(t).length}`);b.setAttribute('aria-selected',t==plTab)});
   const h=PL.querySelector('h3');h.hidden=!fT;h.textContent=fT?`${TABN[plTab]} по ${fT} зубу`:'';
   PL.querySelector('.empty').textContent=plTab=='atk'?'Атак пока нет.':'Сцен пока нет. Они появятся после созвонов.';
   const ol=PL.querySelector('ol');ol.innerHTML='';
