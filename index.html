@@ -79,7 +79,7 @@ body[data-v="1"] .hd,body[data-v="2"] .hd{fill:var(--bg);stroke:var(--c);stroke-
 .p.sad .nm{display:block;top:auto;bottom:calc(84px*var(--s,1) + 2px);font-size:12px;background:var(--bub);color:var(--bubi);border:1px solid var(--bubl);border-radius:8px;padding:0 6px}
 .p.sad.talk .nm{display:none}
 .face circle{fill:#1d1d1d}.face path{fill:none;stroke:#1d1d1d;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.face .tear{fill:#4a86e8}.face .glass{fill:#111;stroke:none}.face .open{fill:#fff}
+.face .pu{transform:translateX(var(--gx,0px))}.p.cmpn{cursor:default}.p.cmpn:not(.fighter) svg{transform:scale(calc(var(--s,1)*1.7))}.p.cmpn .nm{top:auto;bottom:-22px;background:none;border:0;color:var(--nm,var(--ink))}.face .tear{fill:#4a86e8}.face .glass{fill:#111;stroke:none}.face .open{fill:#fff}
 .p.big svg{transform:scale(calc(var(--s,1)*1.35))}.p.big .b{bottom:calc(84px*var(--s,1)*1.35 + 12px)}
 .p.sad.big .nm{bottom:calc(84px*var(--s,1)*1.35 + 4px)}
 .p.fighter svg{transform:scale(calc(var(--s,1)*1.3))}.p.big.fighter svg{transform:scale(calc(var(--s,1)*1.55))}
@@ -508,12 +508,15 @@ const target=p=>{if(p.lock)return;let best=null,bd=-1;const tg=TRIG().length;
     if(tg&&[0,.25,.5,.75,1].some(f=>nearTrig(p.x+(c.x-p.x)*f,p.y+(c.y-p.y)*f,p)))continue;let d=1e9; // и не через триггера: // ни точка, ни путь к ней — не за баблом
     const ak=ATKR().filter(s=>s.look!==p);
     if(ak.length)for(const f of [.25,.5,.75,1])d=Math.min(d,fearPx(p.x+(c.x-p.x)*f,p.y+(c.y-p.y)*f,p)); // от атакующего — подальше, и путь не мимо него
+    else if(cmpn.length&&(p.gaze||p===focus)){const o=p.gaze||cmpn[0];d=Math.random()*40; // карточка со спутником: ходят врозь, друг на друга не наступают
+      d+=Math.min(190,...[0,.25,.5,.75,1].slice(1).map(f=>{const X=p.x+(c.x-p.x)*f,Y=p.y+(c.y-p.y)*f;return Math.min(Math.hypot((o.x-X)*AW,(o.y-Y)*AH),Math.hypot((o.tx-X)*AW,(o.ty-Y)*AH))}))}
     else if(chase&&p!==chase.p&&!p.old)d=Math.hypot((chase.p.x-c.x)*AW,(chase.p.y-c.y)*AH); // убегаем от того, кто выебнулся
     else for(const o of P){if(o===p||o.old||o.bot||o.sad)continue;d=Math.min(d,Math.hypot((o.tx-c.x)*AW,(o.ty-c.y)*AH*.7),Math.hypot((o.x-c.x)*AW,(o.y-c.y)*AH*.7))}
     if(d>bd){bd=d;best=c}}
   if(!best){const s=tg&&TRIG()[0];best=s?{x:s.x<.5?.78+Math.random()*.18:.04+Math.random()*.18,y:s.y<.6?.82+Math.random()*.14:.25+Math.random()*.15}:candidate(p)}
   p.tx=best.x;p.ty=best.y};
-const place=p=>{const s=(.5+.55*p.y)*(p.old?.7:1)*(AW<520?.8:1);
+const place=p=>{if(p.gaze)p.el.style.setProperty('--gx',(Math.max(-1,Math.min(1,(p.gaze.x-p.x)*6))*1.7).toFixed(2)+'px'); // спутник карточки смотрит на героя
+  const s=(.5+.55*p.y)*(p.old?.7:1)*(AW<520?.8:1);
   const fy=104+p.y*(AH-118),bob=p.moving&&!RM?Math.abs(Math.sin(p.walk/110))*3:0;
   p.el.style.transform=`translate(${(p.x*AW-20).toFixed(1)}px,${(fy-84-bob).toFixed(1)}px)`;
   p.el.style.setProperty('--s',s.toFixed(3));p.el.style.zIndex=p.el.classList.contains('talk')?300:Math.round(p.y*100);
@@ -613,6 +616,7 @@ const FACE={
   'тревожный':'<path d="M12.5 8L17.5 6M27.5 8L22.5 6"/><circle cx="16" cy="11" r="2" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.1"/><circle cx="24" cy="11" r="2" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.1"/><circle cx="16" cy="11.3" r=".9"/><circle cx="24" cy="11.3" r=".9"/><path d="M15 19.5Q17 18 19 19.5T23 19.5T26 19"/>', // атака: беспокоится, прикрывается
   'надменный':'<path d="M12.5 8.5H18M22 6.5L27.5 5"/><path d="M13.5 11.5H18.5M21.5 11.5H26.5"/><path d="M15 18.5Q21 20 26 16.5"/>', // атака: полуприкрытые глаза, бровь вверх, ухмылка
   'обиженный':'<path d="M13 7L18 8.6M27 7L22 8.6"/><path d="M14.5 11.8Q16 10.6 17.5 11.8M22.5 11.8Q24 10.6 25.5 11.8"/><path d="M16.5 19.5Q20 16.8 23.5 19.5"/><path d="M18.5 21.2Q20 22 21.5 21.2"/>', // глубоко обиженный: брови к переносице, глаза прикрыты, губы надуты
+  'мамины глаза':'<path d="M9.5 8.5L17 4.2M30.5 8.5L23 4.2"/><ellipse cx="14.6" cy="12.6" rx="4.6" ry="4.4" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.2"/><ellipse cx="25.4" cy="12.6" rx="4.6" ry="4.4" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.2"/><g class="pu"><circle cx="14.6" cy="13.4" r="2.5"/><circle cx="25.4" cy="13.4" r="2.5"/><circle cx="15.5" cy="12.4" r=".8" style="fill:#fff"/><circle cx="26.3" cy="12.4" r=".8" style="fill:#fff"/></g><path d="M9.8 11.6Q12 8.9 18.6 8.8M30.2 11.6Q28 8.9 21.4 8.8" style="stroke-width:1.5"/><path class="tear" d="M11.6 17.2Q10.2 20 11.8 20.6Q13.3 20 11.6 17.2Z" style="stroke:none"/><path d="M16.5 22.4Q20 19.6 23.5 22.4"/>', // спутница карточки: огромные печальные мокрые глаза, смотрит на героиню
   'портал':'<path d="M12 6L17 5M28 6L23 5"/><circle cx="15.5" cy="12" r="3.4" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.4"/><circle cx="24.5" cy="12" r="3.4" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.4"/><circle cx="15.5" cy="12.5" r="1.4"/><circle cx="24.5" cy="12.5" r="1.4"/><path d="M13 22.5Q20 16 27 22.5"/>'};
 const GLASSES='<path class="glass" d="M10.5 9.5h8v4.6q0 1.6-1.6 1.6h-4.8q-1.6 0-1.6-1.6zM21.5 9.5h8v4.6q0 1.6-1.6 1.6h-4.8q-1.6 0-1.6-1.6z"/><path d="M18.5 11h3"/><path d="M14.5 18.5Q20 22.5 25.5 18.5"/>';
 const setFace=(p,code,glasses)=>{p.fc=glasses?'очки':code||'база';const g=p.el.querySelector('.face');if(g)g.innerHTML=glasses?GLASSES:(FACE[code||'база']||'')};
@@ -1249,11 +1253,20 @@ const enterFocus=p=>{stat.ev('человечек/'+p.name);if(curScene)curScene.
   /* адрес карточки в ссылке: после обновления страницы откроется снова (см. openHashP) */
   // пробел → «_»: ссылка без пробелов не рвётся в мессенджерах (openHashP читает «_» как пробел)
   try{history.replaceState(null,'','#p='+encodeURIComponent(p.name.normalize('NFD').replace(/́/g,'').normalize('NFC').replace(/ /g,'_')))}catch(e){}
-  PL.hidden=false;markTeeth();plRender();$('.stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
+  PL.hidden=false;markTeeth();plRender();cmpnSync();$('.stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
 const exitFocus=()=>{if(!focus)return;if(curScene)curScene.stop();scene=false;queue=[];newbStop();
-  focus.el.classList.remove('hero');focus=null;fT=null;document.body.classList.remove('focus');PL.hidden=true;markTeeth();
+  focus.el.classList.remove('hero');focus=null;fT=null;cmpnSync();document.body.classList.remove('focus');PL.hidden=true;markTeeth();
   if(/^#p=/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   act.forEach(o=>{if(!o.lock){o.next=0;target(o)}});kick(2500)};
+/* Спутник карточки (data/companions.json): {who, tooth, name, g, face}. Пока открыта карточка who (все зубы или зуб tooth),
+   по полю вместе с героем ходит тот, кто его больше всего триггерит, и не сводит с него глаз. Молчит; в сценках его не видно. */
+let CMPN=[],cmpn=[];
+fetch('data/companions.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(t=>{CMPN=Array.isArray(t)?t.filter(a=>a&&a.who&&a.face):[];cmpnSync()}).catch(()=>{});
+const cmpnSync=()=>{cmpn.forEach(s=>{s.el.remove();if(P.includes(s))P.splice(P.indexOf(s),1)});cmpn=[];if(!focus)return;
+  CMPN.filter(a=>a.who===focus.name&&(!fT||!a.tooth||String(a.tooth)===fT)).forEach(a=>{
+    const s=mk({n:a.name||'',g:a.g||'u',t:[]},'sad');s.sad=true;s.lock=false;s.gaze=focus;s.el.classList.add('cmpn');s.el.style.setProperty('--c',COL[a.g]||COL.u);
+    s.el.removeAttribute('role');s.el.tabIndex=-1;if(a.g=='f')s.el.querySelector('.bd').setAttribute('d','M20 26V46M9 38H31M20 44L10 66H30ZM16 66V77M24 66V77M13 77H17M23 77H27'); // женщина: юбка
+    setFace(s,a.face);s.x=s.tx=focus.x>.5?.12:.88;s.y=s.ty=.6;P.push(s);cmpn.push(s);place(s);target(s)})};
 const tap=p=>{if(p.sad||p.bot)return;if(focus===p)return;enterFocus(p)};
 PL.querySelector('.back').addEventListener('click',exitFocus);
 PL.querySelector('.more').addEventListener('click',()=>{plOpen=!plOpen;plRender()});
@@ -1583,7 +1596,7 @@ const pick=f=>{sel=sel===f?null:f;if(sel)stat.ev('зуб/'+sel);
   P.forEach(p=>{p.hi=!!sel&&!p.old&&p.teeth.includes(sel);p.el.classList.toggle('hi',p.hi);p.el.classList.toggle('dim',!!sel&&!p.hi&&!p.bot);if(!p.lock){p.next=0;target(p)}});$('#all').hidden=!sel;info()};
 $('#tzoom').addEventListener('click',e=>{const on=$('#tw').classList.toggle('tbig');e.currentTarget.textContent=on?'⤡ мельче':'⤢ крупнее';if(on)$('#tw').scrollLeft=($('#tw').scrollWidth-$('#tw').clientWidth)/2;e.currentTarget.setAttribute('aria-pressed',on)});
 /* на странице человека зуб выбирает сцены из его жизни; иначе собирает всех, кто с ним работает */
-const toothTap=f=>{if(!focus)return pick(f);if(!teethOf(focus).includes(f))return;fT=fT===f?null:f;plOpen=false;markTeeth();plRender()};
+const toothTap=f=>{if(!focus)return pick(f);if(!teethOf(focus).includes(f))return;fT=fT===f?null:f;plOpen=false;markTeeth();plRender();cmpnSync()};
 [T,TM].forEach(svg=>{svg.addEventListener('click',e=>{const g=e.target.closest('.tooth');if(g)toothTap(g.dataset.f)});
   svg.addEventListener('keydown',e=>{const g=e.target.closest('.tooth');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();toothTap(g.dataset.f)}})});
 $('#all').addEventListener('click',()=>{exitFocus();if(sel)pick(sel)});
