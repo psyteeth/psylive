@@ -1313,8 +1313,10 @@ const cardRender=p=>{const box=PL.querySelector('.cardx'),{kt,sum}=cardOf(p);box
       const b=el('span');b.style.cssText='display:block;padding-left:1em;text-indent:-.7em';b.append('• '+soft(x));s.append(b)});
     CF.forEach((lab,j)=>{const s=el('li');s.append(lab+': ');if(!f[j])s.append(el('span','nv','—'));else bul(s,f[j]);sub.append(s)});d.append(s0,sub);li.append(d);ul.append(li)});box.append(ul)}
   // портрет зуба: из калибровок, атак и стычек; каждый элемент — абзац
-  const sm=el('div','sum');sm.append(el('b',null,'Портрет зуба:'));
-  if(sum&&sum.length)sum.forEach(x=>sm.append(el('p',null,soft(x))));else sm.append(el('span','nv',' появится после калибровок.'));box.append(sm)};
+  // до 49 калибровок он «предварительный»; показываем, только когда пройдены все элементы карточки хотя бы одного зуба
+  const PG=p.bot?[]:progOf(p),full=PG.some(r=>r[2]>=ELN),fin=PG.some(r=>r[2]>=ELN&&r[3]>=CALN),sm=el('div','sum');sm.append(el('b',null,fin?'Портрет зуба:':'Предварительный портрет:'));
+  if(full&&sum&&sum.length)sum.forEach(x=>{const m=x.match(/^(Главная подсказка:)\s*(.+)$/),e=el('p',null,m?null:soft(x));if(m)e.append(el('b',null,m[1]+' '),soft(m[2]));sm.append(e)});
+  else sm.append(el('span','nv',' появится, когда карточка зуба будет заполнена.'));box.append(sm)};
 const plRender=()=>{const L=plList(),shown=plOpen?L:L.slice(0,10);
   cardRender(focus);
   PL.querySelectorAll('.pltabs button').forEach(b=>{const t=b.dataset.t;b.setAttribute('aria-label',`${TABN[t]}: ${plAll(t).length}`);b.setAttribute('aria-selected',t==plTab)});
