@@ -280,7 +280,7 @@ body[data-v="1"] .tb,body[data-v="2"] .tb{border-radius:22px 16px 20px 14px}
 .p.think.far .b{font-size:11px;max-width:150px;padding:5px 9px;border-width:1.5px;opacity:.6;animation-name:thinkInFar}@keyframes thinkInFar{from{opacity:0}to{opacity:.6}} /* во время переписки — вдали, мелко и бледно */
 .p.think.fadeT .b{animation:thinkOut .9s ease-in forwards}@keyframes thinkOut{to{opacity:0}}
 .b.stk{display:block;bottom:auto;border-radius:22px;border-style:dashed;font-style:italic;max-width:220px;opacity:0;transition:opacity .9s}.b.stk.on{opacity:1}.b.stk::after{display:none} /* её мысль поднялась выше, под ней — ответ */
-body.topic-on .p:not(.tg):not(.old):not(.cast){opacity:.5} /* пока думают тему — остальные второстепенные */ /* уступает место сценке — тает */
+body.topic-on .p:not(.tg):not(.old):not(.cast):not(.hi):not(.dim){opacity:.5} /* пока думают тему — остальные второстепенные */ /* уступает место сценке — тает */
 .p.pb .b::before{content:"точка Б";display:block;font-size:11px;font-weight:700;letter-spacing:.02em;opacity:.7;margin-bottom:2px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9em;color:var(--mute);margin:0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:2px solid}
 body[data-v="1"] .b,body[data-v="2"] .b{border-radius:22px 16px 20px 14px}
@@ -1594,7 +1594,7 @@ fetch('data/topics.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(t=
       echo,echoG:G(x.echoG)||(FEM(echo)?'f':''),joy:/радост|joy/i.test(String(x.mood||'')),
       ask:String(x.ask||'').trim().slice(0,110),answer:String(x.answer||'').trim().slice(0,140)}}).filter(x=>x&&x.say);
   TOPICS.sort(()=>Math.random()-.5)}).catch(()=>{});
-const topicFree=o=>!o.lock&&!o.old&&!o.bot&&!o.sad&&!o.el.classList.contains('cast')&&!o.el.classList.contains('talk')&&!zoneHit(o)&&!nearTrig(o.x,o.y,o)&&!inAvoid(o.x,o.y);
+const topicFree=o=>(!sel||o.hi)&&!o.lock&&!o.old&&!o.bot&&!o.sad&&!o.el.classList.contains('cast')&&!o.el.classList.contains('talk')&&!zoneHit(o)&&!nearTrig(o.x,o.y,o)&&!inAvoid(o.x,o.y);
 const topicOk=(x,y,o)=>!(zone&&x>zone.l&&x<zone.r&&y<zone.b)&&!nearTrig(x,y,o);
 /* думает тему: задумчивое лицо, медленно бредёт. Кому интересно (не всегда) — подходит и идёт рядом,
    сбоку и чуть впереди, с той стороны, куда облачко не раскрывается, чтобы оно его не заслоняло */
@@ -1669,7 +1669,7 @@ const topicTick=()=>{setTimeout(topicTick,6000+Math.random()*5000);
           if(o.tx!=null){const fx=o.tx*AW+ar.left,fy=ar.top+104+o.ty*(AH-118);if(fx>br.left-30&&fx<br.right+30&&fy-90<br.bottom+20&&fy>br.top){o.next=0;target(o);break}}}});
       // сценка или триггер пришли сюда — расходимся раньше
       const hitDlg=()=>{const a=A.getBoundingClientRect();return grp.some(o=>{if(!o.el.classList.contains('talk'))return false;const b=o.b.getBoundingClientRect();return AVOID.some(r=>b.left-a.left<r.r&&r.l<b.right-a.left&&b.top-a.top<r.b&&r.t<b.bottom-a.top)})}; // облачко попало на переписку
-      if(left<=0||focus||TRIG().length||hitDlg()||!busy&&(scene||zone||AVOID.length)||grp.some(o=>zoneHit(o)||nearTrig(o.x,o.y,o))){
+      if(left<=0||focus||sel&&!p.hi||TRIG().length||hitDlg()||!busy&&(scene||zone||AVOID.length)||grp.some(o=>zoneHit(o)||nearTrig(o.x,o.y,o))){
         if(left>0)grp.forEach(q=>{if(!q.el.classList.contains('talk'))return;q.el.classList.add('fadeT');clearTimeout(q.st);q.st=setTimeout(()=>q.el.classList.remove('talk','think','fadeT','far'),900)});end()}},400)};
 setTimeout(topicTick,5000);
 const director=()=>{if(scene||focus||topicHold)return kick(2000); // на странице человека сцены идут только из его плейлиста
@@ -1692,7 +1692,10 @@ const info=()=>{const I=$('#info');I.textContent='';
     a.length?a.map(p=>p.name).join(', '):'Сейчас с этим зубом никто не работает')};
 const pick=f=>{sel=sel===f?null:f;if(sel)stat.ev('зуб/'+sel);
   document.querySelectorAll('.tooth').forEach(g=>{g.classList.toggle('sel',g.dataset.f===sel);g.setAttribute('aria-pressed',g.dataset.f===sel)});
-  P.forEach(p=>{p.hi=!!sel&&!p.old&&p.teeth.includes(sel);p.el.classList.toggle('hi',p.hi);p.el.classList.toggle('dim',!!sel&&!p.hi&&!p.bot);if(!p.lock){p.next=0;target(p)}});$('#all').hidden=!sel;info()};
+  P.forEach(p=>{p.hi=!!sel&&!p.old&&p.teeth.includes(sel);p.el.classList.toggle('hi',p.hi);p.el.classList.toggle('dim',!!sel&&!p.hi&&!p.bot);if(!p.lock){p.next=0;target(p)}});$('#all').hidden=!sel;info();
+  // идёт чужая сценка — обрываем, чтобы сразу было видно людей с этого зуба; свою доигрываем
+  if(sel&&!focus&&curScene&&!curScene.p.hi&&!P.some(o=>o.hi&&o.el.classList.contains('cast'))){curScene.stop();scene=false;stat.now('');
+    P.forEach(o=>{if(!o.hi)o.el.classList.remove('cast','rxon','talk')});kick(2500)}};
 $('#tzoom').addEventListener('click',e=>{const on=$('#tw').classList.toggle('tbig');e.currentTarget.textContent=on?'⤡ мельче':'⤢ крупнее';if(on)$('#tw').scrollLeft=($('#tw').scrollWidth-$('#tw').clientWidth)/2;e.currentTarget.setAttribute('aria-pressed',on)});
 /* на странице человека зуб выбирает сцены из его жизни; иначе собирает всех, кто с ним работает */
 const toothTap=f=>{if(!focus)return pick(f);if(!teethOf(focus).includes(f))return;fT=fT===f?null:f;plOpen=false;markTeeth();plRender();cmpnSync()};
