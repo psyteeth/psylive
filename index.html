@@ -869,13 +869,16 @@ const storyScene=(C,done)=>{const [i,role,f0,said,a,fa,aa,faa,b,fb,portal,tooth]
   if(a||aa){
     // обычно в А участник маленький и аккуратно ходит вокруг. Если у ответа_А есть своё действие
     // («показывает доказательства, что вырос: Да нет, мам…») — не сжимается, стоит рядом и играет его
-    const [aAct]=actSplit(a||''),thinkA=/^дума|^представля/i.test(aAct);
+    // «спокойно: Надо сдерживать слёзы…» — это манера, а не действие: сжимается, грустит и стоит на месте до самой точки Б
+    const [aAct]=actSplit(a||''),thinkA=/^дума|^представля/i.test(aAct),holdA=/^спокойн/i.test(aAct);
+    // в А триггер стоит на месте, суетиться снова начнёт в Б
+    at(t,()=>{if(pace){paceOff();s.tx=s.x}});
     if(thinkA)at(t,()=>{still();setFace(p,'задумчивый')}); // А только в голове: стоит и думает, не сжимается
-    else if(aAct&&!/плох|уменьш|груст/i.test(aAct)){at(t,()=>{still();setFace(p,/доказ/i.test(aAct)?'грустный':'улыбка');/* доказывает, что вырос, — грустит */p.sp=.0003;p.tx=s.x+(side=='l'?-1:1)*Math.max(.12,140/Math.max(AW,1));p.ty=s.y});
+    else if(aAct&&!holdA&&!/плох|уменьш|груст/i.test(aAct)){at(t,()=>{still();setFace(p,/доказ/i.test(aAct)?'грустный':'улыбка');/* доказывает, что вырос, — грустит */p.sp=.0003;p.tx=s.x+(side=='l'?-1:1)*Math.max(.12,140/Math.max(AW,1));p.ty=s.y});
       // доказательства — по одному, сеткой 2×2 ровно посередине между ним и триггером, на уровне груди
       if(/доказ|показыва/i.test(aAct))['💵','💳','📈','🔑'].forEach((e,k)=>at(t+2200+k*900,()=>{const [x1,y1]=feetPx(p),[x2]=feetPx(s),mx=(x1+x2)/2;
         proofs.push(prop(p,e,[mx+(k%2?15:-15),y1-82+(k>>1)*30]))}))}
-    else at(t,()=>{p.el.classList.add('small');setFace(p,'грустный');if(multi)still();else roam(true)}); // окружили — стоит
+    else at(t,()=>{p.el.classList.add('small');setFace(p,'грустный');if(multi||holdA){still();p.tx=p.x;p.ty=p.y}else roam(true)}); // окружили или держит себя в руках — стоит
     // ответ со строчной — действие («игнорирует его»): его играют, бабла нет; «действие: Реплика» — бабл с репликой
     const ans=(x,k)=>{const [xa,xb]=actSplit(x);if(/^представля/i.test(xa))thinkPic();else if(/^дума/i.test(xa)&&xb)line(p,xb,'think');else if(xb)line(p,xb,k);else wait(1900)};
     if(a)ans(a,'pa');
@@ -883,7 +886,7 @@ const storyScene=(C,done)=>{const [i,role,f0,said,a,fa,aa,faa,b,fb,portal,tooth]
     if(aa)ans(aa,'paa');
     // реакция_после_А: «Непутёвенький ты мой» — баблом; действие («успокаивается») — лицом
     const ra=C[12]||'';if(ra){const [,rb_]=actSplit(ra);if(rb_)sLine(rb_);else wait(2000)}
-    at(t,()=>{if(thinkA)p.el.classList.remove('talk','think');setFace(p,/доказ/i.test(aAct)?'грустный':'улыбка');/* доказывал — грустит и под «непутёвенький», до точки Б */sF(faa||'растерянный')});wait(1600);
+    at(t,()=>{if(thinkA)p.el.classList.remove('talk','think');setFace(p,holdA||/доказ/i.test(aAct)?'грустный':'улыбка');/* доказывал — грустит и под «непутёвенький», до точки Б */sF(faa||'растерянный')});wait(1600);
   }
   // 4. точка Б: носится, кричит, игрушки летят по всей квартире. Зуб мигает всё время, пока он в Б.
   if(b){
@@ -898,7 +901,7 @@ const storyScene=(C,done)=>{const [i,role,f0,said,a,fa,aa,faa,b,fb,portal,tooth]
     const tb=t,[ba,bb]=actSplit(b);yawn(ba);if(bb)line(p,bb,'pb');else wait(1900);
     // игрушки — только если они есть в самой истории (у Сереги есть, у Ани — нет)
     if(/игрушк/i.test([said,a,aa,b,C[13],...chain].join(' ')))for(let k=0,n=Math.min(8,Math.max(4,(t-tb)/800|0));k<n;k++)at(tb+900+k*((t-tb-1200)/n),()=>toys.push(throwToy(p,k)));
-    at(tb+1800,()=>sF(fb||'злой'));
+    at(tb+1800,()=>{sF(fb||'злой');if(PACE.test(sAct))paceOn()}); // «ходит взад-вперёд» — в Б снова засуетился
     if(C[13]){const [,rbb]=actSplit(C[13]);if(rbb)sLine(rbb);else if(!chain.length)sLine(C[13])} // «ЧТООО???» — до перепалки
     // 5–7. продолжение: строго триггер / участник / …
     let rage=0;const ESC=['очень злой','бешеный','бешеный']; // после точки Б он уже злой: дальше только злее
