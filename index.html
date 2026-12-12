@@ -388,7 +388,10 @@ body.focus .allw{display:none}
 .uwdot:hover::before,.uwdot:focus-visible::before{opacity:.7}
 body.uwon .uwdot{display:none}body.uwon .arena>.p.old{opacity:0!important;transition:opacity 1.2s}
 .p.uwf{cursor:default;pointer-events:none}.p.uwf.uwe{opacity:0;transition:opacity 1s}.p.uwf.uwe.on,.p.uwhero.on{opacity:1}.p.uwhero{opacity:0;transition:opacity 1s}
-.p.uwhd{width:50px;height:50px}.p.uwhd svg{width:50px;height:50px;transform:none}.p.uwhd .b{bottom:62px}
+.p.uwhd{width:50px;height:50px}.p.uwhd svg{width:50px;height:50px;transform:none}
+/* баблы голов — под головой, по центру, в две-три строки: все три висят сразу и не налезают друг на друга */
+.p.uwhd .b{bottom:auto;top:60px;left:50%;transform:translateX(-50%);max-width:var(--mw,170px);font-size:13px;text-align:center}.p.uwhd .b::after{bottom:auto;top:-8px;left:calc(50% - 7px);transform:rotate(225deg)}
+.p.uwf.uwhi .b{bottom:calc(84px*var(--s,1) + 46px)} /* пятёрка т.Б: баблы в два ряда */
 .p.uwf.uwg .b{background:#E1F5EE;border-color:#2f8a4f;color:#04342C}.p.uwf.uwg .b::after{background:#E1F5EE;border-color:#2f8a4f}
 .uwt{position:absolute;left:30px;top:30px;width:16px;height:16px;border-radius:50%;opacity:0;background:#1c1c1c;border:2.5px solid #d64545;box-sizing:border-box}
 .uwt::after{content:'';position:absolute;inset:2.5px;background:#fff;clip-path:path('M1 1q1.3-1.2 2.5 0q1.2-1.2 2.5 0q.6 2-.4 3.6l-.4 2.4q-.5 1-1-.4l-.6-1.6l-.6 1.6q-.5 1.4-1 .4l-.4-2.4q-1-1.6-.4-3.6z')}
@@ -397,9 +400,9 @@ body.uwon .uwdot{display:none}body.uwon .arena>.p.old{opacity:0!important;transi
 .uwbar{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:10px;pointer-events:auto;z-index:2}.uwbar .back{min-height:40px}.uwcap{font-size:13px;color:var(--mute)}
 .uwe{opacity:0;transition:opacity 1s}.uwe.on{opacity:1}
 .uwbox{position:absolute;display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding:6px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--bg);text-align:center;font:600 12.5px/1.35 Inter,system-ui,sans-serif;color:var(--mute)}
-.uwbox b{grid-column:1/3;font:800 21px/1.15 Inter,system-ui,sans-serif}.uwbox.cb{right:3%;top:12%;width:min(40%,300px)}.uwbox.cb b{color:#1D9E75}.uwbox.ca{left:30%;top:83%;width:min(52%,340px)}.uwbox.ca b{color:#d2452f}
-.uwlab{position:absolute;font:400 30px/1 Inter,system-ui,sans-serif;color:var(--ink)}.uwlab.lb{left:calc(8% + 300px);top:19%}.uwlab.la{left:47%;top:72%}
-@media(max-width:700px){.uwlab{font-size:22px}.uwlab.lb{left:47%;top:26%}.uwbox.cb{top:10%;width:54%}.uwbox.ca{left:22%;width:70%}.uwbox b{font-size:18px}.uwcap{display:none}}
+.uwbox b{grid-column:1/3;font:800 21px/1.15 Inter,system-ui,sans-serif}.uwbox.cb{right:3%;top:3%;width:min(36%,300px)}.uwbox.cb b{color:#1D9E75}.uwbox.ca{right:3%;bottom:3%;width:min(27%,250px)}.uwbox.ca b{color:#d2452f}
+.uwlab{position:absolute;font:400 30px/1 Inter,system-ui,sans-serif;color:var(--ink)}.uwlab.lb{right:3%;top:17%}.uwlab.la{left:70%;top:74%}
+@media(max-width:700px){.uwlab{font-size:22px}.uwlab.lb{top:16%}.uwlab.la{left:3%;top:auto;bottom:4%}.uwbox.cb{top:2%;width:52%}.uwbox.ca{right:3%;bottom:1%;width:64%}.p.uwhd .b{font-size:12px;padding:5px 8px}.uwbox b{font-size:18px}.uwcap{display:none}}
 </style>
 <button class="uwdot" id="uwdot" type="button" aria-label="Универсальная женщина"></button>
 <script src="portret.js"></script>
@@ -1786,14 +1789,15 @@ function openHashP(){const m=location.hash.match(/^#p=(.+)$/);if(!m||!P.length)r
   const p=L.find(x=>nk(x.name)===n)||(pre.length===1?pre[0]:null);if(!p||!p.el)return;letIn();if(focus!==p)enterFocus(p)}
 addEventListener('hashchange',openHashP);
 /* Универсальная женщина (стили и точка — перед этим скриптом). Не попап: по клику на розовую точку все человечки расходятся,
-   посередине площадки появляется героиня с розовой головой и начинает ходить по часовой петле (9 — старт, 12 — т.Б, 6 — т.А),
-   а вокруг понемногу проявляются т.Б с пятёркой, т.А с ангелом и головы близких. Фигуры — те же, что гуляют по площадке (FACE).
-   10–12: пятёрка подбадривает; 11:30–12:30 мигает чёрный зубик в красной обводке; 4–6 — красный зубик в чёрной обводке и «лошара».
-   Головы — спутники участниц из companions.json (розовая — женщина, синяя — мужчина), без тел и подписей:
-   у т.А улыбаются и говорят kind, на подъёме к т.Б — своё лицо и scold. Общая формула сверху: зуб +1/10 за каждый предварительный портрет. */
+   появляется героиня с розовой головой, вокруг проявляются: сверху пятёрка и т.Б, снизу три головы близких и т.А. Вариант «Зеркало»:
+   к т.Б растёт её рамка, рамка т.А сжимается, и наоборот. Героиня идёт к т.Б (пятёрка подбадривает, головы укоряют), у самой т.Б
+   мигает чёрный зубик в красной обводке и отпугивает её; у т.А мигает красный зубик в чёрной обводке, сверху висят «лошара»,
+   а она опускается и медленно идёт над головами — те улыбаются и ласково говорят (kind); баблы голов — под ними, все сразу.
+   Головы — спутники участниц из companions.json (розовая — женщина, синяя — мужчина), без тел и подписей.
+   Фигуры — те же, что гуляют по площадке (FACE). Общая формула сверху: зуб +1/10 за каждый предварительный портрет. */
 (()=>{
 const UW_B=['охуенная','счастливая','всемогущая','целостная','уверенная'],UW_A=['никчёмная','беспомощная','некрасивая','несчастная','тревожная'];
-const FULL=10,LOOP=24,PK='#e46aa2',BL='#4a86e8';
+const FULL=10,PK='#e46aa2',BL='#4a86e8';
 const dot=$('#uwdot');A.append(dot);
 const ce=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
 const faceOf=c=>c==='очки'?GLASSES:FACE[c]||FACE['база'];
@@ -1812,10 +1816,19 @@ const putH=(e,fx,fy)=>{e.style.transform=`translate(${(fx*AW-25).toFixed(1)}px,$
 const talk=(e,txt,v)=>{const b=e.querySelector('.b');if(v){if(b.textContent!==txt)b.textContent=txt;e.classList.add('talk');e.classList.toggle('r',e._r)}else e.classList.remove('talk')};
 const show=(e,ms)=>setTimeout(()=>on&&e.classList.add('on'),ms);
 const box=(ws,cls)=>{const e=ce('div','uwe uwbox '+cls,`<span>${ws[1]}</span><span>${ws[2]}</span><b>${ws[0]}</b><span>${ws[3]}</span><span>${ws[4]}</span>`);return e};
-// петля: эллипс; u=0 — 9 часов, по часовой
-const CX=.5,CY=.5,RX=.3,RY=.16;
-const loop=u=>{const a=(270+u*360)%360,r=a*Math.PI/180;return {x:CX+RX*Math.sin(r),y:CY-RY*Math.cos(r),hr:a/30}};
-const phase=u=>u<.1?'база':u<.3?'очки':u<.45?'задумчивый':u<.62?'растерянный':u<.82?'очень грустный':'база';
+// маршрут героини — ноги в долях площадки: [x, y, секунд, лицо, что]
+// up — подъём к т.Б (пятёрка подбадривает, головы укоряют); D — у т.Б мигает чёрный зубик и отпугивает её;
+// R — у т.А мигает красный зубик, сверху «лошара»; Rs — медленно идёт над головами, они ласково говорят; Rp — постояла; U — снова вверх
+const ROUTE={
+  d:{st:[.2,.57],top:.41,bot:.7,pts:[[.32,.49],[.46,.43],[.62,.41],[.63,.41],[.72,.47],[.76,.58],[.66,.68],[.42,.7],[.1,.7],[.1,.7],[.2,.57]],
+     crowd:i=>[.2+i*.055,.34],heads:[.14,.34,.54],hy:.82},
+  m:{st:[.18,.52],top:.45,bot:.57,pts:[[.3,.48],[.45,.45],[.6,.45],[.61,.45],[.72,.48],[.78,.52],[.7,.56],[.45,.57],[.1,.57],[.1,.57],[.18,.52]],
+     crowd:i=>[.1+i*.085,.36],heads:[.17,.5,.83],hy:.64}};
+const SEG=[[2.5,'база','up'],[2.5,'очки','up'],[2.5,'задумчивый','up'],[1.3,'шок','D'],[1.6,'шок','D'],[2.4,'растерянный',''],[2.4,'очень грустный','R'],
+  [5.5,'очень грустный','Rs'],[5.5,'очень грустный','Rs'],[2,'очень грустный','Rp'],[3,'база','U']];
+const TOT=SEG.reduce((a,q)=>a+q[0],0),ez=k=>k*k*(3-2*k),C=v=>Math.max(0,Math.min(1,v));
+const at=(t,R)=>{t%=TOT;let p=R.st;for(let i=0;i<SEG.length;i++){const [d,f,k]=SEG[i],q=R.pts[i];if(t<d){const e=k==='Rs'?t/d:ez(t/d);
+  return {x:p[0]+(q[0]-p[0])*e,y:p[1]+(q[1]-p[1])*e,f,k,i,p:t/d}}t-=d;p=q}return {x:R.st[0],y:R.st[1],f:'база',k:'',i:0,p:0}};
 const fillTeeth=cnt=>document.querySelectorAll('#teeth .tooth,#teethM .tooth').forEach(g=>{const k=Math.min(cnt[g.dataset.f]||0,FULL);if(!k)return;
   const p=g.querySelector('path'),w=p.getBBox().width,id='uwc'+Math.random().toString(36).slice(2),h=H*k/FULL;
   const f=document.createElementNS('http://www.w3.org/2000/svg','g');f.setAttribute('class','uwfill');f.setAttribute('transform',p.getAttribute('transform'));
@@ -1823,37 +1836,38 @@ const fillTeeth=cnt=>document.querySelectorAll('#teeth .tooth,#teethM .tooth').f
 const open=()=>{if(on)return;if(focus)exitFocus();if(curScene)curScene.stop();clearTimeout(dirT);queue=[];scene=true;on=true;els=[];
   document.body.classList.add('uwon');stat.ev('универсальная женщина');
   saved=[];leave();
-  const W=new Set((DATA.people||[]).filter(p=>p.g==='f').map(p=>p.n)),heads=(typeof CMPN!=='undefined'?CMPN:[]).filter(a=>W.has(a.who)).slice(0,4),cnt={};
+  const W=new Set((DATA.people||[]).filter(p=>p.g==='f').map(p=>p.n)),heads=(typeof CMPN!=='undefined'?CMPN:[]).filter(a=>W.has(a.who)).slice(0,3),cnt={};
   heads.forEach(a=>{if(/^[1-4][1-8]$/.test(a.tooth||''))cnt[a.tooth]=(cnt[a.tooth]||0)+1});
   const L=ce('div','uwl');A.append(L);els.push(L);
   const bar=ce('div','uwbar');const x=ce('button','back','← все участники');x.type='button';x.onclick=close;
-  bar.append(x,ce('span','uwcap',`Универсальная женщина · предварительных портретов: ${Object.values(cnt).reduce((a,v)=>a+v,0)}`));L.append(bar);
+  bar.append(x);L.append(bar);
   const bB=box(UW_B,'cb'),bA=box(UW_A,'ca'),lB=ce('div','uwe uwlab lb','точка Б'),lA=ce('div','uwe uwlab la','точка А');L.append(bB,bA,lB,lA);
   const hero=fig(PK,'база','uwhero');hero.insertAdjacentHTML('beforeend','<i class="uwt d"></i><i class="uwt r"></i>');
   const crowd=[['восторг','#e46aa2'],['очки','#4a86e8'],['бешеный','#e46aa2'],['очень злой','#e0503c'],['очень грустный','#4a86e8']].map(([f,c])=>fig(c,f,'uwe'));
-  const angel=fig('#8fd0f2','улыбка','uwe uwangel');angel.querySelector('svg').insertAdjacentHTML('afterbegin','<ellipse cx="20" cy="0" rx="10" ry="3" fill="none" stroke="#7cc8f2" stroke-width="2.5"/>');
   const hs=heads.map(a=>{const e=headF(a.g==='m'?BL:PK,a.face);e.classList.add('uwe');return {e,a}});
-  S={hero,crowd,angel,hs,bB,bA};
+  crowd.forEach((e,i)=>e.classList.toggle('uwhi',i%2===1));S={hero,crowd,hs,bB,bA};
   // появление: героиня, потом т.Б, т.А, головы
-  show(hero,900);setTimeout(()=>on&&fillTeeth(cnt),1800);
-  show(lB,2600);crowd.forEach((e,i)=>show(e,2800+i*250));show(bB,4200);show(angel,5200);show(lA,5400);show(bA,6200);hs.forEach((h,i)=>show(h.e,7000+i*900));
+  show(hero,500);setTimeout(()=>on&&fillTeeth(cnt),1200);
+  show(lB,1400);crowd.forEach((e,i)=>show(e,1500+i*200));show(bB,2300);show(lA,2700);show(bA,3000);hs.forEach((h,i)=>show(h.e,3300+i*400));
   dot.blur();x.focus({preventScroll:true});t0=performance.now();raf=requestAnimationFrame(frame)};
 const MOCK=['лошара','ха-ха','лох!','лошара!','ну-ну'],CHEER=['ну','наконец-то!','ещё чуть-чуть','ну наконец-то','чуть-чуть!'];
-const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,{hero,crowd,angel,hs}=S;
-  // 0–3 с стоит посередине, 3–5 с отходит на старт петли (9 часов), дальше ходит по кругу
-  let x=CX,y=CY+.08,hr=-1,u=0;const st=loop(0);
-  if(t<3){}else if(t<5){const k=(t-3)/2;x=CX+(st.x-CX)*k;y=CY+.08+(st.y-CY-.08)*k}
-  else{u=((t-5)/LOOP)%1;const q=loop(u);x=q.x;y=q.y;hr=q.hr}
-  const walk=t>3&&!RM?Math.abs(Math.sin(t*6))*3:0;put(hero,x,y-walk/AH,1.35);setF(hero,t<5?'база':phase(u));
-  const live=t>10&&hr>=0,D=live&&(hr>=11.5||hr<.5),R=live&&hr>=4&&hr<6,U=live&&hr>=10&&hr<12,s=Math.max(0,Math.min(1,(CY+RY-y)/(2*RY)));
-  hero.querySelector('.uwt.d').classList.toggle('on',D);hero.querySelector('.uwt.r').classList.toggle('on',R);
-  // пятёрка т.Б: по очереди
-  const gx=i=>.08+i*(AW<520?.075:.055);crowd.forEach((e,i)=>{put(e,gx(i),.26,.95);e._r=false;
-    const p=R?(hr-4)/2:U?(hr-10)/2:-1,v=p>i*.15&&p<i*.15+.4;talk(e,R?MOCK[i]:CHEER[i],(R||U)&&v);e.classList.toggle('uwg',U&&v)});
-  put(angel,.42,.8,1.05);
-  const HP=[[.5,.47],[.88,.5],[.09,.86],[.72,.62]],kind=live&&hr>=6&&hr<9,scold=live&&hr>=9&&hr<11.5;
-  hs.forEach(({e,a},i)=>{const [hx,hy]=HP[i];putH(e,hx,hy);e._r=hx>.6;setF(e,s<.4?'улыбка':a.face);
-    const d=i*.08,kp=((hr-6)/3-d)/(1-d),sp=((hr-9)/2.5-d)/(1-d);talk(e,kind?a.kind:a.scold||'',(kind&&kp>0&&kp<.95&&a.kind)||(scold&&sp>0&&sp<.95&&a.scold))});
+const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,{hero,crowd,hs,bB,bA}=S,R=AW<520?ROUTE.m:ROUTE.d;
+  // первые 3 с стоит на старте, пока проявляется сцена; дальше идёт по маршруту
+  const a=t<3?{x:R.st[0],y:R.st[1],f:'база',k:'',i:-1,p:0}:at(t-3,R),slow=a.k==='Rs';
+  const walk=t>3&&a.k!=='Rp'&&!RM?Math.abs(Math.sin(t*(slow?3.5:6)))*3:0;put(hero,a.x,a.y-walk/AH,1.3);setF(hero,a.f);
+  const s=C((R.bot-a.y)/(R.bot-R.top)),D=a.k==='D',low=a.k==='R'||slow||a.k==='Rp';
+  hero.querySelector('.uwt.d').classList.toggle('on',D);hero.querySelector('.uwt.r').classList.toggle('on',low);
+  // пятёрка т.Б: на подъёме подбадривает по очереди; внизу «лошара» висят все, пока героиня у т.А
+  const cp=a.k==='up'&&a.i>=1?(a.i-1+a.p)/2:-1,mk=a.k==='R'?a.p*2.5:low?1:a.k==='U'?1-a.p*2:0;
+  crowd.forEach((e,i)=>{const [cx,cy]=R.crowd(i);put(e,cx,cy,.95);e._r=false;const up=cp>i*.15&&cp<i*.15+.55,m=!up&&mk-i*.12>0;
+    talk(e,m?MOCK[i]:CHEER[i],up||m);e.classList.toggle('uwg',up)});
+  // головы: на подъёме укоряют (все три), внизу ласково говорят, когда она над ними проходит; баблы под головами
+  const upP=a.k==='up'?(a.i+a.p)/3:-1,mw=Math.round(Math.min(170,AW*(R.heads[1]-R.heads[0])-14));
+  hs.forEach(({e,a:c},i)=>{const hx=R.heads[i];putH(e,hx,R.hy);e.style.setProperty('--mw',mw+'px');setF(e,s<.4?'улыбка':c.face);
+    const kind=(slow&&a.x<hx+.13)||a.k==='Rp'||(a.k==='U'&&a.p<.4),scold=upP>i*.15&&upP<.92;
+    talk(e,kind?c.kind:c.scold||'',(kind&&!!c.kind)||(scold&&!!c.scold))});
+  // зеркало: к т.Б растёт её рамка, рамка т.А сжимается, и наоборот
+  const lo=AW<520?.85:.75,hi=AW<520?1:1.15;bB.style.transform=`scale(${(lo+(hi-lo)*s).toFixed(3)})`;bA.style.transform=`scale(${(hi-(hi-lo)*s).toFixed(3)})`;
   raf=requestAnimationFrame(frame)};
 const close=()=>{if(!on)return;on=false;cancelAnimationFrame(raf);els.forEach(e=>e.remove());els=[];S=null;
   document.querySelectorAll('.uwfill').forEach(e=>e.remove());document.body.classList.remove('uwon');
