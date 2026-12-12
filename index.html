@@ -1856,11 +1856,13 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,{hero,crowd,hs,bB,bA}=
   const a=t<3?{x:R.st[0],y:R.st[1],f:'база',k:'',i:-1,p:0}:at(t-3,R),slow=a.k==='Rs';
   const walk=t>3&&a.k!=='Rp'&&!RM?Math.abs(Math.sin(t*(slow?3.5:6)))*3:0;put(hero,a.x,a.y-walk/AH,1.3);setF(hero,a.f);
   const s=C((R.bot-a.y)/(R.bot-R.top)),D=a.k==='D',low=a.k==='R'||slow||a.k==='Rp';
-  hero.querySelector('.uwt.d').classList.toggle('on',D);hero.querySelector('.uwt.r').classList.toggle('on',low);
+  // красный зубик мигает на подходе к т.А и первую половину пути внизу; «лошара» сверху мигают с ним в такт, потом просто висят
+  const bl=a.k==='R'||a.i===7,ph=RM||(t%.5)<.25?1:.2;
+  hero.querySelector('.uwt.d').classList.toggle('on',D);hero.querySelector('.uwt.r').style.opacity=bl?ph:0;
   // пятёрка т.Б: на подъёме подбадривает по очереди; внизу «лошара» висят все, пока героиня у т.А
   const cp=a.k==='up'&&a.i>=1?(a.i-1+a.p)/2:-1,mk=a.k==='R'?a.p*2.5:low?1:a.k==='U'?1-a.p*2:0;
   crowd.forEach((e,i)=>{const [cx,cy]=R.crowd(i);put(e,cx,cy,.95);e._r=false;const up=cp>i*.15&&cp<i*.15+.55,m=!up&&mk-i*.12>0;
-    talk(e,m?MOCK[i]:CHEER[i],up||m);e.classList.toggle('uwg',up)});
+    talk(e,m?MOCK[i]:CHEER[i],up||m);e.classList.toggle('uwg',up);e.querySelector('.b').style.opacity=m&&bl?ph:''});
   // головы: на подъёме укоряют (все три), внизу ласково говорят, когда она над ними проходит; баблы под головами
   const upP=a.k==='up'?(a.i+a.p)/3:-1,mw=Math.round(Math.min(170,AW*(R.heads[1]-R.heads[0])-14));
   hs.forEach(({e,a:c},i)=>{const hx=R.heads[i];putH(e,hx,R.hy);e.style.setProperty('--mw',mw+'px');setF(e,s<.4?'улыбка':c.face);
