@@ -1920,7 +1920,14 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   const upP=k==='hes'?a.gp:k==='want'||k==='go'?1:-1;
   o.H.forEach((h,i)=>{const an=Math.atan2(hy-h.y,a.x-h.x);h.ey.forEach((p,j)=>{p.setAttribute('cx',((j?8:-8)+Math.cos(an)*2.6).toFixed(1));p.setAttribute('cy',(-2+Math.sin(an)*2.6).toFixed(1))});
     const q=h.mom?[-12,-9,-12,-15]:[-12,-14,-12,-8];h.br[0].setAttribute('y1',Lr(q[0],q[1],s));h.br[0].setAttribute('y2',Lr(q[2],q[3],s));h.br[1].setAttribute('y1',Lr(q[2],q[3],s));h.br[1].setAttribute('y2',Lr(q[0],q[1],s));
-    h.m.setAttribute('d',`M-8 11Q0 ${Lr(20,4,s).toFixed(1)} 8 11`);h.tear.setAttribute('opacity',h.mom?C((s-.55)*3):0);
+    h.m.setAttribute('d',`M-8 11Q0 ${Lr(20,4,s).toFixed(1)} 8 11`);h.tear.setAttribute('opacity',h.mom?C((s-.55)*3):0);h.m.setAttribute('fill','none');
+    // у т.Б, пока мигает чёрный зубик, головы трясутся с ним в такт: розовые — до жалости молящие, синяя — до предела агрессивная
+    const D=k==='top'||k==='ret',pu=D&&ph===1,dx=pu?(Math.floor(t*4)%4<2?3:-3):0;
+    h.g.setAttribute('transform',`translate(${h.x+dx} ${h.y}) scale(${pu?1.1:1})`);h.ey.forEach(p=>p.setAttribute('r',D?(h.mom?4.2:1.8):3));
+    if(D){if(h.mom){h.br[0].setAttribute('y1',-8);h.br[0].setAttribute('y2',-18);h.br[1].setAttribute('y1',-18);h.br[1].setAttribute('y2',-8);
+        h.m.setAttribute('d','M-9 14q2.25 -4 4.5 0q2.25 4 4.5 0q2.25 -4 4.5 0q2.25 4 4.5 0');h.tear.setAttribute('opacity',1)}
+      else{h.br[0].setAttribute('y1',-18);h.br[0].setAttribute('y2',-5);h.br[1].setAttribute('y1',-5);h.br[1].setAttribute('y2',-18);
+        h.m.setAttribute('d','M-9 7h18v8h-18zM-4.5 7v8M0 7v8M4.5 7v8');h.m.setAttribute('fill','#fff')}}
     const kind=(k==='Rs'&&a.x<h.x+90)||k==='Rp'||(k==='live'&&a.last&&a.p<.5),scold=upP>i*.2&&!(k==='go'&&a.gp>.6);
     if(h.K)h.K.setAttribute('opacity',kind?1:0);if(h.S)h.S.setAttribute('opacity',scold&&!kind?1:0)});
   { const tg=k==='Rs'||k==='Rp'?1:0,dt=Math.min(.1,t-(o.nT||t));o.nT=t;o.nI+=(tg-o.nI)*C(dt*(tg?2.5:.8));const I=o.nI;
