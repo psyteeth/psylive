@@ -1276,21 +1276,23 @@ const intenNote=(w,d,I,pc)=>{const M=DATA.mins||{},mr=((M.rows||[]).find(r=>r[0]
    Тропа: точка — день с эфиром, чем длиннее пропуск, тем длиннее пунктир (но не бесконечно); зелёная точка — есть разговор.
    Гора: весь путь от т. А к т. Б, отметка каждые 30 эфиров; нажатие на отметку открывает тот день на тропе.
    На широкой странице путь стоит на площадке, на телефоне — в начале карточки. Пока играет сцена, площадка отдана ей. */
-let WAY=null;
+let WAY=null;const WAY_FROM=Date.UTC(2026,11,1);
 const WM=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],WM3=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
-const wayOf=p=>{const H=DATA.path;if(!H||!H.start||p.bot)return null;const w=(DATA.people||[]).findIndex(x=>x.n===p.name),r=(H.rows||[]).find(x=>x[0]===w);if(!r||!r[1].length)return null;
-  const t0=Date.parse(H.start),D=[];r[1].forEach((d,i)=>{const l=D[D.length-1];if(l&&l.d===d){l.n++;l.k=i+1}else{const t=new Date(t0+d*864e5);D.push({d,n:1,k:i+1,day:t.getUTCDate(),m:t.getUTCMonth(),y:t.getUTCFullYear(),t:null})}});
-  (H.talks||[]).forEach(x=>{if(x[0]===w){const s=D.find(s=>s.d===x[1]);if(s)s.t=x.slice(2)}});return{D,N:r[1].length}};
+const wayOf=p=>{const H=DATA.path;if(!H||!H.start||p.bot)return null;const w=(DATA.people||[]).findIndex(x=>x.n===p.name),r=(H.rows||[]).find(x=>x[0]===w);if(!r)return null;
+  // точки по дням — с декабря 2026 (D, счёт эфиров с 1 декабря); «весь путь» — с первого эфира (DA)
+  const t0=Date.parse(H.start),from=Math.ceil((WAY_FROM-t0)/864e5),off=r[1].filter(d=>d<from).length,D=[];if(!r[1].length)return null;r[1].forEach((d,i)=>{const l=D[D.length-1];if(l&&l.d===d){l.n++;l.k=i+1}else{const t=new Date(t0+d*864e5);D.push({d,n:1,k:i+1,day:t.getUTCDate(),m:t.getUTCMonth(),y:t.getUTCFullYear(),t:null})}});
+  (H.talks||[]).forEach(x=>{if(x[0]===w){const s=D.find(s=>s.d===x[1]);if(s)s.t=x.slice(2)}});
+  return{D:D.filter(s=>s.d>=from).map(s=>({...s,k:s.k-off})),N:r[1].length-off,DA:D,NA:r[1].length}};
 const wayStop=()=>{if(!WAY)return;cancelAnimationFrame(WAY.raf);WAY.ro.disconnect();WAY.el.remove();WAY=null;document.body.classList.remove('hasway')};
 const ruN=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
 const wayMan=(c,cls)=>`<g class="wm ${cls}"><path class="bo" d="M0 -48V0M-14 -27H14M-15 0H15"/><circle class="he" cy="-61" r="13" fill="var(--hf,#ffd95a)" stroke="${c}"/><path class="fa" d="M-4.5 -66v4M4.5 -66v4M-6 -58Q0 -51 6 -58"/></g>`;
 const wayStart=p=>{if(WAY&&WAY.p===p)return wayPlace();wayStop();const w=wayOf(p);if(!w)return;
   const el=document.createElement('section');el.className='way';el.setAttribute('aria-label','Путь по эфирам');
   el.innerHTML='<div class="wh"><b aria-live="polite"></b><span></span><button class="wt" type="button"></button></div><div class="ws"><div class="wi"></div></div><div class="wf"><button class="wa" type="button" aria-label="Предыдущий эфир">‹</button><div class="wg"></div><button class="wa" type="button" aria-label="Следующий эфир">›</button></div>';
-  WAY={p,el,D:w.D,N:w.N,i:w.D.length-1,all:false,raf:0,w:0,h:0,ro:null};document.body.classList.add('hasway');
+  WAY={p,el,D:w.D,N:w.N,DA:w.DA,NA:w.NA,i:Math.max(0,w.D.length-1),all:!w.D.length,raf:0,w:0,h:0,ro:null};document.body.classList.add('hasway');
   const [pr,nx]=el.querySelectorAll('.wa');
-  pr.onclick=()=>wayGo(WAY.i-1);nx.onclick=()=>wayGo(WAY.i+1);el.querySelector('.wt').onclick=()=>{WAY.all=!WAY.all;stat.ev('путь/'+(WAY.all?'весь':'по дням'));wayDraw()};
-  const hit=e=>{const g=e.target.closest('.st');if(!g)return;if(WAY.all){WAY.all=false;WAY.i=+g.dataset.i;wayDraw()}else wayGo(+g.dataset.i)};
+  pr.onclick=()=>wayGo(WAY.i-1);nx.onclick=()=>wayGo(WAY.i+1);el.querySelector('.wt').onclick=()=>{if(!WAY.D.length)return;WAY.all=!WAY.all;stat.ev('путь/'+(WAY.all?'весь':'по дням'));wayDraw()};
+  const hit=e=>{const g=e.target.closest('.st');if(!g||!WAY.D.length)return;if(WAY.all){WAY.all=false;WAY.i=+g.dataset.i;wayDraw()}else wayGo(+g.dataset.i)};
   el.addEventListener('click',hit);el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.st')){e.preventDefault();hit(e)}});
   WAY.ro=new ResizeObserver(()=>{if(!WAY)return;wayPlace();const s=el.querySelector('.ws');if(s.clientWidth&&(s.clientWidth!==WAY.w||s.clientHeight!==WAY.h))wayDraw()});
   const sp=document.getElementById('stp'),sb=document.getElementById('stb');if(!sp.hidden){sp.hidden=true;sb.setAttribute('aria-expanded','false');sb.textContent='Статистика ▾'} // окно статистики закрывало бы путь
@@ -1327,17 +1329,17 @@ const wayDraw=()=>{const W=WAY,s=W.el.querySelector('.ws'),box=W.el.querySelecto
     return `<g class="st${d.t?' tk':''}" data-i="${i}" role="button" tabindex="0" aria-label="${d.day} ${WM[d.m]}"><rect class="h" x="${X-18}" y="${Y-18}" width="36" height="${H-Y+14}"/><circle class="d" cx="${X}" cy="${Y}" r="${d.n>1?8:6}"/><text x="${X}" y="${H-24}">${d.day}</text>${nm?`<text class="mo" x="${X}" y="${H-7}">${WM3[d.m]}${!i||l.y!==d.y?' '+d.y:''}</text>`:''}</g>`}).join('')+
     wayMan('#1D9E75','tr')+wayMan(W.p.c||'#e0659c','me')+'</svg><div class="wb"></div><div class="wb tr"></div>';
   wayMark();wayAt(W.X[W.i],true)};
-const wayAll=box=>{const W=WAY,w=W.w,H=W.h,N=W.N,top=(Math.floor(N/30)+1)*30,M=top+Math.max(10,top*.12),x0=34,x1=w-40,yA=H-64,yB=96;box.style.width=w+'px';
+const wayAll=box=>{const W=WAY,w=W.w,H=W.h,N=W.NA,top=(Math.floor(N/30)+1)*30,M=top+Math.max(10,top*.12),x0=34,x1=w-40,yA=H-64,yB=96;box.style.width=w+'px';
   const X=k=>x0+(x1-x0)*k/M,Y=k=>{const t=k/M;return yA+(yB-yA)*t+Math.sin(t*Math.PI*5)*Math.min(16,H*.04)*(1-t)},ln=(a,b)=>{let d='';const n=60;for(let i=0;i<=n;i++){const k=a+(b-a)*i/n;d+=(i?'L':'M')+X(k).toFixed(1)+' '+Y(k).toFixed(1)}return d};
   const ms=[];for(let k=30;k<=N;k+=30)ms.push(k);const ev=Math.max(1,Math.ceil(ms.length*62/(x1-x0)));
-  const st=k=>{const i=W.D.findIndex(d=>d.k>=k),d=W.D[i];return{i,d}},F=W.D[0];
+  const st=k=>{const d=W.DA.find(d=>d.k>=k);return{i:Math.max(0,W.D.findIndex(x=>x.d>=d.d)),d}},F=W.DA[0];
   box.innerHTML=`<svg width="${w}" height="${H}"><path class="wl" d="${ln(0,N)}"/><path class="wl nx" d="${ln(N,M)}"/>`+
     `<g class="st on" data-i="0" role="button" tabindex="0" aria-label="Первый эфир"><rect class="h" x="${X(0)-22}" y="${Y(0)-22}" width="60" height="64"/><circle class="d" cx="${X(0)}" cy="${Y(0)}" r="8" style="fill:var(--bg)"/><text class="ml" x="4" y="${Y(0)+30}" style="text-anchor:start">точка А</text><text x="4" y="${Y(0)+47}" style="text-anchor:start">${WM3[F.m]} ${F.y}</text></g>`+
     ms.map((k,j)=>{const{i,d}=st(k),lab=(ms.length-1-j)%ev===0;return `<g class="st" data-i="${i}" role="button" tabindex="0" aria-label="${k} эфиров, ${d.day} ${WM[d.m]}"><circle class="h" cx="${X(k)}" cy="${Y(k)}" r="22"/><circle class="d" cx="${X(k)}" cy="${Y(k)}" r="7"/>${lab?`<text class="ml" x="${X(k)+8}" y="${Y(k)+26}">${k}</text><text x="${X(k)+8}" y="${Y(k)+42}">${WM3[d.m]}</text>`:''}</g>`}).join('')+
     `<path class="fl" d="M${X(M)} ${Y(M)}v-46l26 10-26 10" fill="${W.p.c||'#e0659c'}"/><text class="ml" x="${w-4}" y="${Y(M)+24}" style="text-anchor:end">точка Б</text>`+wayMan(W.p.c||'#e0659c','me')+'</svg>';
   box.querySelector('.wm').setAttribute('transform',`translate(${X(N).toFixed(1)} ${(Y(N)-5).toFixed(1)})`);
-  const L=W.D[W.D.length-1],mo=(L.y-F.y)*12+L.m-F.m+(L.day>=F.day?0:-1),e=W.el;
-  e.querySelector('.wh b').textContent=`${N} ${ruN(N,'эфир','эфира','эфиров')}`;e.querySelector('.wh span').textContent=mo>0?`за ${mo} ${ruN(mo,'месяц','месяца','месяцев')}`:'только в начале';e.querySelector('.wt').textContent='по дням';
+  const L=W.DA[W.DA.length-1],mo=(L.y-F.y)*12+L.m-F.m+(L.day>=F.day?0:-1),e=W.el;
+  e.querySelector('.wh b').textContent=`${N} ${ruN(N,'эфир','эфира','эфиров')}`;e.querySelector('.wh span').textContent=mo>0?`за ${mo} ${ruN(mo,'месяц','месяца','месяцев')}`:'только в начале';const wt=e.querySelector('.wt');wt.textContent='по дням';wt.hidden=!W.D.length;
   const g=e.querySelector('.wg');g.className='wg nv';g.textContent=`Следующая отметка — ${top}, осталось ${top-N}`;e.querySelectorAll('.wa').forEach(b=>b.hidden=true)};
 const cardRender=p=>{const box=PL.querySelector('.cardx'),{kt,sum}=cardOf(p);box.innerHTML='';
   const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
