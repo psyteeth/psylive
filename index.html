@@ -1796,7 +1796,7 @@ const PK='#e46aa2',BL='#4a86e8',SK='#f6d55c',INK='#2b2b33',RD='#d64545',GR='#2f8
 /* Два варианта на одном коде: универсальная женщина (розовая точка слева, /girl) и универсальный мужчина (голубая справа, /boy).
    Внизу — спутники участников этого пола из companions.json; у мужчины сейчас один (Батя по 43-му зубу). */
 const VAR={
-  girl:{g:'f',col:PK,hash:'#girl',dot:$('#uwdot'),ev:'универсальная женщина',
+  girl:{g:'f',col:PK,hash:'#girl',mock:['лошара','ха-ха','овца!','лошара!','ну-ну'],dot:$('#uwdot'),ev:'универсальная женщина',
     B:['охуенная','счастливая','всемогущая','целостная','уверенная'],A:['никчёмная','беспомощная','некрасивая','несчастная','тревожная']},
   boy:{g:'m',col:BL,hash:'#boy',dot:$('#uwdotm'),ev:'универсальный мужчина',
     B:['охуенный','счастливый','всемогущий','целостный','уверенный'],A:['никчёмный','беспомощный','некрасивый','несчастный','тревожный']}};
@@ -1871,7 +1871,7 @@ function build(sv,Y,heads){const o={Y};
   CROWD.forEach((e,i)=>{const [x,y]=Y.crowd(i),g=el(o.crowd,'g',{transform:`translate(${x} ${y})`});
     el(g,'line',{x1:0,y1:14,x2:0,y2:41,...stl});el(g,'line',{x1:-8,y1:25,x2:8,y2:25,...stl});el(g,'line',{x1:-7,y1:41,x2:7,y2:41,...stl});
     el(g,'text',{x:0,y:1,'text-anchor':'middle','dominant-baseline':'central',class:'em'}).textContent=e});
-  const cb=(tx,col)=>tx.map((w,i)=>{const [x,y]=Y.crowd(i);return bub(x,y-(i%2?64:32),w,col)});o.MOCK=cb(MOCK);o.CHEER=cb(CHEER,GR);
+  const cb=(tx,col)=>tx.map((w,i)=>{const [x,y]=Y.crowd(i);return bub(x,y-(i%2?64:32),w,col)});o.MOCK=cb(V.mock||MOCK);o.CHEER=cb(CHEER,GR);
   o.lA=lab(Y.lA,'точка А');o.bA=box(Y.bA,V.A,'#d2452f');
   const one=heads.length===1,mw=one?2*(Y.hx[1]-Y.hx[0])-10:Y.hx[1]-Y.hx[0]-10;
   o.H=heads.map((c,i)=>{const x=one?Y.hx[1]:Y.hx[i],y=Y.hy,mom=c.g!=='m',g=el(sv,'g',{transform:`translate(${x} ${y})`,class:'uwfi'}),st={stroke:INK,'stroke-width':2.4,'stroke-linecap':'round',fill:'none'};
