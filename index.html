@@ -1817,6 +1817,8 @@ const FC={
  think:`<circle cx="-5" cy="-2" r="1.8" fill="#2b2b33"/><circle cx="5" cy="-3" r="1.8" fill="#2b2b33"/><path d="M2 -9l7 -2" ${ST}/><path d="M-5 6l9 -2" ${ST}/>`,
  scared:`<path d="M-9 -8l5 -1M9 -8l-5 -1" ${ST}/><circle cx="-5" cy="-2" r="3" fill="#fff" stroke="#2b2b33"/><circle cx="5" cy="-2" r="3" fill="#fff" stroke="#2b2b33"/><circle cx="-5" cy="-2" r="1.3" fill="#2b2b33"/><circle cx="5" cy="-2" r="1.3" fill="#2b2b33"/><ellipse cx="0" cy="7" rx="3" ry="2.5" fill="#2b2b33"/>`,
  conf:`<circle cx="-5" cy="-2" r="1.8" fill="#2b2b33"/><circle cx="5" cy="-2" r="1.8" fill="#2b2b33"/><path d="M-6 7q6 -4 12 0" ${ST}/>`,
+ annoy:`<path d="M-10 -7l7 2M10 -7l-7 2" ${ST}/><circle cx="-5" cy="-1" r="1.8" fill="#2b2b33"/><circle cx="5" cy="-1" r="1.8" fill="#2b2b33"/><path d="M-5 7h10" ${ST}/>`,
+ mad:`<path d="M-10 -9l7 4M10 -9l-7 4" ${ST} stroke-width="2.3"/><circle cx="-5" cy="-1" r="1.8" fill="#2b2b33"/><circle cx="5" cy="-1" r="1.8" fill="#2b2b33"/><path d="M-6 8q3 -3 6 0q3 3 6 0" ${ST}/>`,
  smug:`<path d="M-9 -2h7M2 -2h7" ${ST}/><path d="M2 -8l7 -3" ${ST}/><path d="M-9 -7l6 1" ${ST}/><path d="M-5 6q6 2 10 -3" ${ST}/>`,
  sad:`<path d="M-9 -7l6 -2M3 -9l6 2" ${ST}/><path d="M-8 -1q3 2 6 0M2 -1q3 2 6 0" ${ST}/><path d="M-9 2q-2 4 0 6q2 -2 0 -6" fill="#7cc0f0"/><path d="M-6 9q6 -6 12 0" ${ST}/>`};
 // внизу, пока головы говорят приятное, героиня ресурсируется: улыбка растёт от грусти до широкой (r: 0 → 1)
@@ -1827,16 +1829,17 @@ const resFace=r=>{const y0=Lr(9,4,r).toFixed(1),c=Lr(-6,9,r).toFixed(1);return `
 const CROWD=['😁','😎','🤪','🤬','😭'],MOCK=['лошара','ха-ха','лох!','лошара!','ну-ну'],CHEER=['ну','наконец-то!','ещё чуть-чуть','ну наконец-то','чуть-чуть!'];
 /* Маршрут героя — история по кругу (ноги, координаты эскиза). Отрезок: [что, лицо, точка | пауза в секундах].
    live — пожил спокойно; hes — подбирается нехотя, с завитком; want — «блин, так хочется быть такими же, как они»;
-   go — идёт к пятёрке, та приветствует; top/ret — у т.Б мигает чёрный зубик, «ой-ой-ой», уходит; dn — спуск;
+   go — идёт к пятёрке, та приветствует; top/ret — у т.Б мигает чёрный зубик, «ой-ой-ой», уходит, грустнеет; dn — спуск, начинает раздражаться (пятёрка-то осталась в т.Б);
    R — у т.А мигает красный зубик, сверху «лошара», и он сразу огрызается; sad — грустно бредёт; Rs — медленно над головами, они хвалят, он улыбается; Rp — постоял. */
 const RT={st:[-175,406],seg:[['live','res',[-202,340]],['live','flip',[-175,303]],
   ['hes','think',[-76,326]],['hes','think',[14,324]],['hes','think',[63,291]],['hes','think',[104,266]],['hes','think',[157,279]],['hes','conf',[182,311]],
   ['want','conf',3],['go','cool',[174,258]],['go','cool',[202,221]],['go','cool',[284,209]],['go','cool',[391,193]],['go','cool',[428,190]],
-  ['top','scared',1.4],['ret','scared',[530,221]],['ret','scared',[629,258]],['dn','conf',[694,324]],['R','smug',[715,398]],['R','smug',[661,440]],
-  ['R','smug',4.5],['sad','sad',[563,455]],['sad','sad',[440,426]],['sad','sad',[350,414]],
+  ['top','scared',1.4],['ret','scared',[530,221]],['ret','conf',[629,258]],['dn','annoy',[694,324]],['R','mad',[715,398]],['R','mad',[661,440]],
+  ['R','mad',5.5],['sad','sad',[563,455]],['sad','sad',[440,426]],['sad','sad',[350,414]],
   ['Rs','res',[233,410]],['Rs','res',[94,410]],['Rs','res',[-60,408]],['Rp','res',2.5],['live','res',[-175,406]]]};
+const NAR=['🌈','🦄','✨','👑','⭐','🏆','💎'];
 const SPD={live:45,hes:34,go:40,ret:50,dn:45,R:40,sad:38,Rs:28};
-const SAY={want:['блин, так хочется быть такими же, как они'],top:['ой-ой-ой'],ret:['ой-ой-ой'],R:['пошли нахер, уроды!','вы ещё пожалеете!','посмотрим, кто ещё посмеётся']};
+const SAY={want:['блин, так хочется быть такими же, как они'],top:['ой-ой-ой'],ret:['ой-ой-ой'],R:['капец, вы меня бесите','пошли нахер, уроды!','вы ещё пожалеете у меня','вы ещё у меня попляшете']};
 const LAY={
   d:{x0:-220,W:960,H:590,bB:[400,10,250],lB:[650,140,'end',26],crowd:i=>[170+i*38,114],hx:[95,235,375],hy:462,lA:[490,492,'start',22],bA:[470,504,190],
      top:190,bot:455,sc:[.75,1.15],td:[400,234],tr:[500,372],mp:q=>q,bw:220},
@@ -1881,6 +1884,9 @@ function build(sv,Y,heads){const o={Y};
   // мигающие зубики — крупные, на своих местах: чёрный под т.Б, красный на спуске к т.А
   const bd=dark=>{const q=el(sv,'g',{opacity:0,transform:`translate(${(dark?Y.td:Y.tr).join(' ')}) scale(1.7)`});el(q,'circle',{r:10,fill:dark?'#1c1c1c':RD,stroke:dark?RD:'#111','stroke-width':2.4});el(q,'g',{}).innerHTML=TOOTH;return q};
   o.BD=bd(1);o.BR=bd(0);o.hero=g;
+  // нарциссический снег: пока хвалят — сыплются радуги, единороги, короны; потом мельчают, бледнеют и тают
+  o.nar=el(sv,'g',{});o.NP=Array.from({length:16},(_,i)=>({e:NAR[i%NAR.length],dx:(i*53%300)-150,ph:i*.137%1,sp:.16+(i*29%10)/60,
+    n:el(o.nar,'text',{'text-anchor':'middle','dominant-baseline':'central',class:'em',opacity:0})}));o.NP.forEach(q=>q.n.textContent=q.e);o.nI=0;o.nT=0;
   // реплики героя: бабл едет над его головой
   o.say=el(sv,'g',{});o.SAY={};Object.entries(SAY).forEach(([k,ls])=>{o.SAY[k]=ls.map(t=>{const b=bub(0,-50,t,V.col,[0,-18],Y.bw);o.say.appendChild(b);return b})});return o}
 const open=v=>{if(on)return;V=v||VAR.girl;if(focus)exitFocus();if(curScene)curScene.stop();clearTimeout(dirT);queue=[];scene=true;on=true;els=[];
@@ -1900,7 +1906,7 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   const a=t<3?{x:PL.st[0],y:PL.st[1],f:'flip',k:'pre',p:0,gp:0}:at(t-3,PL),k=a.k,hy=a.y-42,still=a.pause||k==='pre';
   const bob=!still&&!RM?Math.abs(Math.sin(t*(k==='Rs'||k==='hes'?3.5:6)))*2:0;o.hero.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);
   // внизу головы хвалят — улыбка растёт; потом какое-то время живёт довольный
-  const rs=k==='Rs'?C(a.gp*2.6+.15):k==='Rp'||(k==='live'&&(a.last||a.f==='res'))?1:-1,fk=rs>=0?'res'+Math.round(rs*20):a.f;
+  const rs=k==='Rs'?C(a.gp*6+.35):k==='Rp'||(k==='live'&&(a.last||a.f==='res'))?1:-1,fk=rs>=0?'res'+Math.round(rs*20):a.f;
   if(o.face._k!==fk){o.face.innerHTML=rs>=0?resFace(Math.round(rs*20)/20):FC[a.f];o.face._k=fk}
   // реплики героя
   Object.entries(o.SAY).forEach(([kk,bs])=>bs.forEach((b,i)=>{let v=kk===k;if(v&&bs.length>1)v=Math.min(bs.length-1,Math.floor(a.gp*bs.length))===i;if(kk==='ret')v=v&&a.gp<.5;b.setAttribute('opacity',v?1:0)}));
@@ -1917,6 +1923,9 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
     h.m.setAttribute('d',`M-8 11Q0 ${Lr(20,4,s).toFixed(1)} 8 11`);h.tear.setAttribute('opacity',h.mom?C((s-.55)*3):0);
     const kind=(k==='Rs'&&a.x<h.x+90)||k==='Rp'||(k==='live'&&a.last&&a.p<.5),scold=upP>i*.2&&!(k==='go'&&a.gp>.6);
     if(h.K)h.K.setAttribute('opacity',kind?1:0);if(h.S)h.S.setAttribute('opacity',scold&&!kind?1:0)});
+  { const tg=k==='Rs'||k==='Rp'?1:0,dt=Math.min(.1,t-(o.nT||t));o.nT=t;o.nI+=(tg-o.nI)*C(dt*(tg?2.5:.8));const I=o.nI;
+    o.NP.forEach(q=>{if(I<.02){q.n.setAttribute('opacity',0);return}const f=(t*q.sp+q.ph)%1,y=hy-170+f*200,x=a.x+q.dx+Math.sin(t*1.3+q.ph*9)*10;
+      q.n.setAttribute('x',x.toFixed(1));q.n.setAttribute('y',y.toFixed(1));q.n.style.fontSize=Lr(9,24,I).toFixed(1)+'px';q.n.setAttribute('opacity',(Lr(.15,.9,I)*Math.min(1,f*5,(1-f)*5)).toFixed(2))}) }
   // зеркало: к т.Б растёт её рамка, рамка т.А сжимается, и наоборот
   const [lo,hi]=Y.sc,sz=(b,k)=>b.g.setAttribute('transform',`translate(${b.cx} ${b.cy}) scale(${k.toFixed(3)}) translate(${-b.cx} ${-b.cy})`);sz(o.bB,Lr(lo,hi,s));sz(o.bA,Lr(hi,lo,s));
   raf=requestAnimationFrame(frame)};
