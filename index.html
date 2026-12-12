@@ -92,7 +92,7 @@ body[data-v="1"] .hd,body[data-v="2"] .hd{fill:var(--bg);stroke:var(--c);stroke-
 .p.sad .nm{display:block;top:auto;bottom:calc(84px*var(--s,1) + 2px);font-size:12px;background:var(--bub);color:var(--bubi);border:1px solid var(--bubl);border-radius:8px;padding:0 6px}
 .p.sad.talk .nm{display:none}
 .face circle{fill:#1d1d1d}.face path{fill:none;stroke:#1d1d1d;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.face .pu{transform:translateX(var(--gx,0px))}.p.cmpn{cursor:default}.p.cmpn:not(.fighter) svg{transform:scale(calc(var(--s,1)*1.7))}.p.cmpn .nm{top:auto;bottom:-22px;background:none;border:0;color:var(--nm,var(--ink))}.face .tear{fill:#4a86e8}.face .glass{fill:#111;stroke:none}.face .open{fill:#fff}
+.face .pu{transform:translateX(var(--gx,0px))}.p.cmpn{cursor:default}.arena .p.cmpn .b{bottom:calc(84px*var(--s,1)*1.7 + 12px)}.p.cmpn:not(.fighter) svg{transform:scale(calc(var(--s,1)*1.7))}.p.cmpn .nm{top:auto;bottom:-22px;background:none;border:0;color:var(--nm,var(--ink))}.face .tear{fill:#4a86e8}.face .glass{fill:#111;stroke:none}.face .open{fill:#fff}
 .p.big svg{transform:scale(calc(var(--s,1)*1.35))}.p.big .b{bottom:calc(84px*var(--s,1)*1.35 + 12px)}
 .p.sad.big .nm{bottom:calc(84px*var(--s,1)*1.35 + 4px)}
 .p.fighter svg{transform:scale(calc(var(--s,1)*1.3))}.p.big.fighter svg{transform:scale(calc(var(--s,1)*1.55))}
@@ -1405,11 +1405,19 @@ const exitFocus=()=>{if(!focus)return;if(curScene)curScene.stop();scene=false;qu
    по полю вместе с героем ходит тот, кто его больше всего триггерит, и не сводит с него глаз. Молчит; в сценках его не видно. */
 let CMPN=[],cmpn=[];
 fetch('data/companions.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(t=>{CMPN=Array.isArray(t)?t.filter(a=>a&&a.who&&a.face):[];cmpnSync()}).catch(()=>{});
-const cmpnSync=()=>{cmpn.forEach(s=>{s.el.remove();if(P.includes(s))P.splice(P.indexOf(s),1)});cmpn=[];if(!focus)return;
+/* morph: [{name, face, say}] — спутник время от времени трясётся и превращается: база 15–20 с → облик 1 (~10 с, говорит say) → база → облик 2 → …
+   face — код лица из FACE или эмодзи (🐲) вместо головы */
+const cmpnLook=(s,name,face)=>{s.el.querySelector('.nm').textContent=name;if(FACE[face])return setFace(s,face);const g=s.el.querySelector('.face');s.fc=face;if(g)g.innerHTML=`<text x="20" y="15" text-anchor="middle" dominant-baseline="central" style="font-size:30px">${face}</text>`};
+const cmpnMorph=(s,a,i)=>{if(!a.morph||!a.morph.length)return;const base=i%2==0,m=a.morph[(i>>1)%a.morph.length];
+  s.mt=setTimeout(()=>{if(!cmpn.includes(s))return;s.el.classList.remove('hit');void s.el.offsetWidth;s.el.classList.add('hit');
+    s.mt=setTimeout(()=>{if(!cmpn.includes(s))return;s.el.classList.remove('hit');
+      if(base){cmpnLook(s,m.name||a.name||'',m.face);if(m.say&&!A.classList.contains('story-on'))say(s,m.say,7000)}else cmpnLook(s,a.name||'',a.face);
+      cmpnMorph(s,a,i+1)},800)},base?15000+Math.random()*5000:10000)};
+const cmpnSync=()=>{cmpn.forEach(s=>{clearTimeout(s.mt);s.el.remove();if(P.includes(s))P.splice(P.indexOf(s),1)});cmpn=[];if(!focus)return;
   CMPN.filter(a=>a.who===focus.name&&(!fT||!a.tooth||String(a.tooth)===fT)).forEach(a=>{
     const s=mk({n:a.name||'',g:a.g||'u',t:[]},'sad');s.sad=true;s.lock=false;s.gaze=focus;s.el.classList.add('cmpn');s.el.style.setProperty('--c',COL[a.g]||COL.u);
     s.el.removeAttribute('role');s.el.tabIndex=-1;if(a.g=='f')s.el.querySelector('.bd').setAttribute('d','M20 26V46M9 38H31M20 44L10 66H30ZM16 66V77M24 66V77M13 77H17M23 77H27'); // женщина: юбка
-    setFace(s,a.face);s.x=s.tx=focus.x>.5?.12:.88;s.y=s.ty=.6;P.push(s);cmpn.push(s);place(s);target(s)})};
+    setFace(s,a.face);s.x=s.tx=focus.x>.5?.12:.88;s.y=s.ty=.6;P.push(s);cmpn.push(s);place(s);target(s);cmpnMorph(s,a,0)})};
 const tap=p=>{if(!member||p.sad||p.bot)return;if(focus===p)return;enterFocus(p)};
 PL.querySelector('.back').addEventListener('click',exitFocus);
 PL.querySelector('.more').addEventListener('click',()=>{plOpen=!plOpen;plRender()});
