@@ -385,7 +385,7 @@ body.focus .allw{display:none}
 <style>
 .uwdot{position:absolute;left:9%;top:92px;z-index:3;width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer}
 .uwdot::before{content:'';position:absolute;left:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#e46aa2;opacity:.28;transition:opacity .3s}
-.uwdot:hover::before,.uwdot:focus-visible::before{opacity:.7}
+body.nogirl .uwdot{display:none}.uwdot:hover::before,.uwdot:focus-visible::before{opacity:.7}
 body.uwon .uwdot{display:none}body.uwon .arena>.p.old{opacity:0!important;transition:opacity 1.2s}
 /* сцена — одна SVG-картинка: вписывается в площадку по центру, пропорции как в эскизе */
 .uwl{position:absolute;inset:0;z-index:150;pointer-events:none}
@@ -492,9 +492,13 @@ let P=[],act=[],old=[],bot=null,DATA=DEMO,sel=null;
    Это режим показа, а не защита: data/live.json открыт всем. */
 let member=false;try{member=sessionStorage.getItem('psyMember')==='1'}catch(e){}
 document.body.classList.toggle('guest',!member);
+/* Ссылка на героиню (live.psyteeth.ru/girl → /#girl): гость видит площадку и героиню, карточки людей ему по-прежнему закрыты.
+   Розовая точка героини видна участникам и тем, кто пришёл по этой ссылке (до закрытия вкладки). */
+let girl=member||location.hash==='#girl';try{girl=girl||sessionStorage.getItem('psyGirl')==='1';if(location.hash==='#girl')sessionStorage.setItem('psyGirl','1')}catch(e){}
+document.body.classList.toggle('nogirl',!girl);
 const asButton=el=>{el.tabIndex=0;el.setAttribute('role','button')};
 const letIn=()=>{if(member)return;member=true;try{sessionStorage.setItem('psyMember','1')}catch(e){}
-  document.body.classList.remove('guest');act.forEach(p=>asButton(p.el));if(sel)info()};
+  document.body.classList.remove('guest','nogirl');act.forEach(p=>asButton(p.el));if(sel)info()};
 /* зона сценки (доли ширины и высоты): пока идёт сценка, туда никто не заходит */
 let zone=null;
 /* места, куда гуляющим нельзя: баблы диалога и участники разговора (прямоугольники в пикселях площадки) */
@@ -1765,7 +1769,7 @@ const start=d=>{DATA=d;
   const upd=d.updated?new Date(d.updated).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'}):null;
   $('#cnt').textContent=d.demo?'Демо: живые данные не загрузились':`Активных участников: ${act.length}`;
   toneTeeth();info();requestAnimationFrame(tick);
-  kick(1200);openHashP();
+  kick(1200);openHashP();if(location.hash==='#girl'&&window.uwOpen)setTimeout(window.uwOpen,600);
 };
 fetch('data/live.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>d.people&&d.people.length?d:DEMO).catch(()=>DEMO).then(start);
 
@@ -1891,7 +1895,10 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y;
   raf=requestAnimationFrame(frame)};
 const close=()=>{if(!on)return;on=false;cancelAnimationFrame(raf);els.forEach(e=>e.remove());els=[];S=null;
   document.querySelectorAll('.uwfill').forEach(e=>e.remove());document.body.classList.remove('uwon');
+  if(location.hash==='#girl')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   saved.forEach(({p,lock,sp})=>{delete p._uw;p.lock=lock;p.sp=sp;p.next=0;if(!lock){p.x=p.x<.5?-.05:1.05;target(p)}});saved=[];scene=false;kick(2500);dot.focus({preventScroll:true})};
+window.uwOpen=open;
+addEventListener('hashchange',()=>{if(location.hash==='#girl')open()});
 dot.addEventListener('click',()=>on?close():open());addEventListener('keydown',e=>{if(e.key==='Escape'&&on)close()});
 })();
 }
