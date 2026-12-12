@@ -1828,15 +1828,15 @@ const CROWD=['😁','😎','🤪','🤬','😭'],MOCK=['лошара','ха-ха
 /* Маршрут героя — история по кругу (ноги, координаты эскиза). Отрезок: [что, лицо, точка | пауза в секундах].
    live — пожил спокойно; hes — подбирается нехотя, с завитком; want — «блин, так хочется быть такими же, как они»;
    go — идёт к пятёрке, та приветствует; top/ret — у т.Б мигает чёрный зубик, «ой-ой-ой», уходит; dn — спуск;
-   R — у т.А мигает красный зубик, сверху «лошара»; say — огрызается; sad — грустно бредёт; Rs — медленно над головами, они хвалят, он улыбается; Rp — постоял. */
+   R — у т.А мигает красный зубик, сверху «лошара», и он сразу огрызается; sad — грустно бредёт; Rs — медленно над головами, они хвалят, он улыбается; Rp — постоял. */
 const RT={st:[-175,406],seg:[['live','res',[-202,340]],['live','flip',[-175,303]],
   ['hes','think',[-76,326]],['hes','think',[14,324]],['hes','think',[63,291]],['hes','think',[104,266]],['hes','think',[157,279]],['hes','conf',[182,311]],
   ['want','conf',3],['go','cool',[174,258]],['go','cool',[202,221]],['go','cool',[284,209]],['go','cool',[391,193]],['go','cool',[428,190]],
-  ['top','scared',1.4],['ret','scared',[530,221]],['ret','scared',[629,258]],['dn','conf',[694,324]],['R','sad',[715,398]],['R','sad',[661,440]],
-  ['say','smug',4.5],['sad','sad',[563,455]],['sad','sad',[440,426]],['sad','sad',[350,414]],
+  ['top','scared',1.4],['ret','scared',[530,221]],['ret','scared',[629,258]],['dn','conf',[694,324]],['R','smug',[715,398]],['R','smug',[661,440]],
+  ['R','smug',4.5],['sad','sad',[563,455]],['sad','sad',[440,426]],['sad','sad',[350,414]],
   ['Rs','res',[233,410]],['Rs','res',[94,410]],['Rs','res',[-60,408]],['Rp','res',2.5],['live','res',[-175,406]]]};
 const SPD={live:45,hes:34,go:40,ret:50,dn:45,R:40,sad:38,Rs:28};
-const SAY={want:['блин, так хочется быть такими же, как они'],top:['ой-ой-ой'],ret:['ой-ой-ой'],say:['пошли нахер, уроды!','вы ещё пожалеете!','посмотрим, кто ещё посмеётся']};
+const SAY={want:['блин, так хочется быть такими же, как они'],top:['ой-ой-ой'],ret:['ой-ой-ой'],R:['пошли нахер, уроды!','вы ещё пожалеете!','посмотрим, кто ещё посмеётся']};
 const LAY={
   d:{x0:-220,W:960,H:590,bB:[400,10,250],lB:[650,140,'end',26],crowd:i=>[170+i*38,114],hx:[95,235,375],hy:462,lA:[490,492,'start',22],bA:[470,504,190],
      top:190,bot:455,sc:[.75,1.15],td:[400,234],tr:[500,372],mp:q=>q,bw:220},
@@ -1844,10 +1844,10 @@ const LAY={
      top:232,bot:365,sc:[.85,1],td:[255,274],tr:[230,314],mp:([x,y])=>[15+(x+202)/917*370,232+(y-190)/265*133],bw:170}};
 // отрезки с длительностями и группы подряд идущих одинаковых «что» (для прогресса внутри эпизода)
 const plan=Y=>{let p=Y.mp(RT.st),T=0;const S=RT.seg.map(([k,f,q])=>{const pause=typeof q==='number',to=pause?p:Y.mp(q);
-  const d=pause?q:Math.hypot(to[0]-p[0],to[1]-p[1])/(SPD[k]||40)*(Y.mp===LAY.m.mp?2.3:1);const sg={k,f,a:p,b:to,d,t0:T};T+=d;p=to;return sg});
+  const d=pause?q:Math.hypot(to[0]-p[0],to[1]-p[1])/(SPD[k]||40)*(Y.mp===LAY.m.mp?2.3:1);const sg={k,f,a:p,b:to,d,t0:T,pause};T+=d;p=to;return sg});
   S.forEach((sg,i)=>{let j=i;while(j>0&&S[j-1].k===sg.k)j--;let e=i;while(e<S.length-1&&S[e+1].k===sg.k)e++;sg.g0=S[j].t0;sg.gd=S[e].t0+S[e].d-S[j].t0});return {S,T,st:Y.mp(RT.st)}};
 const at=(t,PL)=>{t%=PL.T;for(const sg of PL.S)if(t<sg.t0+sg.d){const k=(t-sg.t0)/sg.d,e=sg.k==='Rs'||sg.k==='hes'?k:ez(k);
-  return {x:Lr(sg.a[0],sg.b[0],e),y:Lr(sg.a[1],sg.b[1],e),f:sg.f,k:sg.k,p:k,gp:(t-sg.g0)/sg.gd,last:sg===PL.S[PL.S.length-1]}}
+  return {x:Lr(sg.a[0],sg.b[0],e),y:Lr(sg.a[1],sg.b[1],e),f:sg.f,k:sg.k,p:k,gp:(t-sg.g0)/sg.gd,pause:sg.pause,last:sg===PL.S[PL.S.length-1]}}
   return {x:PL.st[0],y:PL.st[1],f:'flip',k:'live',p:0,gp:0}};
 function build(sv,Y,heads){const o={Y};
   const box=([x,y,w],ws,col)=>{const g=el(sv,'g',{class:'uwfi'});el(g,'rect',{x,y,width:w,height:62,rx:9,fill:'#fff',stroke:'#333','stroke-width':1.4});
@@ -1897,15 +1897,15 @@ const open=v=>{if(on)return;V=v||VAR.girl;if(focus)exitFocus();if(curScene)curSc
   V.dot.blur();x.focus({preventScroll:true});t0=performance.now();raf=requestAnimationFrame(frame)};
 const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   // первые 3 с стоит на старте, пока проявляется сцена; дальше идёт по кругу
-  const a=t<3?{x:PL.st[0],y:PL.st[1],f:'flip',k:'pre',p:0,gp:0}:at(t-3,PL),k=a.k,hy=a.y-42,still=k==='want'||k==='top'||k==='say'||k==='Rp'||k==='pre';
+  const a=t<3?{x:PL.st[0],y:PL.st[1],f:'flip',k:'pre',p:0,gp:0}:at(t-3,PL),k=a.k,hy=a.y-42,still=a.pause||k==='pre';
   const bob=!still&&!RM?Math.abs(Math.sin(t*(k==='Rs'||k==='hes'?3.5:6)))*2:0;o.hero.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);
   // внизу головы хвалят — улыбка растёт; потом какое-то время живёт довольный
-  const rs=k==='Rs'?C(a.gp*1.15):k==='Rp'||(k==='live'&&(a.last||a.f==='res'))?1:-1,fk=rs>=0?'res'+Math.round(rs*20):a.f;
+  const rs=k==='Rs'?C(a.gp*2.6+.15):k==='Rp'||(k==='live'&&(a.last||a.f==='res'))?1:-1,fk=rs>=0?'res'+Math.round(rs*20):a.f;
   if(o.face._k!==fk){o.face.innerHTML=rs>=0?resFace(Math.round(rs*20)/20):FC[a.f];o.face._k=fk}
   // реплики героя
   Object.entries(o.SAY).forEach(([kk,bs])=>bs.forEach((b,i)=>{let v=kk===k;if(v&&bs.length>1)v=Math.min(bs.length-1,Math.floor(a.gp*bs.length))===i;if(kk==='ret')v=v&&a.gp<.5;b.setAttribute('opacity',v?1:0)}));
   o.say.setAttribute('transform',`translate(${Math.max(Y.x0+Y.bw/2,Math.min(Y.x0+Y.W-Y.bw/2,a.x)).toFixed(1)} ${(hy-bob).toFixed(1)})`);
-  const s=C((Y.bot-a.y)/(Y.bot-Y.top)),ph=RM||(t%.5)<.25?1:.2,bl=k==='R'||k==='say'||k==='sad';
+  const s=C((Y.bot-a.y)/(Y.bot-Y.top)),ph=RM||(t%.5)<.25?1:.2,bl=k==='R'||k==='sad';
   // чёрный зубик — у т.Б; красный — на спуске к т.А, пока огрызается и грустно бредёт; «лошара» мигают с ним в такт, потом просто висят
   o.BD.setAttribute('opacity',k==='top'||k==='ret'?ph:0);o.BR.setAttribute('opacity',bl?ph:0);
   const mk=k==='R'?a.gp*2.5:bl||k==='Rs'||k==='Rp'?1:k==='live'&&a.last?1-a.p*1.5:0;o.MOCK.forEach((b,i)=>b.setAttribute('opacity',mk-i*.12>0?(bl?ph:1):0));
