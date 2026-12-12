@@ -393,44 +393,16 @@ body.focus .allw{display:none}
 .uwh{margin:0 44px 2px 0;font:700 20px/1.2 Inter,system-ui,sans-serif}.uwsub{margin:0 0 8px;color:var(--mute);font-size:14px}
 .uwf{display:block;width:100%;height:auto}.uwf path{stroke:var(--ink);stroke-width:2.5;fill:var(--tooth,#fff)}.uwf .fl{fill:#e46aa2;stroke:none;opacity:.75}
 .uwf text{font:600 15px Inter,system-ui,sans-serif;fill:var(--mute);text-anchor:middle}.uwf .gum{stroke:var(--ink);stroke-width:2;opacity:.4}
-.uwg{display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1.25fr);grid-template-areas:"mk hero b" "mk hero a";gap:14px 16px;margin-top:12px;align-items:start}
-.uwmk{grid-area:mk;min-height:240px;padding:10px 12px;border:2px solid var(--ink);border-radius:12px}
-.uwmk h4{margin:0 0 6px;font:700 15px Inter,system-ui,sans-serif}.uwmk p{margin:0;color:var(--mute);font-size:14px}
-.uwhero{grid-area:hero;display:grid;justify-items:center;gap:10px;align-self:center}
-.uwhero svg{width:92px;height:auto}.uwhero svg *{stroke:var(--ink);stroke-width:2.5;fill:none;stroke-linecap:round}
-.uwpath{min-height:44px;padding:8px 14px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase;cursor:pointer}
-.uwpath.up{transform:rotate(-12deg)}.uwpath.dn{transform:rotate(12deg)}.uwpath[aria-pressed="true"]{background:#9FE1CB}.uwpath.dn[aria-pressed="true"]{background:#f3c9c4}
-.uwb{grid-area:b}.uwa{grid-area:a}
-.uwpt{margin:0 0 6px;font:700 17px Inter,system-ui,sans-serif}.uwpt span{font-weight:400}
-.uwcloud{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"w1 w2" "c c" "w3 w4";align-items:center;justify-items:center;gap:2px 8px;margin:0 0 10px;padding:10px 8px;border:2px solid var(--ink);border-radius:14px;background:var(--bub,#fff)}
-.uwcloud span{max-width:100%;overflow-wrap:anywhere;font:600 13px/1.2 Inter,system-ui,sans-serif;text-align:center;color:var(--mute)}.uwcloud .c{grid-area:c;padding:4px 0;font:800 24px/1.1 Inter,system-ui,sans-serif;color:var(--ink)}
-.uwcloud .w1{grid-area:w1;font-size:16px}.uwcloud .w2{grid-area:w2;font-size:16px}.uwcloud .w3{grid-area:w3;font-size:15px}.uwcloud .w4{grid-area:w4;font-size:14px}.uwcloud .w5{grid-area:w5}.uwcloud .w6{grid-area:w6}
-.uwcloud.cb .c{color:#1D9E75}.uwcloud.ca .c{color:#d2452f}
-@media(max-width:700px){.uwcloud{gap:4px;padding:10px 4px}.uwcloud span,.uwcloud .w1,.uwcloud .w2,.uwcloud .w3,.uwcloud .w4{font-size:12.5px;overflow-wrap:normal}.uwcloud .c{font-size:22px}}
-.uwcl{margin:4px 0 2px;font:700 12px Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
-.uwcr{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:end}
-.uwm{position:relative;display:grid;justify-items:center;width:76px;padding-top:46px}
-.uwm svg{width:22px;height:auto}.uwm svg *{stroke:var(--c);stroke-width:3;fill:none;stroke-linecap:round}.uwm.dim{opacity:.55}
-.uwm b{font:600 11px/1.2 Inter,system-ui,sans-serif;text-align:center;color:var(--mute)}
-.uwm q{position:absolute;left:50%;top:0;box-sizing:border-box;width:100px;max-height:42px;overflow:hidden;margin-left:-50px;padding:3px 6px;border:1.5px solid var(--ink);border-radius:9px;background:var(--bub,#fff);font-size:11px;line-height:1.25;text-align:center;quotes:none;opacity:0;transition:opacity .5s}
-.uwm q.on{opacity:1}
-@media(max-width:700px){.uwg{grid-template-columns:minmax(0,1fr);grid-template-areas:"b" "hero" "a" "mk"}.uwhero{grid-auto-flow:column;align-items:center}.uwhero svg{width:60px}.uwmk{min-height:0}.uwp{padding:14px 12px 16px}}
+.uwsc{display:block;width:100%;height:auto;margin-top:8px}
+.uwsc .w{font:12px Inter,system-ui,sans-serif;fill:#55554f}.uwsc .bw{font:700 18px Inter,system-ui,sans-serif}.uwsc .big{font:400 26px Inter,system-ui,sans-serif;fill:#222}.uwsc .bub{font:13px Inter,system-ui,sans-serif}
+@media(max-width:700px){.uwp{padding:14px 12px 16px}}
 </style>
 <button class="uwdot" id="uwdot" type="button" aria-label="Универсальная женщина"></button>
 <div class="uw" id="uw" hidden role="dialog" aria-modal="true" aria-labelledby="uwh"><div class="uwp">
   <button class="uwx" type="button" aria-label="Закрыть">×</button>
   <h3 class="uwh" id="uwh">Универсальная женщина</h3><p class="uwsub"></p>
   <svg class="uwf" role="img"></svg>
-  <div class="uwg">
-    <section class="uwmk" aria-live="polite"><h4>Маркеры пути</h4><p>Выберите путь: героя или лоха.</p></section>
-    <div class="uwhero">
-      <button class="uwpath up" type="button" data-w="b" aria-pressed="false">Путь героя</button>
-      <svg viewBox="0 0 40 84" aria-hidden="true"><circle cx="20" cy="14" r="12"/><path d="M15 12v.5M25 12v.5M14 18q6 5 12 0M20 26V77M9 50H31M7 77H33"/></svg>
-      <button class="uwpath dn" type="button" data-w="a" aria-pressed="false">Путь лоха</button>
-    </div>
-    <section class="uwb"><p class="uwpt">т. Б: <span>облако слов</span></p><div class="uwcloud cb"></div><p class="uwcl">Все СП + ОЧЛ</p><div class="uwcr"></div></section>
-    <section class="uwa"><p class="uwpt">т. А: <span>облако слов</span></p><div class="uwcloud ca"></div><p class="uwcl">Все АЖ</p><div class="uwcr"></div></section>
-  </div>
+  <svg class="uwsc" viewBox="0 0 680 556" role="img" aria-label="Героиня по кругу идёт к точке Б и скатывается в точку А; головы близких добреют у А и грустят у Б"></svg>
 </div></div>
 <script src="portret.js"></script>
 <script>
@@ -1819,58 +1791,97 @@ addEventListener('hashchange',openHashP);
 (()=>{
 // первое слово — в центре, крупно; остальные четыре — вокруг (по убыванию частоты)
 const UW_B=['охуенная','счастливая','всемогущая','целостная','уверенная'],UW_A=['никчёмная','беспомощная','некрасивая','несчастная','тревожная'];
-const FULL=10; // калибровок по зубу у всех женщин — зуб заполнен
-// роли, которые можно показывать: только они попадают в подписи толпы (имена и ники из таблицы на сайт не идут)
-const ROLES=['бывший муж','мама','папа','батя','отец','муж','свекровь','свекор','сестра','брат','бабушка','дедушка','тетя','дядя','начальник','начальница','сын','сыновья','дочь','мужики','мужчины','женщины','подруги','коллеги','одноклассники','учительница','врач'];
-const roleIn=s=>{const t=String(s||'').toLowerCase().replace(/ё/g,'е'),out=[];ROLES.forEach(r=>{if(t.includes(r)&&!out.some(o=>o.includes(r)))out.push(r)});return out};
-const ok=s=>s&&!/^уточнить/i.test(s.trim());
-const head=s=>String(s||'').split(/[(:;—]/)[0].replace(/\s+/g,' ').trim().replace(/[,.]$/,'').slice(0,48);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const box=$('#uw'),dot=$('#uwdot');
+const FULL=10; // предварительных портретов по зубу у всех женщин — зуб заполнен
+const box=$('#uw'),dot=$('#uwdot'),SC=box.querySelector('.uwsc');
 $('#arena').append(dot);
-const women=()=>{const ppl=DATA.people||[],f=new Set();ppl.forEach((p,i)=>{if(p.g==='f')f.add(i)});return f};
+const women=()=>{const f=new Set();(DATA.people||[]).forEach(p=>{if(p.g==='f')f.add(p.n)});return f};
 const formula=cnt=>{let s=`<line class="gum" x1="4" x2="${TW-4}" y1="30" y2="30"/><line class="gum" x1="4" x2="${TW-4}" y1="234" y2="234"/>`;
   const one=(f,X,y0,low)=>{const w=WD[f%10],k=Math.min(cnt[f]||0,FULL),h=H*k/FULL,id='uwc'+f,tr=`translate(${X},${y0})${low?' scale(1,-1)':''}`;
-    // заливка от кончика коронки к десне
-    const ry=low?y0-H:y0+H-h;
+    const ry=low?y0-H:y0+H-h; // заливка от кончика коронки к десне
     return `<clipPath id="${id}"><path transform="${tr}" d="${shape(f%10,w)}"/></clipPath><path transform="${tr}" d="${shape(f%10,w)}"/>`+
       (h?`<rect class="fl" clip-path="url(#${id})" x="${X}" y="${ry}" width="${w}" height="${h}"/>`:'')+
       `<text x="${X+w/2}" y="${low?y0+26:y0-8}">${f}</text>`+(cnt[f]?`<text x="${X+w/2}" y="${low?y0-H-10:y0+H+20}" style="font-size:13px">${Math.min(cnt[f],FULL)}/${FULL}</text>`:'')};
   s+=UP.map((f,i)=>one(f,xs[i],30,0)).join('')+LO.map((f,i)=>one(f,xs[i],234,1)).join('');return s};
-const fig=c=>`<svg viewBox="0 0 40 84" aria-hidden="true" style="--c:${c}"><circle cx="20" cy="14" r="11"/><path d="M20 26V77M9 50H31M7 77H33"/></svg>`;
-const crowd=(el,list,dim)=>{el.innerHTML=list.map(m=>`<div class="uwm${dim?' dim':''}" style="--c:${m.c}">${''}<q></q>${fig(m.c)}<b>${esc(m.r)}</b></div>`).join('')||'<p class="uwsub">пока пусто — добавится</p>';
-  [...el.children].forEach((d,i)=>{d._ph=list[i]?.ph||[]})};
-let timer=0;
-const talk=()=>{const ms=[...box.querySelectorAll('.uwm')].filter(m=>m._ph.length);if(!ms.length)return;
-  const m=ms[Math.random()*ms.length|0],q=m.querySelector('q');box.querySelectorAll('.uwm q.on').forEach(x=>x.classList.remove('on'));
-  q.textContent=m._ph[Math.random()*m._ph.length|0];q.classList.add('on')};
-const open=()=>{const W=women(),cnt={};let tot=0;
-  (DATA.prog||[]).forEach(([w,t,,cl])=>{if(W.has(w)&&/^[1-4][1-8]$/.test(t)&&cl>0){cnt[t]=(cnt[t]||0)+cl;tot+=Math.min(cl,FULL)}});
-  const done=Object.values(cnt).reduce((a,v)=>a+Math.min(v,FULL),0);
-  box.querySelector('.uwsub').textContent=`Собирательный образ всех участниц. Исследовано ${done} из ${32*FULL} калибровок: зуб заполняется, когда по нему ${FULL} калибровок.`;
-  const F=box.querySelector('.uwf');F.setAttribute('viewBox',`0 0 ${TW} 266`);F.setAttribute('aria-label',`Зубная формула: исследовано ${done} из ${32*FULL}`);F.innerHTML=formula(cnt);
-  const cards=(DATA.cards||[]).filter(c=>W.has(c[0])),fx=c=>c[2]||[];
-  // облака т.А / т.Б: смыслы, которые чаще всего пишут женщины в диагностике («самое страшное» / «самое охуенное с зубом»), 129 ответов; пять самых частых смыслов, похожие слиты
-  const cloud=(sel,w)=>{box.querySelector(sel).innerHTML=w.map((x,i)=>`<span class="${i?'w'+i:'c'}">${esc(x)}</span>`).join('')};
-  cloud(".uwcloud.cb",UW_B);cloud(".uwcloud.ca",UW_A);
-  // СП: роли из «Коммуникаций» участниц (с их фразами) + из «все_СП»; ОЧЛ — одна фигурка со своей фразой
-  const sp={};const addR=(r,ph,c)=>{(sp[r]=sp[r]||{r,c,ph:[]});if(ph)sp[r].ph.push(ph)};
-  (DATA.comm||[]).filter(c=>W.has(c[0])).forEach(c=>roleIn(c[1]).forEach(r=>addR(r,head(c[3])||'',/мама|сестра|свекровь|тет|бабушк|дочь|женщин|подруг|начальниц/.test(r)?'#e46aa2':'#4a86e8')));
-  cards.forEach(c=>roleIn(fx(c)[3]).forEach(r=>addR(r,'',/мама|сестра|свекровь|тет|бабушк|дочь|женщин|подруг/.test(r)?'#e46aa2':'#4a86e8')));
-  const spL=Object.values(sp).slice(0,12),och=cards.map(c=>fx(c)[5]).filter(ok).map(s=>head(s.replace(/^[^—]*%[^—]*—\s*/,'')));
-  if(och.length)spL.push({r:'ОЧЛ',c:'#8a7fd0',ph:och});
-  crowd(box.querySelector('.uwb .uwcr'),spL,false);
-  const aj={};cards.forEach(c=>roleIn(fx(c)[4]).concat(roleIn(fx(c)[0])).forEach(r=>{aj[r]=aj[r]||{r,c:'#9aa3b5',ph:[]}}));
-  const rx=(DATA.react||[]).filter(s=>s.length<60&&!/@/.test(s));Object.values(aj).forEach(m=>{for(let i=0;i<4&&rx.length;i++)m.ph.push(rx[Math.random()*rx.length|0])});
-  crowd(box.querySelector('.uwa .uwcr'),Object.values(aj).slice(0,12),true);
-  box.hidden=false;box.querySelector('.uwx').focus();clearInterval(timer);talk();timer=setInterval(talk,2600)};
-const close=()=>{box.hidden=true;clearInterval(timer);dot.focus()};
+
+/* Сцена (вариант «хор», утверждён владельцем 2026-12-12). Героиня ходит по часовой петле: 9 — старт, 12 — т.Б, 6 — т.А.
+   10–12: пятёрка т.Б подбадривает («ну наконец-то, ещё чуть-чуть»); 11:30–12:30 мигает чёрный зубик в красной обводке;
+   4–6: мигает красный зубик в чёрной обводке, пятёрка стебётся («лошара»). Головы — спутники участниц из companions.json
+   (розовая — женщина, синяя — мужчина), без тел и подписей; у т.А улыбаются и говорят kind, на подъёме к т.Б грустят и говорят scold. */
+const NS='http://www.w3.org/2000/svg',PK='#e46aa2',BL='#4a86e8',SK='#f6d55c',INK='#2b2b33',RD='#d64545',GR='#2f8a4f',LOOP=24;
+const el=(p,t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const L=(a,b,t)=>a+(b-a)*t,C=v=>Math.max(0,Math.min(1,v)),fade=p=>C(Math.min(p,1-p)*8),blink=t=>Math.sin(t*12)>0?1:.2;
+const ST='stroke="#2b2b33" stroke-width="1.8" fill="none" stroke-linecap="round"';
+const TOOTH='<path d="M-5 -5q2.5-2.5 5 0q2.5-2.5 5 0q1 4-1 7l-1 5q-1 2-2-1l-1-3q-.5-1-1 0l-1 3q-1 3-2 1l-1-5q-2-3-1-7z" fill="#fff"/>';
+const FC={
+ grin:`<circle cx="-4" cy="-3" r="1.6" fill="#2b2b33"/><circle cx="4" cy="-3" r="1.6" fill="#2b2b33"/><path d="M-6 3q6 7 12 0z" fill="#2b2b33"/>`,
+ cool:`<rect x="-11" y="-6" width="9" height="6" rx="2" fill="#111"/><rect x="2" y="-6" width="9" height="6" rx="2" fill="#111"/><line x1="-2" y1="-4" x2="2" y2="-4" stroke="#111" stroke-width="1.5"/><path d="M-5 5q5 4 10 0" ${ST}/>`,
+ crazy:`<circle cx="-5" cy="-3" r="1.6" fill="#2b2b33"/><circle cx="5" cy="-4" r="3.5" fill="#fff" stroke="#2b2b33"/><circle cx="5" cy="-4" r="1.5" fill="#2b2b33"/><path d="M-6 3q6 5 12 0" ${ST}/><path d="M0 5q2 7 5 2z" fill="#e0607e"/>`,
+ rage:`<path d="M-9 -8l6 3M3 -5l6 -3" ${ST}/><rect x="-8" y="2" width="16" height="6" rx="1.5" fill="#111"/>`,
+ cry:`<path d="M-8 -3q3 -2 6 0M2 -3q3 -2 6 0" ${ST}/><path d="M-7 -1v10M7 -1v10" stroke="#5aaeea" stroke-width="2.4"/><path d="M-4 6q4 -4 8 0" ${ST}/>`,
+ angel:`<path d="M-7 -2q3 -3 6 0M1 -2q3 -3 6 0" ${ST}/><path d="M-5 4q5 4 10 0" ${ST}/>`,
+ flip:`<circle cx="-5" cy="3" r="1.8" fill="#2b2b33"/><circle cx="5" cy="3" r="1.8" fill="#2b2b33"/><path d="M-5 -5q5 -3 10 0" ${ST}/>`,
+ think:`<circle cx="-5" cy="-2" r="1.8" fill="#2b2b33"/><circle cx="5" cy="-3" r="1.8" fill="#2b2b33"/><path d="M2 -9l7 -2" ${ST}/><path d="M-5 6l9 -2" ${ST}/>`,
+ conf:`<circle cx="-5" cy="-2" r="1.8" fill="#2b2b33"/><circle cx="5" cy="-2" r="1.8" fill="#2b2b33"/><path d="M-6 7q6 -4 12 0" ${ST}/>`,
+ sad:`<path d="M-9 -7l6 -2M3 -9l6 2" ${ST}/><path d="M-8 -1q3 2 6 0M2 -1q3 2 6 0" ${ST}/><path d="M-9 2q-2 4 0 6q2 -2 0 -6" fill="#7cc0f0"/><path d="M-6 9q6 -6 12 0" ${ST}/>`};
+const P=[[100,270],[170,206],[270,180],[370,194],[440,250],[440,320],[370,362],[260,372],[160,366],[100,330]];
+const path=u=>{const n=P.length,f=u*n,i=Math.floor(f)%n,t=f-Math.floor(f),p0=P[(i-1+n)%n],p1=P[i],p2=P[(i+1)%n],p3=P[(i+2)%n];
+  const c=(a,b,c2,d)=>.5*(2*b+(-a+c2)*t+(2*a-5*b+4*c2-d)*t*t+(-a+3*b-3*c2+d)*t*t*t);return [c(p0[0],p1[0],p2[0],p3[0]),c(p0[1],p1[1],p2[1],p3[1])]};
+const near=y=>C((372-y)/(372-180));
+const hour=(x,y)=>{let a=Math.atan2(x-270,-(y-276))*180/Math.PI;if(a<0)a+=360;return a/30};
+const phase=u=>u<.1?'flip':u<.3?'cool':u<.45?'think':u<.62?'conf':u<.82?'sad':'flip';
+const SLOT=[[250,294],[585,274],[95,479],[575,440],[110,150]];
+const words=(x,y,w,ws,col)=>{el(SC,'rect',{x,y,width:w,height:62,rx:9,fill:'#fff',stroke:INK,'stroke-width':1.3});
+  [[ws[1],.27,17],[ws[2],.73,17],[ws[3],.27,55],[ws[4],.73,55]].forEach(a=>{el(SC,'text',{x:x+w*a[1],y:y+a[2],'text-anchor':'middle',class:'w'}).textContent=a[0]});
+  el(SC,'text',{x:x+w/2,y:y+37,'text-anchor':'middle',class:'bw',fill:col}).textContent=ws[0]};
+const stick=(x,y,face,r,col)=>{const g=el(SC,'g',{transform:`translate(${x} ${y})`}),st={stroke:INK,'stroke-width':2.2,'stroke-linecap':'round'};
+  el(g,'line',{x1:0,y1:r,x2:0,y2:r+26,...st});el(g,'line',{x1:-8,y1:r+10,x2:8,y2:r+10,...st});el(g,'line',{x1:-7,y1:r+26,x2:7,y2:r+26,...st});
+  el(g,'circle',{r,fill:col||SK});el(g,'g',{transform:`scale(${r/15})`}).innerHTML=FC[face];return g};
+const badge=(p,dark)=>{const g=el(p,'g',{opacity:0,transform:'translate(22 22)'});el(g,'circle',{r:10,fill:dark?'#1c1c1c':RD,stroke:dark?RD:'#111','stroke-width':2.4});el(g,'g',{}).innerHTML=TOOTH;return g};
+const bub=(x,y,txt,tail,col)=>{col=col||INK;const g=el(SC,'g',{opacity:0}),w=txt.length*7.2+18;
+  el(g,'rect',{x:x-w/2,y:y-14,width:w,height:28,rx:12,fill:'#fff',stroke:col,'stroke-width':1.5});
+  if(tail){el(g,'path',{d:`M${x-6} ${y+13}L${tail[0]} ${tail[1]}L${x+6} ${y+13}`,fill:'#fff',stroke:col,'stroke-width':1.5});el(g,'rect',{x:x-6,y:y+11,width:12,height:3.5,fill:'#fff'})}
+  el(g,'text',{x,y:y+5,'text-anchor':'middle',class:'bub',fill:col}).textContent=txt;return g};
+let S=null,raf=0,t0=0;
+const build=heads=>{SC.innerHTML='';
+  words(380,8,260,UW_B,'#1D9E75');
+  ['grin','cool','crazy','rage','cry'].forEach((f,i)=>stick(170+i*38,104,f,15,f==='rage'?'#e0503c':SK));
+  el(SC,'text',{x:372,y:130,class:'big'}).textContent='точка Б';
+  el(SC,'ellipse',{cx:320,cy:424,rx:15,ry:4.5,fill:'none',stroke:'#7cc8f2','stroke-width':3});stick(320,444,'angel',16);
+  el(SC,'text',{x:345,y:472,class:'big'}).textContent='точка А';words(300,486,300,UW_A,'#d2452f');
+  const H=heads.slice(0,SLOT.length).map((a,i)=>{const [hx,hy]=SLOT[i],mom=a.g!=='m',g=el(SC,'g',{transform:`translate(${hx} ${hy})`}),st={stroke:INK,'stroke-width':2.4,'stroke-linecap':'round',fill:'none'};
+    el(g,'circle',{r:22,fill:SK,stroke:mom?PK:BL,'stroke-width':5});
+    const ey=[-8,8].map(x=>{el(g,'circle',{cx:x,cy:-2,r:6,fill:'#fff',stroke:INK,'stroke-width':1.4});return el(g,'circle',{cx:x,cy:-2,r:3,fill:INK})});
+    const br=[el(g,'line',{x1:-14,x2:-4,...st}),el(g,'line',{x1:4,x2:14,...st})],m=el(g,'path',st),tear=el(g,'path',{d:'M-15 4q-2 4 0 6q2 -2 0 -6',fill:'#7cc0f0',opacity:0});
+    const say=(txt,col)=>{if(!txt)return null;const w=txt.length*7.2+18;return bub(Math.min(Math.max(hx,w/2+8),672-w/2),hy-62,txt,[hx,hy-24],col)};
+    return {hx,hy,mom,ey,br,m,tear,k:say(a.kind,mom?PK:BL),s:say(a.scold,'#7a3b3b')}});
+  const mk=(tx,col)=>tx.map((w,i)=>bub(170+i*38,i%2?22:54,w,null,col));
+  const MOCK=mk(['лошара','ха-ха','лох!','лошара!','ну-ну']),CHEER=mk(['ну','наконец-то!','ещё чуть-чуть','ну наконец-то','чуть-чуть!'],GR);
+  const hg=el(SC,'g',{}),st={stroke:INK,'stroke-width':2.6,'stroke-linecap':'round',fill:'none'};
+  el(hg,'line',{x1:0,y1:16,x2:0,y2:42,...st});el(hg,'line',{x1:-12,y1:27,x2:12,y2:27,...st});el(hg,'line',{x1:-9,y1:42,x2:9,y2:42,...st});el(hg,'circle',{r:16,fill:SK});
+  const face=el(hg,'g',{}),bd=badge(hg,1),brd=badge(hg,0);
+  return {H,MOCK,CHEER,hg,face,bd,brd}};
+const run=(A,on,p,t)=>A.forEach((b,i)=>{const v=on&&p>i*.15&&p<i*.15+.4;b.setAttribute('opacity',v?1:0);b.setAttribute('transform',v?`translate(0 ${Math.sin(t*5+i)*2})`:'')});
+const frame=n=>{if(box.hidden||!S){raf=0;return}const t=(n-t0)/1000,u=(t/LOOP)%1,[x,y]=path(u),s=near(y),hr=hour(x,y);
+  const D=hr>=11.5||hr<.5,R=hr>=4&&hr<6,U=hr>=10&&hr<12;
+  S.hg.setAttribute('transform',`translate(${x} ${y})`);const k=phase(u);if(S.face._k!==k){S.face.innerHTML=FC[k];S.face._k=k}
+  S.bd.setAttribute('opacity',D?blink(t):0);S.brd.setAttribute('opacity',R?blink(t):0);
+  const kind=hr>=6&&hr<9,scold=hr>=9&&hr<11.5;
+  S.H.forEach((h,i)=>{const an=Math.atan2(y-h.hy,x-h.hx);h.ey.forEach((p,j)=>{p.setAttribute('cx',(j?8:-8)+Math.cos(an)*2.6);p.setAttribute('cy',-2+Math.sin(an)*2.6)});
+    const o=h.mom?[-12,-9,-12,-15]:[-12,-14,-12,-8];
+    h.br[0].setAttribute('y1',L(o[0],o[1],s));h.br[0].setAttribute('y2',L(o[2],o[3],s));h.br[1].setAttribute('y1',L(o[2],o[3],s));h.br[1].setAttribute('y2',L(o[0],o[1],s));
+    h.m.setAttribute('d',`M-8 11Q0 ${L(20,4,s)} 8 11`);h.tear.setAttribute('opacity',h.mom?C((s-.55)*3):0);
+    const d=i*.08;if(h.k)h.k.setAttribute('opacity',kind?fade(C(((hr-6)/3-d)/(1-d))):0);if(h.s)h.s.setAttribute('opacity',scold?fade(C(((hr-9)/2.5-d)/(1-d))):0)});
+  run(S.MOCK,R,(hr-4)/2,t);run(S.CHEER,U,(hr-10)/2,t);raf=requestAnimationFrame(frame)};
+const open=()=>{const W=women(),heads=(typeof CMPN!=='undefined'?CMPN:[]).filter(a=>W.has(a.who)),cnt={};
+  // зуб заливается на 1/10 за каждый предварительный портрет участницы (спутник с номером зуба)
+  heads.forEach(a=>{if(/^[1-4][1-8]$/.test(a.tooth||''))cnt[a.tooth]=(cnt[a.tooth]||0)+1});
+  const done=Object.values(cnt).reduce((a,v)=>a+v,0);
+  box.querySelector('.uwsub').textContent=`Собирательный образ всех участниц. Предварительных портретов зуба: ${done}. Каждый заливает свой зуб на 1/${FULL}.`;
+  const F=box.querySelector('.uwf');F.setAttribute('viewBox',`0 0 ${TW} 266`);F.setAttribute('aria-label',`Зубная формула: предварительных портретов ${done}`);F.innerHTML=formula(cnt);
+  S=build(heads);box.hidden=false;box.querySelector('.uwx').focus();t0=performance.now();if(!raf)raf=requestAnimationFrame(frame)};
+const close=()=>{box.hidden=true;dot.focus()};
 dot.addEventListener('click',open);box.querySelector('.uwx').addEventListener('click',close);
 box.addEventListener('click',e=>{if(e.target===box)close()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)close()});
-const MK={b:['Путь героя','Маркеры появятся позже: что она делает и говорит, когда идёт в т. Б, и как на это реагируют СП и ОЧЛ.'],
-  a:['Путь лоха','Маркеры появятся позже: что она делает и говорит, когда идёт в т. А, и как на это реагируют АЖ.']};
-box.querySelectorAll('.uwpath').forEach(b=>b.addEventListener('click',()=>{const w=b.dataset.w;box.querySelectorAll('.uwpath').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-  const mk=box.querySelector('.uwmk');mk.querySelector('h4').textContent='Маркеры пути — '+MK[w][0].toLowerCase();mk.querySelector('p').textContent=MK[w][1]}));
 })();
 }
 /* «Статистика»: читаем файлы сайта расписания; если не загрузились, кнопки нет */
