@@ -385,7 +385,7 @@ body.focus .allw{display:none}
 <style>
 .uwdot{position:absolute;left:9%;top:92px;z-index:3;width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer}
 .uwdot::before{content:'';position:absolute;left:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#e46aa2;opacity:.18;transition:opacity .3s}
-.uwdot:hover::before,.uwdot:focus-visible::before{opacity:.7}
+.uwdot.m{left:auto;right:9%}.uwdot.m::before{background:#4a86e8}.uwdot:hover::before,.uwdot:focus-visible::before{opacity:.7}
 body.uwon .uwdot{display:none}body.uwon .arena>.p.old{opacity:0!important;transition:opacity 1.2s}
 /* сцена — одна SVG-картинка: вписывается в площадку по центру, пропорции как в эскизе */
 .uwl{position:absolute;inset:0;z-index:150;pointer-events:none}
@@ -398,7 +398,7 @@ body.uwon .uwdot{display:none}body.uwon .arena>.p.old{opacity:0!important;transi
 .uwbar .back{min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
 .uwbar .back:hover{background:var(--accs)}
 </style>
-<button class="uwdot" id="uwdot" type="button" aria-label="Универсальная женщина"></button>
+<button class="uwdot" id="uwdot" type="button" aria-label="Универсальная женщина"></button><button class="uwdot m" id="uwdotm" type="button" aria-label="Универсальный мужчина"></button>
 <script src="portret.js"></script>
 <script>
 {
@@ -492,7 +492,7 @@ let P=[],act=[],old=[],bot=null,DATA=DEMO,sel=null;
    Это режим показа, а не защита: data/live.json открыт всем. */
 let member=false;try{member=sessionStorage.getItem('psyMember')==='1'}catch(e){}
 document.body.classList.toggle('guest',!member);
-/* Ссылка на героиню (live.psyteeth.ru/girl → /#girl): гость видит площадку и героиню, карточки людей ему по-прежнему закрыты.
+/* Ссылка на героиню (live.psyteeth.ru/girl → /#girl, героя — /boy → /#boy): гость видит площадку и героиню, карточки людей ему по-прежнему закрыты.
    Розовая точка героини — пасхалка: еле заметна, видна всем. */
 const asButton=el=>{el.tabIndex=0;el.setAttribute('role','button')};
 const letIn=()=>{if(member)return;member=true;try{sessionStorage.setItem('psyMember','1')}catch(e){}
@@ -1767,7 +1767,7 @@ const start=d=>{DATA=d;
   const upd=d.updated?new Date(d.updated).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'}):null;
   $('#cnt').textContent=d.demo?'Демо: живые данные не загрузились':`Активных участников: ${act.length}`;
   toneTeeth();info();requestAnimationFrame(tick);
-  kick(1200);openHashP();if(location.hash==='#girl'&&window.uwOpen)setTimeout(window.uwOpen,600);
+  kick(1200);openHashP();if(/^#(girl|boy)$/.test(location.hash)&&window.uwOpen){const h=location.hash;setTimeout(()=>window.uwOpen(h),600)}
 };
 fetch('data/live.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>d.people&&d.people.length?d:DEMO).catch(()=>DEMO).then(start);
 
@@ -1792,9 +1792,16 @@ addEventListener('hashchange',openHashP);
    Головы — спутники участниц из companions.json (розовая — женщина, синяя — мужчина), без тел и подписей.
    Фигуры — те же, что гуляют по площадке (FACE). Общая формула сверху: зуб +1/10 за каждый предварительный портрет. */
 (()=>{
-const UW_B=['охуенная','счастливая','всемогущая','целостная','уверенная'],UW_A=['никчёмная','беспомощная','некрасивая','несчастная','тревожная'];
 const FULL=10,PK='#e46aa2',BL='#4a86e8',SK='#f6d55c',INK='#2b2b33',RD='#d64545',GR='#2f8a4f',NS='http://www.w3.org/2000/svg';
-const dot=$('#uwdot');A.append(dot);
+/* Два варианта на одном коде: универсальная женщина (розовая точка слева, /girl) и универсальный мужчина (голубая справа, /boy).
+   Внизу — спутники участников этого пола из companions.json; у мужчины сейчас один (Батя по 43-му зубу). */
+const VAR={
+  girl:{g:'f',col:PK,hash:'#girl',dot:$('#uwdot'),ev:'универсальная женщина',
+    B:['охуенная','счастливая','всемогущая','целостная','уверенная'],A:['никчёмная','беспомощная','некрасивая','несчастная','тревожная']},
+  boy:{g:'m',col:BL,hash:'#boy',dot:$('#uwdotm'),ev:'универсальный мужчина',
+    B:['охуенный','счастливый','всемогущий','целостный','уверенный'],A:['никчёмный','беспомощный','некрасивый','несчастный','тревожный']}};
+Object.values(VAR).forEach(v=>A.append(v.dot));
+let V=VAR.girl;
 const ce=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
 const el=(p,t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
 const Lr=(a,b,k)=>a+(b-a)*k,C=v=>Math.max(0,Math.min(1,v)),ez=k=>k*k*(3-2*k);
@@ -1804,7 +1811,7 @@ const leave=()=>act.forEach(p=>{if(p._uw)return;p._uw=1;saved.push({p,lock:p.loc
 const fillTeeth=cnt=>document.querySelectorAll('#teeth .tooth,#teethM .tooth').forEach(g=>{const k=Math.min(cnt[g.dataset.f]||0,FULL);if(!k)return;
   const p=g.querySelector('path'),w=p.getBBox().width,id='uwc'+Math.random().toString(36).slice(2),h=H*k/FULL;
   const f=document.createElementNS(NS,'g');f.setAttribute('class','uwfill');f.setAttribute('transform',p.getAttribute('transform'));
-  f.innerHTML=`<clipPath id="${id}"><path d="${p.getAttribute('d')}"/></clipPath><rect clip-path="url(#${id})" x="0" y="${H-h}" width="${w}" height="${h}" fill="${PK}"/>`;p.after(f)});
+  f.innerHTML=`<clipPath id="${id}"><path d="${p.getAttribute('d')}"/></clipPath><rect clip-path="url(#${id})" x="0" y="${H-h}" width="${w}" height="${h}" fill="${V.col}"/>`;p.after(f)});
 /* Сцена — одна SVG-картинка с постоянными пропорциями (как в эскизе): вписывается в площадку, не растягивается и не обрезается. */
 const ST='stroke="#2b2b33" stroke-width="1.8" fill="none" stroke-linecap="round"';
 const TOOTH='<path d="M-5 -5q2.5-2.5 5 0q2.5-2.5 5 0q1 4-1 7l-1 5q-1 2-2-1l-1-3q-.5-1-1 0l-1 3q-1 3-2 1l-1-5q-2-3-1-7z" fill="#fff"/>';
@@ -1846,27 +1853,27 @@ function build(sv,Y,heads){const o={Y};
     el(g,'rect',{x:x-w/2,y:top,width:w,height:h,rx:12,fill:'#fff',stroke:col,'stroke-width':1.5});
     if(tail)el(g,'rect',{x:x-5,y:down?top-.5:top+h-3,width:10,height:3.5,fill:'#fff'});
     lines.forEach((l,i)=>el(g,'text',{x,y:top+19+i*16,'text-anchor':'middle',class:'bub',fill:col}).textContent=l);return g};
-  o.bB=box(Y.bB,UW_B,'#1D9E75');o.lB=lab(Y.lB,'точка Б');
+  o.bB=box(Y.bB,V.B,'#1D9E75');o.lB=lab(Y.lB,'точка Б');
   o.crowd=el(sv,'g',{class:'uwfi'});const stl={stroke:INK,'stroke-width':2.2,'stroke-linecap':'round'};
   CROWD.forEach((e,i)=>{const [x,y]=Y.crowd(i),g=el(o.crowd,'g',{transform:`translate(${x} ${y})`});
     el(g,'line',{x1:0,y1:14,x2:0,y2:41,...stl});el(g,'line',{x1:-8,y1:25,x2:8,y2:25,...stl});el(g,'line',{x1:-7,y1:41,x2:7,y2:41,...stl});
     el(g,'text',{x:0,y:1,'text-anchor':'middle','dominant-baseline':'central',class:'em'}).textContent=e});
   const cb=(tx,col)=>tx.map((w,i)=>{const [x,y]=Y.crowd(i);return bub(x,y-(i%2?64:32),w,col)});o.MOCK=cb(MOCK);o.CHEER=cb(CHEER,GR);
-  o.lA=lab(Y.lA,'точка А');o.bA=box(Y.bA,UW_A,'#d2452f');
-  const mw=Y.hx[1]-Y.hx[0]-10;
-  o.H=heads.map((c,i)=>{const x=Y.hx[i],y=Y.hy,mom=c.g!=='m',g=el(sv,'g',{transform:`translate(${x} ${y})`,class:'uwfi'}),st={stroke:INK,'stroke-width':2.4,'stroke-linecap':'round',fill:'none'};
+  o.lA=lab(Y.lA,'точка А');o.bA=box(Y.bA,V.A,'#d2452f');
+  const one=heads.length===1,mw=one?2*(Y.hx[1]-Y.hx[0])-10:Y.hx[1]-Y.hx[0]-10;
+  o.H=heads.map((c,i)=>{const x=one?Y.hx[1]:Y.hx[i],y=Y.hy,mom=c.g!=='m',g=el(sv,'g',{transform:`translate(${x} ${y})`,class:'uwfi'}),st={stroke:INK,'stroke-width':2.4,'stroke-linecap':'round',fill:'none'};
     el(g,'circle',{r:22,fill:SK,stroke:mom?PK:BL,'stroke-width':5});const ey=[-8,8].map(ex=>{el(g,'circle',{cx:ex,cy:-2,r:6,fill:'#fff',stroke:INK,'stroke-width':1.4});return el(g,'circle',{cx:ex,cy:-2,r:3,fill:INK})});
     const br=[el(g,'line',{x1:-14,x2:-4,...st}),el(g,'line',{x1:4,x2:14,...st})],m=el(g,'path',st),tear=el(g,'path',{d:'M-15 4q-2 4 0 6q2 -2 0 -6',fill:'#7cc0f0',opacity:0});
     return {x,y,mom,ey,br,m,tear,g,K:c.kind?bub(x,y+36,c.kind,mom?PK:BL,[x,y+23],mw):null,S:c.scold?bub(x,y+36,c.scold,'#7a3b3b',[x,y+23],mw):null}});
   const g=el(sv,'g',{class:'uwfi'}),st={stroke:INK,'stroke-width':2.6,'stroke-linecap':'round',fill:'none'};
   el(g,'line',{x1:0,y1:16,x2:0,y2:42,...st});el(g,'line',{x1:-12,y1:27,x2:12,y2:27,...st});el(g,'line',{x1:-9,y1:42,x2:9,y2:42,...st});
-  el(g,'circle',{r:16,fill:SK,stroke:PK,'stroke-width':2.5});o.face=el(g,'g',{});
+  el(g,'circle',{r:16,fill:SK,stroke:V.col,'stroke-width':2.5});o.face=el(g,'g',{});
   const bd=dark=>{const q=el(g,'g',{opacity:0,transform:'translate(22 22)'});el(q,'circle',{r:10,fill:dark?'#1c1c1c':RD,stroke:dark?RD:'#111','stroke-width':2.4});el(q,'g',{}).innerHTML=TOOTH;return q};
   o.BD=bd(1);o.BR=bd(0);o.hero=g;return o}
-const open=()=>{if(on)return;if(focus)exitFocus();if(curScene)curScene.stop();clearTimeout(dirT);queue=[];scene=true;on=true;els=[];
-  document.body.classList.add('uwon');stat.ev('универсальная женщина');
+const open=v=>{if(on)return;V=v||VAR.girl;if(focus)exitFocus();if(curScene)curScene.stop();clearTimeout(dirT);queue=[];scene=true;on=true;els=[];
+  document.body.classList.add('uwon');stat.ev(V.ev);
   saved=[];leave();
-  const W=new Set((DATA.people||[]).filter(p=>p.g==='f').map(p=>p.n)),heads=(typeof CMPN!=='undefined'?CMPN:[]).filter(a=>W.has(a.who)).slice(0,3),cnt={};
+  const W=new Set((DATA.people||[]).filter(p=>p.g===V.g).map(p=>p.n)),heads=(typeof CMPN!=='undefined'?CMPN:[]).filter(a=>W.has(a.who)).slice(0,3),cnt={};
   heads.forEach(a=>{if(/^[1-4][1-8]$/.test(a.tooth||''))cnt[a.tooth]=(cnt[a.tooth]||0)+1});
   const L=ce('div','uwl');A.append(L);els.push(L);
   const bar=ce('div','uwbar');const x=ce('button','back','← все участники');x.type='button';x.onclick=close;bar.append(x);
@@ -1875,7 +1882,7 @@ const open=()=>{if(on)return;if(focus)exitFocus();if(curScene)curScene.stop();cl
   // появление: героиня, формула, т.Б с пятёркой, т.А, головы
   const order=[S.hero,S.lB,S.crowd,S.bB.g,S.lA,S.bA.g,...S.H.map(h=>h.g)];
   order.forEach((e,i)=>setTimeout(()=>on&&e.classList.add('on'),i?1200+i*350:400));setTimeout(()=>on&&fillTeeth(cnt),1000);
-  dot.blur();x.focus({preventScroll:true});t0=performance.now();raf=requestAnimationFrame(frame)};
+  V.dot.blur();x.focus({preventScroll:true});t0=performance.now();raf=requestAnimationFrame(frame)};
 const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y;
   // первые 3 с стоит на старте, пока проявляется сцена; дальше идёт по маршруту
   const a=t<3?{x:Y.st[0],y:Y.st[1],f:'flip',k:'',i:-1,p:0}:at(t-3,Y),slow=a.k==='Rs',hy=a.y-42;
@@ -1899,11 +1906,12 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y;
   raf=requestAnimationFrame(frame)};
 const close=()=>{if(!on)return;on=false;cancelAnimationFrame(raf);els.forEach(e=>e.remove());els=[];S=null;
   document.querySelectorAll('.uwfill').forEach(e=>e.remove());document.body.classList.remove('uwon');
-  if(location.hash==='#girl')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-  saved.forEach(({p,lock,sp})=>{delete p._uw;p.lock=lock;p.sp=sp;p.next=0;if(!lock){p.x=p.x<.5?-.05:1.05;target(p)}});saved=[];scene=false;kick(2500);dot.focus({preventScroll:true})};
-window.uwOpen=open;
-addEventListener('hashchange',()=>{if(location.hash==='#girl')open()});
-dot.addEventListener('click',()=>on?close():open());addEventListener('keydown',e=>{if(e.key==='Escape'&&on)close()});
+  if(/^#(girl|boy)$/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  saved.forEach(({p,lock,sp})=>{delete p._uw;p.lock=lock;p.sp=sp;p.next=0;if(!lock){p.x=p.x<.5?-.05:1.05;target(p)}});saved=[];scene=false;kick(2500);V.dot.focus({preventScroll:true})};
+const byHash=h=>h==='#boy'?VAR.boy:h==='#girl'?VAR.girl:null;
+window.uwOpen=h=>{const v=byHash(h);if(v)open(v)};
+addEventListener('hashchange',()=>{const v=byHash(location.hash);if(v)open(v)});
+Object.values(VAR).forEach(v=>v.dot.addEventListener('click',()=>on?close():open(v)));addEventListener('keydown',e=>{if(e.key==='Escape'&&on)close()});
 })();
 }
 /* «Статистика»: читаем файлы сайта расписания; если не загрузились, кнопки нет */
