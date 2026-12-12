@@ -1815,6 +1815,11 @@ const FC={
  scared:`<path d="M-9 -8l5 -1M9 -8l-5 -1" ${ST}/><circle cx="-5" cy="-2" r="3" fill="#fff" stroke="#2b2b33"/><circle cx="5" cy="-2" r="3" fill="#fff" stroke="#2b2b33"/><circle cx="-5" cy="-2" r="1.3" fill="#2b2b33"/><circle cx="5" cy="-2" r="1.3" fill="#2b2b33"/><ellipse cx="0" cy="7" rx="3" ry="2.5" fill="#2b2b33"/>`,
  conf:`<circle cx="-5" cy="-2" r="1.8" fill="#2b2b33"/><circle cx="5" cy="-2" r="1.8" fill="#2b2b33"/><path d="M-6 7q6 -4 12 0" ${ST}/>`,
  sad:`<path d="M-9 -7l6 -2M3 -9l6 2" ${ST}/><path d="M-8 -1q3 2 6 0M2 -1q3 2 6 0" ${ST}/><path d="M-9 2q-2 4 0 6q2 -2 0 -6" fill="#7cc0f0"/><path d="M-6 9q6 -6 12 0" ${ST}/>`};
+// внизу, пока головы говорят приятное, героиня ресурсируется: улыбка растёт от грусти до широкой (r: 0 → 1)
+const resFace=r=>{const y0=Lr(9,4,r).toFixed(1),c=Lr(-6,9,r).toFixed(1);return `<circle cx="-5" cy="-2" r="1.8" fill="#2b2b33"/><circle cx="5" cy="-2" r="1.8" fill="#2b2b33"/>`
+  +(r<.35?`<path d="M-9 2q-2 4 0 6q2 -2 0 -6" fill="#7cc0f0" opacity="${(1-r/.35).toFixed(2)}"/>`:'')
+  +(r>.55?`<circle cx="-9" cy="4" r="2.6" fill="#f29bb5" opacity="${((r-.55)*2).toFixed(2)}"/><circle cx="9" cy="4" r="2.6" fill="#f29bb5" opacity="${((r-.55)*2).toFixed(2)}"/>`:'')
+  +(r>.75?`<path d="M-7 ${y0}q7 ${c} 14 0z" fill="#2b2b33"/>`:`<path d="M-6 ${y0}q6 ${c} 12 0" ${ST}/>`)};
 const CROWD=['😁','😎','🤪','🤬','😭'],MOCK=['лошара','ха-ха','лох!','лошара!','ну-ну'],CHEER=['ну','наконец-то!','ещё чуть-чуть','ну наконец-то','чуть-чуть!'];
 // маршрут героини (ноги): up — к т.Б (пятёрка подбадривает, головы укоряют); D — у т.Б мигает чёрный зубик и отпугивает её;
 // R — у т.А мигает красный зубик, сверху «лошара»; Rs — медленно идёт над головами, они ласково говорят; Rp — постояла; U — снова вверх
@@ -1875,7 +1880,8 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y;
   // первые 3 с стоит на старте, пока проявляется сцена; дальше идёт по маршруту
   const a=t<3?{x:Y.st[0],y:Y.st[1],f:'flip',k:'',i:-1,p:0}:at(t-3,Y),slow=a.k==='Rs',hy=a.y-42;
   const bob=t>3&&a.k!=='Rp'&&!RM?Math.abs(Math.sin(t*(slow?3.5:6)))*2:0;o.hero.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);
-  if(o.face._k!==a.f){o.face.innerHTML=FC[a.f];o.face._k=a.f}
+  const rs=a.k==='Rs'||a.k==='Rp'?C((a.i-7+a.p)/2.3):-1,fk=rs>=0?'res'+Math.round(rs*20):a.f;
+  if(o.face._k!==fk){o.face.innerHTML=rs>=0?resFace(Math.round(rs*20)/20):FC[a.f];o.face._k=fk}
   const s=C((Y.bot-a.y)/(Y.bot-Y.top)),low=a.k==='R'||slow||a.k==='Rp',bl=a.k==='R'||a.i===7,ph=RM||(t%.5)<.25?1:.2;
   // чёрный зубик — у самой т.Б; красный — на подходе к т.А и первую половину пути внизу, «лошара» мигают с ним в такт, потом просто висят
   o.BD.setAttribute('opacity',a.k==='D'?ph:0);o.BR.setAttribute('opacity',bl?ph:0);
