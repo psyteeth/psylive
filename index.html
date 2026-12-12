@@ -1835,8 +1835,8 @@ const RT={st:[-175,406],seg:[['live','res',[-202,340]],['live','flip',[-175,303]
   ['hes','think',[-76,326]],['hes','think',[14,324]],['hes','think',[63,291]],['hes','think',[104,266]],['hes','think',[157,279]],['hes','conf',[182,311]],
   ['want','conf',3],['go','cool',[174,258]],['go','cool',[202,221]],['go','cool',[284,209]],['go','cool',[391,193]],['go','cool',[428,190]],
   ['top','scared',1.4],['ret','scared',[530,221]],['ret','conf',[629,258]],['dn','annoy',[694,324]],['R','mad',[715,398]],['R','mad',[661,440]],
-  ['R','mad',5.5],['sad','sad',[563,455]],['sad','sad',[440,426]],['sad','sad',[350,414]],
-  ['Rs','res',[233,410]],['Rs','res',[94,410]],['Rs','res',[-60,408]],['Rp','res',2.5],['live','res',[-175,406]]]};
+  ['R','mad',5.5],['sad','sad',[615,452]],
+  ['Rs','res',[540,446]],['Rs','res',[440,426]],['Rs','res',[350,414]],['Rs','res',[233,410]],['Rs','res',[94,410]],['Rs','res',[-60,408]],['Rp','res',2.5],['live','res',[-175,406]]]};
 const NAR=['🌈','🦄','✨','👑','⭐','🏆','💎'];
 const SPD={live:45,hes:34,go:40,ret:50,dn:45,R:40,sad:38,Rs:28};
 const SAY={want:['блин, так хочется быть такими же, как они'],top:['ой-ой-ой'],ret:['ой-ой-ой'],R:['капец, вы меня бесите','пошли нахер, уроды!','вы ещё пожалеете у меня','вы ещё у меня попляшете']};
@@ -1928,7 +1928,7 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
         h.m.setAttribute('d','M-9 14q2.25 -4 4.5 0q2.25 4 4.5 0q2.25 -4 4.5 0q2.25 4 4.5 0');h.tear.setAttribute('opacity',1)}
       else{h.br[0].setAttribute('y1',-18);h.br[0].setAttribute('y2',-5);h.br[1].setAttribute('y1',-5);h.br[1].setAttribute('y2',-18);
         h.m.setAttribute('d','M-9 7h18v8h-18zM-4.5 7v8M0 7v8M4.5 7v8');h.m.setAttribute('fill','#fff')}}
-    const kind=(k==='Rs'&&a.x<h.x+90)||k==='Rp'||(k==='live'&&a.last&&a.p<.5),scold=upP>i*.2&&!(k==='go'&&a.gp>.6);
+    const kind=(k==='Rs'&&a.x<h.x+260)||k==='Rp'||(k==='live'&&a.last&&a.p<.5),scold=upP>i*.2&&!(k==='go'&&a.gp>.6);
     if(h.K)h.K.setAttribute('opacity',kind?1:0);if(h.S)h.S.setAttribute('opacity',scold&&!kind?1:0)});
   { const tg=k==='Rs'||k==='Rp'?1:0,dt=Math.min(.1,t-(o.nT||t));o.nT=t;o.nI+=(tg-o.nI)*C(dt*(tg?2.5:.8));const I=o.nI;
     o.NP.forEach(q=>{if(I<.02){q.n.setAttribute('opacity',0);return}const f=(t*q.sp+q.ph)%1,y=hy-170+f*200,x=a.x+q.dx+Math.sin(t*1.3+q.ph*9)*10;
