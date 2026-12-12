@@ -1110,7 +1110,7 @@ const cardOf=p=>{const w=(DATA.people||[]).findIndex(x=>x.n===p.name),kt={};let 
   (DATA.cards||[]).forEach(([i,t,f])=>{if(i===w)kt[t]=f});(DATA.sums||[]).forEach(([i,s])=>{if(i===w)sum=Array.isArray(s)?s:[s]});return{kt,sum}};
 const cardOpen=new Set();
 /* Интенсивность: в скольких «день × тренер» месяца человек был на эфире (live.json: inten = {m, max, rows: [номер, [посещено по месяцам]]}).
-   Полоса — последний полный месяц, под ней предыдущие. */
+   Полоса — идущий месяц (inten.now, по записям в таблице месяца), под ней все месяцы; без inten.now — последний полный. */
 const INTL=[[20,'заглядывает'],[40,'ходит'],[60,'в ритме'],[80,'интенсив'],[101,'максималка']];
 /* «Зуб исследован на N%» (live.json: prog = [номер, зуб, элементов карточки 0–7, калибровок 0–49, 0 = новичок «после_диагностики», 1 = остальные]).
    7 элементов карточки + 49 калибровок = 56 шагов = 100%. Зуб заливается снизу: светлое — карточка, тёмное — калибровки. */
@@ -1248,11 +1248,14 @@ const newbRender=(p,box,kt,[,t,dg,cl])=>{const w=(DATA.people||[]).findIndex(x=>
   newbScene(p,kt[t]||[])};
 const intenRender=(p,box)=>{const I=DATA.inten;if(!I||!I.m||!I.m.length)return;
   const w=(DATA.people||[]).findIndex(x=>x.n===p.name),row=(I.rows||[]).find(r=>r[0]===w),v=row?row[1]:I.m.map(()=>0);
-  const pc=I.m.map((_,i)=>Math.round(100*v[i]/I.max[i])),L=pc.length-1,lv=v[L]?INTL.find(([t])=>pc[L]<t)[1]:'эфиров не было';
+  const pc=I.m.map((_,i)=>Math.round(100*v[i]/I.max[i])),L=pc.length-1,N=I.now;
+  // полоса — идущий месяц (записи на эфиры по таблице месяца), если он есть в данных; иначе последний полный
+  const nv=N&&N.max?(((N.rows||[]).find(r=>r[0]===w)||[])[1]||0):null,hp=nv===null?pc[L]:Math.round(100*nv/N.max),hm=nv===null?I.m[L]:N.m;
+  const lv=(nv===null?v[L]:nv)?INTL.find(([t])=>hp<t)[1]:(nv===null?'эфиров не было':'пока не записан(а)');
   const d=document.createElement('div');d.className='int';
   d.innerHTML='<p><b>Интенсивность:</b> <span class="iv"></span></p><div class="ibar" role="meter" aria-valuemin="0" aria-valuemax="100"><i></i></div>';
-  d.querySelector('.iv').textContent=`${pc[L]}% ${MIN3[I.m[L]]||I.m[L]} · ${lv}`;
-  const bar=d.querySelector('.ibar');bar.setAttribute('aria-valuenow',pc[L]);bar.setAttribute('aria-label','Интенсивность '+pc[L]+'%');bar.firstChild.style.left=pc[L]+'%';
+  d.querySelector('.iv').textContent=`${hp}% ${MIN3[hm]||hm} · ${lv}`;
+  const bar=d.querySelector('.ibar');bar.setAttribute('aria-valuenow',hp);bar.setAttribute('aria-label','Интенсивность '+hp+'%');bar.firstChild.style.left=hp+'%';
   intenNote(w,d,I,pc);box.append(d)};
 const MIN3={янв:'в январе',фев:'в феврале',мар:'в марте',апр:'в апреле',май:'в мае',июн:'в июне',июл:'в июле',авг:'в августе',сен:'в сентябре',окт:'в октябре',ноя:'в ноябре',дек:'в декабре'};
 /* Минуты (live.json: mins = {m: [месяцы inten + текущий], start, rows: [номер, [[эфиров, СР, сек по зубу, сек не по зубу, сек не определено], …]]}).
