@@ -1834,9 +1834,9 @@ const SEG=[[2.5,'flip','up'],[2.5,'cool','up'],[2.5,'think','up'],[1.3,'scared',
 const TOT=SEG.reduce((a,q)=>a+q[0],0);
 const LAY={
   d:{W:680,H:590,bB:[400,10,250],lB:[650,140,'end',26],crowd:i=>[170+i*38,114],hx:[95,235,375],hy:462,lA:[490,492,'start',22],bA:[470,504,190],
-     st:[140,300],pts:[[230,220],[330,192],[420,182],[425,180],[480,222],[505,300],[460,392],[300,405],[110,405],[110,405],[140,300]],top:180,bot:405,sc:[.75,1.15]},
+     st:[140,300],pts:[[230,220],[330,192],[420,182],[425,180],[480,222],[505,300],[460,392],[300,405],[110,405],[110,405],[140,300]],top:180,bot:405,sc:[.75,1.15],td:[390,210],tr:[525,368]},
   m:{W:400,H:590,bB:[160,8,232],lB:[392,102,'end',24],crowd:i=>[24+i*32,130],hx:[65,200,335],hy:410,lA:[12,562,'start',22],bA:[150,520,242],
-     st:[70,300],pts:[[130,262],[210,238],[300,230],[302,230],[345,258],[365,300],[330,350],[200,360],[40,360],[40,360],[70,300]],top:230,bot:360,sc:[.85,1]}};
+     st:[70,300],pts:[[130,262],[210,238],[300,230],[302,230],[345,258],[365,300],[330,350],[200,360],[40,360],[40,360],[70,300]],top:230,bot:360,sc:[.85,1],td:[255,274],tr:[230,314]}};
 const at=(t,Y)=>{t%=TOT;let p=Y.st;for(let i=0;i<SEG.length;i++){const [d,f,k]=SEG[i],q=Y.pts[i];if(t<d){const e=k==='Rs'?t/d:ez(t/d);
   return {x:Lr(p[0],q[0],e),y:Lr(p[1],q[1],e),f,k,i,p:t/d}}t-=d;p=q}return {x:Y.st[0],y:Y.st[1],f:'flip',k:'',i:0,p:0}};
 function build(sv,Y,heads){const o={Y};
@@ -1868,7 +1868,8 @@ function build(sv,Y,heads){const o={Y};
   const g=el(sv,'g',{class:'uwfi'}),st={stroke:INK,'stroke-width':2.6,'stroke-linecap':'round',fill:'none'};
   el(g,'line',{x1:0,y1:16,x2:0,y2:42,...st});el(g,'line',{x1:-12,y1:27,x2:12,y2:27,...st});el(g,'line',{x1:-9,y1:42,x2:9,y2:42,...st});
   el(g,'circle',{r:16,fill:SK,stroke:V.col,'stroke-width':2.5});o.face=el(g,'g',{});
-  const bd=dark=>{const q=el(g,'g',{opacity:0,transform:'translate(22 22)'});el(q,'circle',{r:10,fill:dark?'#1c1c1c':RD,stroke:dark?RD:'#111','stroke-width':2.4});el(q,'g',{}).innerHTML=TOOTH;return q};
+  // мигающие зубики — крупные, на своих местах: чёрный под т.Б, красный на спуске к т.А
+  const bd=dark=>{const q=el(sv,'g',{opacity:0,transform:`translate(${(dark?Y.td:Y.tr).join(' ')}) scale(1.7)`});el(q,'circle',{r:10,fill:dark?'#1c1c1c':RD,stroke:dark?RD:'#111','stroke-width':2.4});el(q,'g',{}).innerHTML=TOOTH;return q};
   o.BD=bd(1);o.BR=bd(0);o.hero=g;return o}
 const open=v=>{if(on)return;V=v||VAR.girl;if(focus)exitFocus();if(curScene)curScene.stop();clearTimeout(dirT);queue=[];scene=true;on=true;els=[];
   document.body.classList.add('uwon');stat.ev(V.ev);
