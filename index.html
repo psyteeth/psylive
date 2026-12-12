@@ -384,8 +384,8 @@ body.focus .allw{display:none}
 <!-- Универсальная женщина: вход — еле заметная розовая точка среди серых (бывших) человечков; сцена разворачивается прямо на площадке -->
 <style>
 .uwdot{position:absolute;left:9%;top:92px;z-index:3;width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer}
-.uwdot::before{content:'';position:absolute;left:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#e46aa2;opacity:.28;transition:opacity .3s}
-body.nogirl .uwdot{display:none}.uwdot:hover::before,.uwdot:focus-visible::before{opacity:.7}
+.uwdot::before{content:'';position:absolute;left:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#e46aa2;opacity:.18;transition:opacity .3s}
+.uwdot:hover::before,.uwdot:focus-visible::before{opacity:.7}
 body.uwon .uwdot{display:none}body.uwon .arena>.p.old{opacity:0!important;transition:opacity 1.2s}
 /* сцена — одна SVG-картинка: вписывается в площадку по центру, пропорции как в эскизе */
 .uwl{position:absolute;inset:0;z-index:150;pointer-events:none}
@@ -493,12 +493,10 @@ let P=[],act=[],old=[],bot=null,DATA=DEMO,sel=null;
 let member=false;try{member=sessionStorage.getItem('psyMember')==='1'}catch(e){}
 document.body.classList.toggle('guest',!member);
 /* Ссылка на героиню (live.psyteeth.ru/girl → /#girl): гость видит площадку и героиню, карточки людей ему по-прежнему закрыты.
-   Розовая точка героини видна участникам и тем, кто пришёл по этой ссылке (до закрытия вкладки). */
-let girl=member||location.hash==='#girl';try{girl=girl||sessionStorage.getItem('psyGirl')==='1';if(location.hash==='#girl')sessionStorage.setItem('psyGirl','1')}catch(e){}
-document.body.classList.toggle('nogirl',!girl);
+   Розовая точка героини — пасхалка: еле заметна, видна всем. */
 const asButton=el=>{el.tabIndex=0;el.setAttribute('role','button')};
 const letIn=()=>{if(member)return;member=true;try{sessionStorage.setItem('psyMember','1')}catch(e){}
-  document.body.classList.remove('guest','nogirl');act.forEach(p=>asButton(p.el));if(sel)info()};
+  document.body.classList.remove('guest');act.forEach(p=>asButton(p.el));if(sel)info()};
 /* зона сценки (доли ширины и высоты): пока идёт сценка, туда никто не заходит */
 let zone=null;
 /* места, куда гуляющим нельзя: баблы диалога и участники разговора (прямоугольники в пикселях площадки) */
