@@ -534,6 +534,9 @@ let zone=null;
 let AVOID=[];
 const figBox=(x,y)=>{const sc=(.5+.55*y)*(AW<520?.8:1),fy=104+y*(AH-118);return {l:x*AW-22,r:x*AW+22,t:fy-84*sc-6,b:fy+4}};
 const hits=(a,b)=>a.l<b.r&&b.l<a.r&&a.t<b.b&&b.t<a.b;
+/* путь на площадке (широкий экран): прямоугольники его человечков, баблов, шапки и низа — спутник карточки их обходит */
+const wayBoxes=()=>{if(typeof WAY=='undefined'||!WAY||WAY.el.parentNode!==A||scene)return [];const ar=A.getBoundingClientRect();
+  return [...WAY.el.querySelectorAll('.wm,.wb.on,.wh,.wf')].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({l:r.left-ar.left-14,r:r.right-ar.left+14,t:r.top-ar.top-12,b:r.bottom-ar.top+12}))};
 const inAvoid=(x,y)=>{if(!AVOID.length)return false;const f=figBox(x,y);return AVOID.some(r=>hits(f,r))};
 /* триггер (большой грустнолицый) приходит за кем-то одним: толпа заранее спокойно расходится с его пути
    и в него не заходит. Путь — отрезок от того места, где он стоит, до того, куда он идёт */
@@ -556,7 +559,9 @@ const candidate=p=>{
   return {x,y}};
 /* человечки выбирают место подальше от других, чтобы не толпиться */
 const target=p=>{if(p.lock)return;let best=null,bd=-1;const tg=TRIG().length;
-  for(let k=0;k<(AVOID.length||tg?20:7);k++){const c=candidate(p);if(inAvoid(c.x,c.y)||AVOID.length&&[.2,.4,.6,.8].some(f=>inAvoid(p.x+(c.x-p.x)*f,p.y+(c.y-p.y)*f)))continue;
+  const WB=p.gaze?wayBoxes():[],WBp=WB.filter(r=>!hits(figBox(p.x,p.y),r)); // спутник не наступает на путь: человечков, баблы, шапку и низ
+  for(let k=0;k<(WB.length?40:AVOID.length||tg?20:7);k++){const c=candidate(p);if(inAvoid(c.x,c.y)||AVOID.length&&[.2,.4,.6,.8].some(f=>inAvoid(p.x+(c.x-p.x)*f,p.y+(c.y-p.y)*f)))continue;
+    if(WB.length&&(WB.some(r=>hits(figBox(c.x,c.y),r))||[.25,.5,.75].some(f=>{const b=figBox(p.x+(c.x-p.x)*f,p.y+(c.y-p.y)*f);return WBp.some(r=>hits(b,r))})))continue;
     if(tg&&[0,.25,.5,.75,1].some(f=>nearTrig(p.x+(c.x-p.x)*f,p.y+(c.y-p.y)*f,p)))continue;let d=1e9; // и не через триггера: // ни точка, ни путь к ней — не за баблом
     const ak=ATKR().filter(s=>s.look!==p);
     if(ak.length)for(const f of [.25,.5,.75,1])d=Math.min(d,fearPx(p.x+(c.x-p.x)*f,p.y+(c.y-p.y)*f,p)); // от атакующего — подальше, и путь не мимо него
@@ -1304,7 +1309,8 @@ const wayAt=(x,done)=>{const W=WAY,e=W.el,s=e.querySelector('.ws'),me=e.querySel
   if(!t)return;const ty=W.Y(tx);tr.setAttribute('transform',`translate(${tx.toFixed(1)} ${(ty-9).toFixed(1)})`);
   // бабл участника — левее, тренера — правее; хвостики над головами
   const L1=x-(t[1]?118:75),L2=x+42;b1.style.left=L1+'px';b1.style.setProperty('--tl',(x-L1-8)+'px');b2.style.left=L2+'px';b2.style.setProperty('--tl',(tx-L2-8)+'px');
-  b1.style.top=Math.max(0,y-98-b1.offsetHeight)+'px';b2.style.top=Math.max(0,ty-98-b2.offsetHeight)+'px'};
+  b1.style.top=Math.max(0,y-98-b1.offsetHeight)+'px';b2.style.top=Math.max(0,ty-98-b2.offsetHeight)+'px';
+  if(done)cmpn.forEach(o=>{o.next=0;target(o)})}; // баблы встали: спутник отходит с них
 const wayMark=()=>{const W=WAY,s=W.D[W.i],e=W.el,f=W.p.g==='f',q=c=>e.querySelector(c);
   q('.wh b').textContent=`${s.day} ${WM[s.m]}`+(s.y!==W.D[W.D.length-1].y?' '+s.y:'');
   q('.wh span').textContent=(s.n>1?`эфиры ${s.k-s.n+1}–${s.k}`:`эфир ${s.k}`)+` из ${W.N}`;q('.wt').textContent='весь путь';
