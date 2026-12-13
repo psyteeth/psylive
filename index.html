@@ -383,6 +383,7 @@ body.focus .allw{display:none}
 </div>
 <!-- Универсальная женщина: вход — еле заметная розовая точка среди серых (бывших) человечков; сцена разворачивается прямо на площадке -->
 <style>
+.tooth.uwpulse path{fill:#e8432f}
 .uwdot{position:absolute;left:9%;top:92px;z-index:3;width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer}
 .uwdot::before{content:'';position:absolute;left:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#e46aa2;opacity:.18;transition:opacity .3s}
 .uwdot.m{left:auto;right:9%}.uwdot.m::before{background:#4a86e8}.uwdot:hover::before,.uwdot:focus-visible::before{opacity:.7}
@@ -1796,7 +1797,7 @@ const PK='#e46aa2',BL='#4a86e8',SK='#f6d55c',INK='#2b2b33',RD='#d64545',GR='#2f8
 /* Два варианта на одном коде: универсальная женщина (розовая точка слева, /girl) и универсальный мужчина (голубая справа, /boy).
    Внизу — спутники участников этого пола из companions.json; у мужчины сейчас один (Батя по 43-му зубу). */
 const VAR={
-  girl:{g:'f',col:PK,hash:'#girl',mock:['лошара','ха-ха','овца!','лошара!','ну-ну'],dot:$('#uwdot'),ev:'универсальная женщина',
+  girl:{g:'f',col:PK,hash:'#girl',mock:['обиженка','ха-ха','овца!','обиженка!','ну-ну'],dot:$('#uwdot'),ev:'универсальная женщина',
     B:['охуенная','счастливая','всемогущая','целостная','уверенная'],A:['никчёмная','беспомощная','некрасивая','несчастная','тревожная']},
   boy:{g:'m',col:BL,hash:'#boy',dot:$('#uwdotm'),ev:'универсальный мужчина',
     B:['охуенный','счастливый','всемогущий','целостный','уверенный'],A:['никчёмный','беспомощный','некрасивый','несчастный','тревожный']}};
@@ -1877,7 +1878,7 @@ function build(sv,Y,heads){const o={Y};
   o.H=heads.map((c,i)=>{const x=one?Y.hx[1]:Y.hx[i],y=Y.hy,mom=c.g!=='m',g=el(sv,'g',{transform:`translate(${x} ${y})`,class:'uwfi'}),st={stroke:INK,'stroke-width':2.4,'stroke-linecap':'round',fill:'none'};
     el(g,'circle',{r:22,fill:SK,stroke:mom?PK:BL,'stroke-width':5});const ey=[-8,8].map(ex=>{el(g,'circle',{cx:ex,cy:-2,r:6,fill:'#fff',stroke:INK,'stroke-width':1.4});return el(g,'circle',{cx:ex,cy:-2,r:3,fill:INK})});
     const br=[el(g,'line',{x1:-14,x2:-4,...st}),el(g,'line',{x1:4,x2:14,...st})],m=el(g,'path',st),tear=el(g,'path',{d:'M-15 4q-2 4 0 6q2 -2 0 -6',fill:'#7cc0f0',opacity:0});
-    return {x,y,mom,ey,br,m,tear,g,K:c.kind?bub(x,y+36,c.kind,mom?PK:BL,[x,y+23],mw):null,S:c.scold?bub(x,y+36,c.scold,'#7a3b3b',[x,y+23],mw):null}});
+    return {x,y,mom,ey,br,m,tear,g,f:c.tooth?String(c.tooth):'',K:c.kind?bub(x,y+36,c.kind,mom?PK:BL,[x,y+23],mw):null,S:c.scold?bub(x,y+36,c.scold,'#7a3b3b',[x,y+23],mw):null}});
   const g=el(sv,'g',{class:'uwfi'}),st={stroke:INK,'stroke-width':2.6,'stroke-linecap':'round',fill:'none'};
   el(g,'line',{x1:0,y1:16,x2:0,y2:42,...st});el(g,'line',{x1:-12,y1:27,x2:12,y2:27,...st});el(g,'line',{x1:-9,y1:42,x2:9,y2:42,...st});
   el(g,'circle',{r:16,fill:SK,stroke:V.col,'stroke-width':2.5});o.face=el(g,'g',{});
@@ -1922,8 +1923,10 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
     const q=h.mom?[-12,-9,-12,-15]:[-12,-14,-12,-8];h.br[0].setAttribute('y1',Lr(q[0],q[1],s));h.br[0].setAttribute('y2',Lr(q[2],q[3],s));h.br[1].setAttribute('y1',Lr(q[2],q[3],s));h.br[1].setAttribute('y2',Lr(q[0],q[1],s));
     h.m.setAttribute('d',`M-8 11Q0 ${Lr(20,4,s).toFixed(1)} 8 11`);h.tear.setAttribute('opacity',h.mom?C((s-.55)*3):0);h.m.setAttribute('fill','none');
     // у т.Б, пока мигает чёрный зубик, головы трясутся с ним в такт: розовые — до жалости молящие, синяя — до предела агрессивная
-    const D=k==='top'||k==='ret',pu=D&&ph===1,dx=pu?(Math.floor(t*4)%4<2?3:-3):0;
-    h.g.setAttribute('transform',`translate(${h.x+dx} ${h.y}) scale(${pu?1.1:1})`);h.ey.forEach(p=>p.setAttribute('r',D?(h.mom?4.2:1.8):3));
+    // по очереди: раз — первая голова и её зуб в формуле, два — вторая, три — третья
+    const D=k==='top'||k==='ret',pu=D&&ph===1&&i===Math.floor(t/.5)%o.H.length,dx=pu?(Math.floor(t*4)%4<2?3:-3):0;
+    h.g.setAttribute('transform',`translate(${h.x+dx} ${h.y}) scale(${pu?1.18:1})`);
+    if(h.f&&h._pu!==pu){h._pu=pu;document.querySelectorAll(`.tooth[data-f="${h.f}"]`).forEach(e=>e.classList.toggle('uwpulse',pu))}h.ey.forEach(p=>p.setAttribute('r',D?(h.mom?4.2:1.8):3));
     if(D){if(h.mom){h.br[0].setAttribute('y1',-8);h.br[0].setAttribute('y2',-18);h.br[1].setAttribute('y1',-18);h.br[1].setAttribute('y2',-8);
         h.m.setAttribute('d','M-9 14q2.25 -4 4.5 0q2.25 4 4.5 0q2.25 -4 4.5 0q2.25 4 4.5 0');h.tear.setAttribute('opacity',1)}
       else{h.br[0].setAttribute('y1',-18);h.br[0].setAttribute('y2',-5);h.br[1].setAttribute('y1',-5);h.br[1].setAttribute('y2',-18);
@@ -1936,7 +1939,7 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   // зеркало: к т.Б растёт её рамка, рамка т.А сжимается, и наоборот
   const [lo,hi]=Y.sc,sz=(b,k)=>b.g.setAttribute('transform',`translate(${b.cx} ${b.cy}) scale(${k.toFixed(3)}) translate(${-b.cx} ${-b.cy})`);sz(o.bB,Lr(lo,hi,s));const [loA,hiA]=Y.scA||Y.sc;sz(o.bA,Lr(hiA,loA,s));
   raf=requestAnimationFrame(frame)};
-const close=()=>{if(!on)return;on=false;cancelAnimationFrame(raf);els.forEach(e=>e.remove());els=[];S=null;
+const close=()=>{if(!on)return;on=false;document.querySelectorAll('.tooth.uwpulse').forEach(e=>e.classList.remove('uwpulse'));cancelAnimationFrame(raf);els.forEach(e=>e.remove());els=[];S=null;
   document.body.classList.remove('uwon');
   if(/^#(girl|boy)$/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   saved.forEach(({p,lock,sp})=>{delete p._uw;p.lock=lock;p.sp=sp;p.next=0;if(!lock){p.x=p.x<.5?-.05:1.05;target(p)}});saved=[];scene=false;kick(2500);V.dot.focus({preventScroll:true})};
