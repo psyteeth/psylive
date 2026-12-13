@@ -1929,7 +1929,10 @@ function build(sv,Y,heads){const o={Y};
         o.ZB.t1.setAttribute('y',yy+hh*.32);o.ZB.t2.setAttribute('y',yy+hh*.9);[o.ZB.t1,o.ZB.t2].forEach(e=>e.setAttribute('x',c));o.ZB.c1=[c,yy+hh*.32];
         const w1=o.ZB.t1.getComputedTextLength();o.BR.setAttribute('transform',`translate(${(c-w1/2-24).toFixed(1)} ${(yy+hh*.6).toFixed(1)}) scale(1.5)`)}
       // «OVERRIDE:» стоит, меняется только слово после него
-      o.ZB.t2.textContent='';const sp=el(o.ZB.t2,'tspan',{});sp.textContent='OVERRIDE: ';o.ZB.w=el(o.ZB.t2,'tspan',{});o.ZB.w.textContent=OVR[0].replace('OVERRIDE: ','') }
+      o.ZB.t2.textContent='';const sp=el(o.ZB.t2,'tspan',{});sp.textContent='OVERRIDE: ';o.ZB.w=el(o.ZB.t2,'tspan',{});o.ZB.w.textContent=OVR[0].replace('OVERRIDE: ','');
+      // строка не перецентровывается при смене слова: левый край стоит на месте (по центру самой длинной фразы)
+      { const t2=o.ZB.t2,mw=OVR.reduce((m,w)=>(o.ZB.w.textContent=w.replace('OVERRIDE: ',''),Math.max(m,t2.getComputedTextLength())),0);o.ZB.w.textContent=OVR[0].replace('OVERRIDE: ','');
+        t2.setAttribute('text-anchor','start');t2.setAttribute('x',(o.ZB.c1[0]-mw/2).toFixed(1)) } }
     const ab=V.g==='m'?'он может узнать правду о том, кто он на самом деле':'она может узнать правду о том, кто она на самом деле';
     o.OH=bub(Y.hx[1],Y.hy-58,'о нет, '+ab,'#7a3b3b',null,Y.side?320:300);
     { const r=o.OH.querySelector('rect'),bb=r.getBBox(),yb=bb.y+bb.height;o.H.forEach(h=>{const tx=Math.max(bb.x+14,Math.min(bb.x+bb.width-14,h.x));
