@@ -1841,7 +1841,7 @@ const RT={st:[-175,406],seg:[['live','res',[-202,340]],['live','flip',[-175,303]
   ['Rs','res',[540,446]],['Rs','res',[440,426]],['Rs','res',[350,414]],['Rs','res',[233,410]],['Rs','res',[94,410]],['Rs','res',[-60,408]],['Rp','res',2.5],['live','res',[-175,406]]]};
 const NAR=['🌈','🦄','✨','👑','⭐','🏆','💎'];
 const SPD={live:45,hes:34,go:40,ret:50,dn:20,R:40,sad:38,Rs:28};
-const SAY={want:['блин, как же хочется быть так{ИМ} же, как они'],top:['ой-ой-ой'],ret:['ой-ой-ой','плохо-плохо-плохо'],dn:['я не так{ОЙ}','я больше так не буду, извините меня, пожалуйста'],R:['это вы плохие!','я вам ещё покажу','вы у меня ещё попляшете','козлы!','суки!']};
+const SAY={want:['блин, как же хочется быть так{ИМ} же, как они'],top:['ой-ой-ой'],ret:['ой-ой-ой','плохо-плохо-плохо'],dn:['я не так{ОЙ}','я больше так не буду, извините меня, пожалуйста'],R:['это они плохие!','это они во всём виноваты','это всё они!','обломно с вами, ребята','тупые вы!']};
 const OVR=['они тупые','они уроды','они козлы','они твари','они сволочи'].map(w=>('override · '+w).toUpperCase());
 const RIGHT=['я всё правильно сдела{Л}','я хороший человек','они поступили неправильно'];
 const LAY={
@@ -1960,6 +1960,9 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   // внизу головы хвалят — улыбка растёт; потом какое-то время живёт довольный
   const fA=k==='R'&&a.gp>=.5?'sad':a.f,rs=k==='Rs'?C(a.gp*6+.35):k==='Rp'||(k==='live'&&(a.last||a.f==='res'))?1:-1,fk=rs>=0?'res'+Math.round(rs*20):fA;
   if(o.face._k!==fk){o.face.innerHTML=rs>=0?resFace(Math.round(rs*20)/20):FC[fA];o.face._k=fk}
+  // взгляд: извиняется — смотрит на нижние головы; «это они плохие» — на ребят у т.Б
+  { const L=k==='dn'?[Y.hx[1],Y.hy]:k==='R'&&a.gp<.5?Y.crowd(2):null;let gx=0,gy=0;if(L){const dx=L[0]-a.x,dy=L[1]-hy,d=Math.hypot(dx,dy)||1;gx=dx/d*3.2;gy=dy/d*3.2}
+    o.face.setAttribute('transform',`translate(${gx.toFixed(2)} ${gy.toFixed(2)})`) }
   // реплики героя
   Object.entries(o.SAY).forEach(([kk,bs])=>bs.forEach((b,i)=>{let v=kk===k;if(v&&bs.length>1)v=Math.min(bs.length-1,Math.floor(a.gp*bs.length))===i;b.setAttribute('opacity',v?1:0)}));
   o.say2.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);o.sayR.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);
