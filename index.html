@@ -1869,13 +1869,15 @@ function build(sv,Y,heads){const o={Y};
     el(g,'rect',{x:x-w/2,y:top,width:w,height:h,rx:12,fill:'#fff',stroke:col,'stroke-width':1.5});
     if(tail)el(g,'rect',{x:x-5,y:down?top-.5:top+h-3,width:10,height:3.5,fill:'#fff'});
     lines.forEach((l,i)=>el(g,'text',{x,y:top+19+i*16,'text-anchor':'middle',class:'bub',fill:col}).textContent=l);return g};
-  o.bB=box(Y.bB,V.B,'#1D9E75');o.lB=lab(Y.lB,'точка Б');
+  o.bB=box(Y.bB,V.B,'#1D9E75');
+  // подписи прицеплены к своим плашкам: «точка Б» — под нижним правым углом, «точка А» — над верхним правым; растут и сжимаются вместе с ними
+  o.lB=el(o.bB.g,'text',{x:Y.bB[0]+Y.bB[2]-4,y:Y.bB[1]+62+Y.lB[3]*.95,'text-anchor':'end',class:'lab','font-size':Y.lB[3]});o.lB.textContent='точка Б';
   o.crowd=el(sv,'g',{class:'uwfi'});const stl={stroke:INK,'stroke-width':2.2,'stroke-linecap':'round'};
   CROWD.forEach((e,i)=>{const [x,y]=Y.crowd(i),g=el(o.crowd,'g',{transform:`translate(${x} ${y})`});
     el(g,'line',{x1:0,y1:14,x2:0,y2:41,...stl});el(g,'line',{x1:-8,y1:25,x2:8,y2:25,...stl});el(g,'line',{x1:-7,y1:41,x2:7,y2:41,...stl});
     el(g,'text',{x:0,y:1,'text-anchor':'middle','dominant-baseline':'central',class:'em'}).textContent=e});
   const cb=(tx,col,rw)=>tx.map((w,i)=>{const [x,y]=Y.crowd(i);return bub(Y.cbx?Y.cbx[i]:x,y-(rw?rw[i]:i%2?64:32),w,col)});o.MOCK=cb(V.mock||MOCK);o.CHEER=cb(CHEER,GR,[32,64,32,96,64]);
-  o.lA=lab(Y.lA,'точка А');o.bA=box(Y.bA,V.A,'#d2452f');
+  o.bA=box(Y.bA,V.A,'#d2452f');o.lA=el(o.bA.g,'text',{x:Y.bA[0]+Y.bA[2]-4,y:Y.bA[1]-8,'text-anchor':'end',class:'lab','font-size':Y.lA[3]});o.lA.textContent='точка А';
   const one=heads.length===1,mw=one?2*(Y.hx[1]-Y.hx[0])-10:Y.hx[1]-Y.hx[0]-10;
   o.H=heads.map((c,i)=>{const x=one?Y.hx[1]:Y.hx[i],y=Y.hy,mom=c.g!=='m',g=el(sv,'g',{transform:`translate(${x} ${y})`,class:'uwfi'}),st={stroke:INK,'stroke-width':2.4,'stroke-linecap':'round',fill:'none'};
     el(g,'circle',{r:22,fill:SK,stroke:mom?PK:BL,'stroke-width':5});const ey=[-8,8].map(ex=>{el(g,'circle',{cx:ex,cy:-2,r:6,fill:'#fff',stroke:INK,'stroke-width':1.4});return el(g,'circle',{cx:ex,cy:-2,r:3,fill:INK})});
@@ -1987,7 +1989,6 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
       q.n.setAttribute('x',x.toFixed(1));q.n.setAttribute('y',y.toFixed(1));q.n.style.fontSize=Lr(9,24,I).toFixed(1)+'px';q.n.setAttribute('opacity',(Lr(.15,.9,I)*Math.min(1,f*5,(1-f)*5)).toFixed(2))}) }
   // зеркало: к т.Б растёт её рамка, рамка т.А сжимается, и наоборот
   const [lo,hi]=Y.sc,sz=(b,k)=>b.g.setAttribute('transform',`translate(${b.cx} ${b.cy}) scale(${k.toFixed(3)}) translate(${-b.cx} ${-b.cy})`);const kB=Lr(lo,hi,s);sz(o.bB,kB);const [loA,hiA]=Y.scA||Y.sc,kA=Lr(hiA,loA,s);sz(o.bA,kA);
-  sz({g:o.lB,cx:o.bB.cx,cy:Y.lB[1]},kB);sz({g:o.lA,cx:o.bA.cx,cy:Y.lA[1]},Math.min(kA,1.1));
   raf=requestAnimationFrame(frame)};
 const close=()=>{if(!on)return;on=false;document.querySelectorAll('.tooth.uwpulse').forEach(e=>e.classList.remove('uwpulse'));document.querySelectorAll('.uwcrack').forEach(e=>e.remove());cancelAnimationFrame(raf);els.forEach(e=>e.remove());els=[];S=null;
   document.body.classList.remove('uwon');
