@@ -1974,7 +1974,11 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   // реплики героя
   Object.entries(o.SAY).forEach(([kk,bs])=>bs.forEach((b,i)=>{let v=kk==='top'?MX:kk===k;if(v&&bs.length>1)v=Math.min(bs.length-1,Math.floor(a.gp*bs.length))===i;b.setAttribute('opacity',v?1:0)}));
   o.say2.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);o.sayR.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);
-  o.say.setAttribute('transform',`translate(${Math.max(Y.x0+Y.bw/2,Math.min(Y.x0+Y.W-Y.bw/2,a.x)).toFixed(1)} ${(hy-bob).toFixed(1)})`);
+  { const sx=Math.max(Y.x0+Y.bw/2,Math.min(Y.x0+Y.W-Y.bw/2,a.x)),tx=a.x-sx;o.say.setAttribute('transform',`translate(${sx.toFixed(1)} ${(hy-bob).toFixed(1)})`);
+    // бабл у края сцены сдвинут, а ножка всё равно тянется к голове героя
+    if(o.say._tx!==tx){o.say._tx=tx;[...o.say.children].forEach(b=>{const p=b.querySelector('path'),r=b.querySelector('rect');if(!p||!r)return;const m=p.getAttribute('d').match(/^M(-?[\d.]+) (-?[\d.]+)L(-?[\d.]+) (-?[\d.]+)/);if(!m)return;
+      if(p.dataset.t0==null){p.dataset.t0=m[3];p.dataset.b0=+m[1]+6}const t0=+p.dataset.t0,b0=+p.dataset.b0,rx=+r.getAttribute('x'),rw=+r.getAttribute('width'),bx=tx?Math.max(rx+14,Math.min(rx+rw-14,t0+tx)):b0,e=+m[2],ty=+m[4];p.setAttribute('d',`M${bx-6} ${e}L${t0+tx} ${ty}L${bx+6} ${e}`);
+      const pt=b.querySelectorAll('rect')[1];if(pt)pt.setAttribute('x',bx-5)})} }
   const s=C((Y.bot-a.y)/(Y.bot-Y.top)),ph=RM||(t%.5)<.25?1:.2,bl=k==='R'||k==='sad';
   // чёрный зубик — у т.Б; красный — на спуске к т.А, пока огрызается и грустно бредёт; «лошара» мигают с ним в такт, потом просто висят
   // вывод: на «я не так…» / «я выше этого» он грустнеет, справа — «зато я хороший человек», над ним шкала святости растёт с каждой вспышкой
