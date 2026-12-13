@@ -1893,21 +1893,25 @@ function build(sv,Y,heads){const o={Y};
       sv.insertBefore(q,df.nextSibling);el(q,'rect',{x:x1,y:y1,width:x2-x1,height:y2-y1,rx:12,fill:`url(#${id+V.g})`});const cy=(y1+y2)/2;
       el(q,'text',{x:rx,y:cy,'font-size':fs,'font-weight':500,fill:c1,'text-anchor':'middle',transform:`rotate(90 ${rx} ${cy})`}).textContent=l1;
       const t2=el(q,'text',{x:rx-fs-4,y:cy,'font-size':fs,'font-weight':600,fill:c2,'text-anchor':'middle',transform:`rotate(90 ${rx-fs-4} ${cy})`,opacity:0});t2.textContent=l2;return {g:q,t2}};
-    o.ZT=zone([300,168],[700,262],'uwzp','опасность сепарации','#c2457f','↓ провал сепарации','#c0392b');
-    o.ZB=zone([470,380],[720,464],'uwzb','разоблачение образа','#2f74b5','override · я хороший','#2f74b5');
+    o.ZT=zone([-200,168],[700,262],'uwzp','опасность сепарации','#c2457f','↓ провал сепарации','#c0392b');
+    o.ZB=zone([-200,370],[720,438],'uwzb','разоблачение образа','#2f74b5','override · я хороший','#2f74b5');
     const ab=V.g==='m'?'он может узнать правду о том, кто он на самом деле':'она может узнать правду о том, кто она на самом деле';
-    o.OH=bub(Y.hx[1],Y.hy-50,'о нет, '+ab,'#7a3b3b',null,Y.side?320:300) }
+    o.OH=bub(Y.hx[1],Y.hy-58,'о нет, '+ab,'#7a3b3b',null,Y.side?320:300);
+    { const r=o.OH.querySelector('rect'),bb=r.getBBox(),yb=bb.y+bb.height;o.H.forEach(h=>{const tx=Math.max(bb.x+14,Math.min(bb.x+bb.width-14,h.x));
+      o.OH.insertBefore(el(o.OH,'path',{d:`M${tx-6} ${yb}L${h.x} ${h.y-24}L${tx+6} ${yb}`,fill:'#fff',stroke:'#7a3b3b','stroke-width':1.5}),r);
+      el(o.OH,'rect',{x:tx-5,y:yb-3,width:10,height:3.5,fill:'#fff'})}) } }
   // нарциссический снег: пока хвалят — сыплются радуги, единороги, короны; потом мельчают, бледнеют и тают
   o.nar=el(sv,'g',{});o.NP=Array.from({length:16},(_,i)=>({e:NAR[i%NAR.length],dx:(i*53%300)-150,ph:i*.137%1,sp:.16+(i*29%10)/60,
     n:el(o.nar,'text',{'text-anchor':'middle','dominant-baseline':'central',class:'em',opacity:0})}));o.NP.forEach(q=>q.n.textContent=q.e);o.nI=0;o.nT=0;
   // шкала святости: пока он психует и мигает красный зубик — «аптечное» уведомление, полоска растёт с каждой вспышкой
   { const q=el(sv,'g',{opacity:0,transform:`translate(${(Y.sv||[0,0]).join(' ')})`}),G='#1f6b3a';
-    el(q,'rect',{x:-76,y:-27,width:152,height:54,rx:10,fill:'#fff',stroke:'#cfe8d6','stroke-width':1.5});
-    el(q,'circle',{cx:-53,cy:0,r:13,fill:'#2fa354'});el(q,'path',{d:'M-53 -7v14M-60 0h14',stroke:'#fff','stroke-width':3.6,'stroke-linecap':'round'});
-    el(q,'text',{x:-33,y:-9,'font-size':11.5,'font-weight':500,fill:G}).textContent='моральная святость';
-    el(q,'rect',{x:-33,y:-2,width:100,height:7,rx:3.5,fill:'#e3f2e7'});
-    o.svF=el(q,'rect',{x:-33,y:-2,width:0,height:7,rx:3.5,fill:'#2fa354'});
-    el(q,'text',{x:-33,y:18,'font-size':11,fill:G}).textContent='уровень повышен ▲';o.SV=q }
+    const bg=el(q,'rect',{x:-76,y:-27,width:152,height:54,rx:10,fill:'#fff',stroke:'#cfe8d6','stroke-width':1.5});
+    el(q,'circle',{cx:-56,cy:0,r:11,fill:'#2fa354'});el(q,'path',{d:'M-56 -6v12M-62 0h12',stroke:'#fff','stroke-width':3.2,'stroke-linecap':'round'});
+    const t1=el(q,'text',{x:-38,y:-9,'font-size':10.5,'font-weight':500,fill:G});t1.textContent='моральная святость';
+    el(q,'rect',{x:-38,y:-2,width:96,height:7,rx:3.5,fill:'#e3f2e7'});
+    o.svF=el(q,'rect',{x:-38,y:-2,width:0,height:7,rx:3.5,fill:'#2fa354'});
+    const t2=el(q,'text',{x:-38,y:18,'font-size':10,fill:G});t2.textContent='уровень повышен ▲';
+    const tw=Math.max(96,t1.getComputedTextLength(),t2.getComputedTextLength());bg.setAttribute('width',(-38+tw+12+76).toFixed(1));o.SV=q }
   // реплики героя: бабл едет над его головой
   // на широком экране у т.А: ругань — слева от героя, справа «зато я хороший человек» и над ним вывод — шкала святости
   o.say=el(sv,'g',{});o.sayR=el(sv,'g',{});o.SAY={};Object.entries(SAY).forEach(([k,ls])=>{const sd=Y.side&&k==='R';o.SAY[k]=ls.map(t=>{
@@ -1949,7 +1953,7 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   // чёрный зубик — у т.Б; красный — на спуске к т.А, пока огрызается и грустно бредёт; «лошара» мигают с ним в такт, потом просто висят
   // вывод: на «я не так…» / «я выше этого» он грустнеет, справа — «зато я хороший человек», над ним шкала святости растёт с каждой вспышкой
   { const g0=.5,on=k==='R'&&a.gp>=g0||k==='sad',gi=k==='sad'?2:Math.min(2,Math.floor((a.gp-g0)/(1-g0)*3));o.SV.setAttribute('opacity',on?1:0);o.GOOD.forEach((b,i)=>b.setAttribute('opacity',on&&i===gi?1:0));
-    if(on)o.svF.setAttribute('width',(100*(k==='sad'?1:Math.min(1,Math.ceil((a.gp-g0)/(1-g0)*7)/7))).toFixed(1)) }
+    if(on)o.svF.setAttribute('width',(96*(k==='sad'?1:Math.min(1,Math.ceil((a.gp-g0)/(1-g0)*7)/7))).toFixed(1)) }
   { if(o.rT==null)o.rT=PL.S.find(q=>q.k==='R').t0;const tt=Math.max(0,t-3),lap=Math.floor(tt/PL.T),hit=t>=3&&tt%PL.T>=o.rT;
     const L=hit?lap%3+1:lap%3,op=bl?(ph===1?1:.55):.45,ck=L+'|'+op;
     if(o.ck!==ck){o.ck=ck;o.H.forEach(h=>h.f&&crack(h.f,L,op))} }
@@ -1981,7 +1985,8 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
     o.NP.forEach(q=>{if(I<.02){q.n.setAttribute('opacity',0);return}const f=(t*q.sp+q.ph)%1,y=hy-170+f*200,x=a.x+q.dx+Math.sin(t*1.3+q.ph*9)*10;
       q.n.setAttribute('x',x.toFixed(1));q.n.setAttribute('y',y.toFixed(1));q.n.style.fontSize=Lr(9,24,I).toFixed(1)+'px';q.n.setAttribute('opacity',(Lr(.15,.9,I)*Math.min(1,f*5,(1-f)*5)).toFixed(2))}) }
   // зеркало: к т.Б растёт её рамка, рамка т.А сжимается, и наоборот
-  const [lo,hi]=Y.sc,sz=(b,k)=>b.g.setAttribute('transform',`translate(${b.cx} ${b.cy}) scale(${k.toFixed(3)}) translate(${-b.cx} ${-b.cy})`);sz(o.bB,Lr(lo,hi,s));const [loA,hiA]=Y.scA||Y.sc;sz(o.bA,Lr(hiA,loA,s));
+  const [lo,hi]=Y.sc,sz=(b,k)=>b.g.setAttribute('transform',`translate(${b.cx} ${b.cy}) scale(${k.toFixed(3)}) translate(${-b.cx} ${-b.cy})`);const kB=Lr(lo,hi,s);sz(o.bB,kB);const [loA,hiA]=Y.scA||Y.sc,kA=Lr(hiA,loA,s);sz(o.bA,kA);
+  sz({g:o.lB,cx:o.bB.cx,cy:Y.lB[1]},kB);sz({g:o.lA,cx:o.bA.cx,cy:Y.lA[1]},Math.min(kA,1.1));
   raf=requestAnimationFrame(frame)};
 const close=()=>{if(!on)return;on=false;document.querySelectorAll('.tooth.uwpulse').forEach(e=>e.classList.remove('uwpulse'));document.querySelectorAll('.uwcrack').forEach(e=>e.remove());cancelAnimationFrame(raf);els.forEach(e=>e.remove());els=[];S=null;
   document.body.classList.remove('uwon');
