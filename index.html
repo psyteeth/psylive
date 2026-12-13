@@ -1836,12 +1836,12 @@ const CROWD=['😁','😎','🤪','🤬','😭'],MOCK=['обиженка','ха-
 const RT={st:[-175,406],seg:[['live','res',[-202,340]],['live','flip',[-175,303]],
   ['hes','think',[-76,326]],['hes','think',[14,324]],['hes','think',[63,291]],['hes','think',[104,266]],['hes','think',[157,279]],['hes','conf',[182,311]],
   ['want','conf',3],['go','cool',[174,258]],['go','cool',[202,221]],['go','cool',[284,209]],['go','cool',[391,193]],['go','cool',[428,190]],
-  ['top','scared',3],['ret','scared',[530,221]],['ret','conf',[629,258]],['dn','scared',[694,324]],['R','mad',[705,396]],['R','mad',[575,436]],
+  ['top','scared',3],['ret','scared',[530,221]],['ret','conf',[629,258]],['dn','sad',[694,324]],['R','mad',[705,396]],['R','mad',[575,436]],
   ['R','mad',9],['sad','sad',[535,452]],
   ['Rs','res',[540,446]],['Rs','res',[440,426]],['Rs','res',[350,414]],['Rs','res',[233,410]],['Rs','res',[94,410]],['Rs','res',[-60,408]],['Rp','res',2.5],['live','res',[-175,406]]]};
 const NAR=['🌈','🦄','✨','👑','⭐','🏆','💎'];
 const SPD={live:45,hes:34,go:40,ret:50,dn:20,R:40,sad:38,Rs:28};
-const SAY={want:['блин, как же хочется быть так{ИМ} же, как они'],top:['ой-ой-ой'],ret:['ой-ой-ой','плохо-плохо-плохо'],dn:['я не так{ОЙ}','я больше так не буду, извините меня, пожалуйста'],R:['это они плохие!','это они во всём виноваты','это всё они!','обломно с вами, ребята','тупые вы!']};
+const SAY={want:['блин, как же хочется быть так{ИМ} же, как они'],top:['ой-ой-ой'],ret:['ой-ой-ой','плохо-плохо-плохо'],dn:['я не так{ОЙ}','я больше так не буду, извините меня, пожалуйста'],R:['это вообще всё из-за них!','это всё они!','это они плохие!','обломно с вами, ребята','тупые вы!']};
 const OVR=['они тупые','они уроды','они козлы','они твари','они сволочи'].map(w=>('override: '+w).toUpperCase());
 const RIGHT=['я всё правильно сдела{Л}','я хороший человек','они поступили неправильно'];
 const LAY={
@@ -1964,12 +1964,14 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   const a=t<3?{x:PL.st[0],y:PL.st[1],f:'flip',k:'pre',p:0,gp:0}:at(t-3,PL),k=a.k,hy=a.y-42,still=a.pause||k==='pre';
   // зубик симптомит только в верхней четверти полосы и на вершине (на «провале» уже не мигает); с первым миганием — «ой-ой-ой» и испуг
   const MX=k==='top'||k==='go'&&a.y<=Y.mp([0,200])[1];
+  // внизу: зубик, OVERRIDE и рост святости — только когда ноги героя дошли до нижней границы голубой полосы
+  const LO=k==='sad'||k==='R'&&a.y>=Y.mp([0,428])[1];if(LO){if(o._lo0==null)o._lo0=t}else o._lo0=null;const lp=LO?t-o._lo0:0;
   const bob=!still&&!RM?Math.abs(Math.sin(t*(k==='Rs'||k==='hes'?3.5:6)))*2:0;o.hero.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);
   // внизу головы хвалят — улыбка растёт; потом какое-то время живёт довольный
-  const fA=k==='R'&&a.gp>=.5?'sad':MX?'scared':a.f,rs=k==='Rs'?C(a.gp*6+.35):k==='Rp'||(k==='live'&&(a.last||a.f==='res'))?1:-1,fk=rs>=0?'res'+Math.round(rs*20):fA;
+  const fA=k==='R'&&LO?'sad':MX?'scared':a.f,rs=k==='Rs'?C(a.gp*6+.35):k==='Rp'||(k==='live'&&(a.last||a.f==='res'))?1:-1,fk=rs>=0?'res'+Math.round(rs*20):fA;
   if(o.face._k!==fk){o.face.innerHTML=rs>=0?resFace(Math.round(rs*20)/20):FC[fA];o.face._k=fk}
   // взгляд: извиняется — смотрит на нижние головы; «это они плохие» — на ребят у т.Б
-  { const L=k==='dn'?[Y.hx[1],Y.hy]:k==='R'&&a.gp<.5?Y.crowd(2):null;let gx=0,gy=0;if(L){const dx=L[0]-a.x,dy=L[1]-hy,d=Math.hypot(dx,dy)||1;gx=dx/d*3.2;gy=dy/d*3.2}
+  { const L=k==='dn'?[Y.hx[1],Y.hy]:k==='R'&&!LO?Y.crowd(2):null;let gx=0,gy=0;if(L){const dx=L[0]-a.x,dy=L[1]-hy,d=Math.hypot(dx,dy)||1;gx=dx/d*3.2;gy=dy/d*3.2}
     o.face.setAttribute('transform',`translate(${gx.toFixed(2)} ${gy.toFixed(2)})`) }
   // реплики героя
   Object.entries(o.SAY).forEach(([kk,bs])=>bs.forEach((b,i)=>{let v=kk==='top'?MX:kk===k;if(v&&bs.length>1)v=Math.min(bs.length-1,Math.floor(a.gp*bs.length))===i;b.setAttribute('opacity',v?1:0)}));
@@ -1979,11 +1981,11 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
     if(o.say._tx!==tx){o.say._tx=tx;[...o.say.children].forEach(b=>{const p=b.querySelector('path'),r=b.querySelector('rect');if(!p||!r)return;const m=p.getAttribute('d').match(/^M(-?[\d.]+) (-?[\d.]+)L(-?[\d.]+) (-?[\d.]+)/);if(!m)return;
       if(p.dataset.t0==null){p.dataset.t0=m[3];p.dataset.b0=+m[1]+6}const t0=+p.dataset.t0,b0=+p.dataset.b0,rx=+r.getAttribute('x'),rw=+r.getAttribute('width'),bx=tx?Math.max(rx+14,Math.min(rx+rw-14,t0+tx)):b0,e=+m[2],ty=+m[4];p.setAttribute('d',`M${bx-6} ${e}L${t0+tx} ${ty}L${bx+6} ${e}`);
       const pt=b.querySelectorAll('rect')[1];if(pt)pt.setAttribute('x',bx-5)})} }
-  const s=C((Y.bot-a.y)/(Y.bot-Y.top)),ph=RM||(t%.5)<.25?1:.2,bl=k==='R'||k==='sad';
+  const s=C((Y.bot-a.y)/(Y.bot-Y.top)),ph=RM||(t%.5)<.25?1:.2,bl=LO;
   // чёрный зубик — у т.Б; красный — на спуске к т.А, пока огрызается и грустно бредёт; «лошара» мигают с ним в такт, потом просто висят
   // вывод: на «я не так…» / «я выше этого» он грустнеет, справа — «зато я хороший человек», над ним шкала святости растёт с каждой вспышкой
-  { const g0=.5,on=k==='R'&&a.gp>=g0||k==='sad',gi=k==='sad'?2:Math.min(2,Math.floor((a.gp-g0)/(1-g0)*3));o.SV.setAttribute('opacity',on?1:0);o.GOOD.forEach((b,i)=>b.setAttribute('opacity',on&&i===gi?1:0));
-    if(on)o.svF.setAttribute('width',(96*(k==='sad'?1:Math.min(1,Math.ceil((a.gp-g0)/(1-g0)*7)/7))).toFixed(1)) }
+  { const on=LO,gi=k==='sad'?2:Math.min(2,Math.floor(lp/2.8));o.SV.setAttribute('opacity',on?1:0);o.GOOD.forEach((b,i)=>b.setAttribute('opacity',on&&i===gi?1:0));
+    if(on)o.svF.setAttribute('width',(96*(k==='sad'?1:Math.min(1,Math.ceil(lp/8*7)/7))).toFixed(1)) }
   { if(o.rT==null)o.rT=PL.S.find(q=>q.k==='R').t0;const tt=Math.max(0,t-3),lap=Math.floor(tt/PL.T),hit=t>=3&&tt%PL.T>=o.rT;
     const L=hit?lap%3+1:lap%3,op=bl?(ph===1?1:.55):.45,ck=L+'|'+op;
     if(o.ck!==ck){o.ck=ck;o.H.forEach(h=>h.f&&crack(h.f,L,op))} }
@@ -1991,7 +1993,7 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   { const zt=k==='go'||k==='top'||k==='ret',zi=zt?C((Y.mp([0,262])[1]-a.y)/(Y.mp([0,262])[1]-Y.mp([0,190])[1])):0;
     o.ZT.g.setAttribute('opacity',zt?(MX?(ph===1?1:.55):k==='ret'?.6:Math.max(.25,zi)):0);o.ZT.t2.setAttribute('opacity',k==='ret'?.6:0);o.ZT.t1.setAttribute('opacity',k==='ret'?0:.5);
     o.OH.setAttribute('opacity',k==='go'&&a.gp>.6||k==='top'?1:0);
-    const zb=k==='R'||k==='sad';o.ZB.g.setAttribute('opacity',zb?(ph===1?1:.6):0);{const ev=zb;o.ZB.t2.setAttribute('opacity',ev?.8:0);if(ev){const w=OVR[Math.floor(t/.9)%OVR.length];if(o.ZB.t2.textContent!==w)o.ZB.t2.textContent=w}o.ZB.t1.setAttribute('opacity',ev?(ph===1?.9:.25):0)} }
+    const zb=k==='R'||k==='sad';o.ZB.g.setAttribute('opacity',zb?(LO&&ph!==1?.6:1):0);{const ev=LO;o.ZB.t2.setAttribute('opacity',ev?.8:0);if(ev){const w=OVR[Math.floor(t/.9)%OVR.length];if(o.ZB.t2.textContent!==w)o.ZB.t2.textContent=w}o.ZB.t1.setAttribute('opacity',zb?(!ev?.7:ph===1?.9:.25):0)} }
   o.BD.setAttribute('opacity',MX?ph:0);o.BR.setAttribute('opacity',bl?ph:0);
   const mk=k==='R'?a.gp*2.5:bl||k==='Rs'||k==='Rp'?1:k==='live'&&a.last?1-a.p*1.5:0;o.MOCK.forEach((b,i)=>b.setAttribute('opacity',mk-i*.12>0?(bl?ph:1):0));
   const cp=k==='go'?a.gp*1.3-.3:k==='top'?.6:-1;o.CHEER.forEach((b,i)=>b.setAttribute('opacity',cp>i*.12&&cp<i*.12+.7?1:0));
