@@ -384,6 +384,7 @@ body.focus .allw{display:none}
 <!-- Универсальная женщина: вход — еле заметная розовая точка среди серых (бывших) человечков; сцена разворачивается прямо на площадке -->
 <style>
 .tooth.uwpulse path{fill:#e8432f}
+.tooth .uwcrack path{fill:none!important;stroke:#2a2a35;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}.tooth .uwcrack path.chip{fill:var(--bg)!important;stroke:none}
 .uwdot{position:absolute;left:9%;top:92px;z-index:3;width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer}
 .uwdot::before{content:'';position:absolute;left:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#e46aa2;opacity:.18;transition:opacity .3s}
 .uwdot.m{left:auto;right:9%}.uwdot.m::before{background:#4a86e8}.uwdot:hover::before,.uwdot:focus-visible::before{opacity:.7}
@@ -1827,7 +1828,7 @@ const resFace=r=>{const y0=Lr(9,4,r).toFixed(1),c=Lr(-6,9,r).toFixed(1);return `
   +(r<.35?`<path d="M-9 2q-2 4 0 6q2 -2 0 -6" fill="#7cc0f0" opacity="${(1-r/.35).toFixed(2)}"/>`:'')
   +(r>.55?`<circle cx="-9" cy="4" r="2.6" fill="#f29bb5" opacity="${((r-.55)*2).toFixed(2)}"/><circle cx="9" cy="4" r="2.6" fill="#f29bb5" opacity="${((r-.55)*2).toFixed(2)}"/>`:'')
   +(r>.75?`<path d="M-7 ${y0}q7 ${c} 14 0z" fill="#2b2b33"/>`:`<path d="M-6 ${y0}q6 ${c} 12 0" ${ST}/>`)};
-const CROWD=['😁','😎','🤪','🤬','😭'],MOCK=['обиженка','ха-ха','лох!','обиженка!','ну-ну'],CHEER=['ну','наконец-то!','ещё чуть-чуть','ну наконец-то','чуть-чуть!'];
+const CROWD=['😁','😎','🤪','🤬','😭'],MOCK=['обиженка','ха-ха','лох!','обиженка!','ну-ну'],CHEER=['ну','наконец-то!','ещё чуть-чуть','у тебя всё получится','чуть-чуть!'];
 /* Маршрут героя — история по кругу (ноги, координаты эскиза). Отрезок: [что, лицо, точка | пауза в секундах].
    live — пожил спокойно; hes — подбирается нехотя, с завитком; want — «блин, так хочется быть такими же, как они»;
    go — идёт к пятёрке, та приветствует; top/ret — у т.Б мигает чёрный зубик, «ой-ой-ой», уходит, грустнеет; dn — спуск, начинает раздражаться (пятёрка-то осталась в т.Б);
@@ -1911,6 +1912,12 @@ const open=v=>{if(on)return;V=v||VAR.girl;if(focus)exitFocus();if(curScene)curSc
   const order=[S.hero,S.lB,S.crowd,S.bB.g,S.lA,S.bA.g,...S.H.map(h=>h.g)];
   order.forEach((e,i)=>setTimeout(()=>on&&e.classList.add('on'),i?1200+i*350:400));
   V.dot.blur();x.focus({preventScroll:true});t0=performance.now();raf=requestAnimationFrame(frame)};
+// трещины на зубах формулы за головами: за 3 круга зуб разрушается всё сильнее (трещина → две → скол), потом заново
+const crackD=(L,w)=>{const c=`M${w*.55} ${H}L${w*.47} ${H-18}L${w*.6} ${H-31}L${w*.5} ${H-46}`;
+  return [L>2?`<path class="chip" d="${c}L${w*.54} ${H-60}L${w+3} ${H-54}V${H+3}H${w*.55}Z"/>`:'',`<path d="${c}${L>1?`L${w*.56} ${H-64}M${w*.6} ${H-31}L${w*.78} ${H-42}M${w*.2} ${H-6}L${w*.3} ${H-24}L${w*.22} ${H-36}`:''}${L>2?`L${w*.54} ${H-60}L${w} ${H-54}`:''}"/>`].join('')};
+const crack=(f,L,op)=>document.querySelectorAll(`#teeth .tooth[data-f="${f}"]`).forEach(g=>{let c=g.querySelector('.uwcrack');
+  if(!L){if(c)c.remove();return}const pt=g.querySelector('path');if(!c){c=document.createElementNS(NS,'g');c.setAttribute('class','uwcrack');g.insertBefore(c,pt.nextSibling)}
+  if(c._L!==L){c._L=L;c.setAttribute('transform',pt.getAttribute('transform'));c.innerHTML=crackD(L,WD[f%10])}c.setAttribute('opacity',op)});
 const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   // первые 3 с стоит на старте, пока проявляется сцена; дальше идёт по кругу
   const a=t<3?{x:PL.st[0],y:PL.st[1],f:'flip',k:'pre',p:0,gp:0}:at(t-3,PL),k=a.k,hy=a.y-42,still=a.pause||k==='pre';
@@ -1926,6 +1933,9 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   // чёрный зубик — у т.Б; красный — на спуске к т.А, пока огрызается и грустно бредёт; «лошара» мигают с ним в такт, потом просто висят
   { const on=k==='R'||k==='sad';o.SV.setAttribute('opacity',on?1:0);o.good.setAttribute('opacity',k==='R'&&a.gp>.12||k==='sad'?1:0);
     if(on)o.svF.setAttribute('width',(108*(k==='sad'?1:Math.min(1,Math.ceil(a.gp*14)/14))).toFixed(1)) }
+  { if(o.rT==null)o.rT=PL.S.find(q=>q.k==='R').t0;const tt=Math.max(0,t-3),lap=Math.floor(tt/PL.T),hit=t>=3&&tt%PL.T>=o.rT;
+    const L=hit?lap%3+1:lap%3,op=bl?(ph===1?1:.55):.45,ck=L+'|'+op;
+    if(o.ck!==ck){o.ck=ck;o.H.forEach(h=>h.f&&crack(h.f,L,op))} }
   o.BD.setAttribute('opacity',k==='top'||k==='ret'?ph:0);o.BR.setAttribute('opacity',bl?ph:0);
   const mk=k==='R'?a.gp*2.5:bl||k==='Rs'||k==='Rp'?1:k==='live'&&a.last?1-a.p*1.5:0;o.MOCK.forEach((b,i)=>b.setAttribute('opacity',mk-i*.12>0?(bl?ph:1):0));
   const cp=k==='go'?a.gp*1.3-.3:k==='top'?.6:-1;o.CHEER.forEach((b,i)=>b.setAttribute('opacity',cp>i*.12&&cp<i*.12+.7?1:0));
@@ -1951,7 +1961,7 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   // зеркало: к т.Б растёт её рамка, рамка т.А сжимается, и наоборот
   const [lo,hi]=Y.sc,sz=(b,k)=>b.g.setAttribute('transform',`translate(${b.cx} ${b.cy}) scale(${k.toFixed(3)}) translate(${-b.cx} ${-b.cy})`);sz(o.bB,Lr(lo,hi,s));const [loA,hiA]=Y.scA||Y.sc;sz(o.bA,Lr(hiA,loA,s));
   raf=requestAnimationFrame(frame)};
-const close=()=>{if(!on)return;on=false;document.querySelectorAll('.tooth.uwpulse').forEach(e=>e.classList.remove('uwpulse'));cancelAnimationFrame(raf);els.forEach(e=>e.remove());els=[];S=null;
+const close=()=>{if(!on)return;on=false;document.querySelectorAll('.tooth.uwpulse').forEach(e=>e.classList.remove('uwpulse'));document.querySelectorAll('.uwcrack').forEach(e=>e.remove());cancelAnimationFrame(raf);els.forEach(e=>e.remove());els=[];S=null;
   document.body.classList.remove('uwon');
   if(/^#(girl|boy)$/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   saved.forEach(({p,lock,sp})=>{delete p._uw;p.lock=lock;p.sp=sp;p.next=0;if(!lock){p.x=p.x<.5?-.05:1.05;target(p)}});saved=[];scene=false;kick(2500);V.dot.focus({preventScroll:true})};
