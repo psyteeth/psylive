@@ -1930,7 +1930,7 @@ function build(sv,Y,heads){const o={Y};
   // реплики героя: бабл едет над его головой
   // на широком экране у т.А: ругань — слева от героя, справа «зато я хороший человек» и над ним вывод — шкала святости
   o.say=el(sv,'g',{});o.sayR=el(sv,'g',{});o.SAY={};Object.entries(SAY).forEach(([k,ls])=>{const sd=Y.side&&k==='R',sl=Y.side&&(k==='top'||k==='ret');o.SAY[k]=ls.map(t=>{
-    const b=sl?bub(-84,-62,t,V.col,[-14,-22],Y.bw):bub(sd?-96:0,sd?-78:-50,t.replace('{ОЙ}',V.g==='m'?'ой':'ая').replace('{ИМ}',V.g==='m'?'им':'ой'),k==='want'?'#2a2a35':V.col,[sd?-18:0,sd?-24:-18],sd?170:Y.bw);(sd?o.sayR:o.say).appendChild(b);return b})});
+    const b=sl?bub(68,-8,t,V.col,[16,-4],Y.bw):bub(sd?-96:0,sd?-78:-50,t.replace('{ОЙ}',V.g==='m'?'ой':'ая').replace('{ИМ}',V.g==='m'?'им':'ой'),k==='want'?'#2a2a35':V.col,[sd?-18:0,sd?-24:-18],sd?170:Y.bw);(sd?o.sayR:o.say).appendChild(b);return b})});
   // справа — оправдания: «я не так…», «я не буду себя плохо вести», «зато я хороший человек»; на телефоне — под шкалой
   o.say2=el(sv,'g',{});const rg=Y.side?o.say2:el(sv,'g',{});
   o.GOOD=RIGHT.map(t=>{t=t.replace('{ОЙ}',V.g==='m'?'ой':'ая').replace('{Л}',V.g==='m'?'л':'ла');const b=Y.side?bub(92,-8,t,V.col,[17,-12],130):bub(Y.rb[0],Y.rb[1],t,V.col,null,160);rg.appendChild(b);return b});
@@ -1956,15 +1956,17 @@ const crack=(f,L,op)=>document.querySelectorAll(`#teeth .tooth[data-f="${f}"]`).
 const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   // первые 3 с стоит на старте, пока проявляется сцена; дальше идёт по кругу
   const a=t<3?{x:PL.st[0],y:PL.st[1],f:'flip',k:'pre',p:0,gp:0}:at(t-3,PL),k=a.k,hy=a.y-42,still=a.pause||k==='pre';
+  // зубик симптомит только в верхней четверти полосы и на вершине (на «провале» уже не мигает); с первым миганием — «ой-ой-ой» и испуг
+  const MX=k==='top'||k==='go'&&a.y<=Y.mp([0,200])[1];
   const bob=!still&&!RM?Math.abs(Math.sin(t*(k==='Rs'||k==='hes'?3.5:6)))*2:0;o.hero.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);
   // внизу головы хвалят — улыбка растёт; потом какое-то время живёт довольный
-  const fA=k==='R'&&a.gp>=.5?'sad':a.f,rs=k==='Rs'?C(a.gp*6+.35):k==='Rp'||(k==='live'&&(a.last||a.f==='res'))?1:-1,fk=rs>=0?'res'+Math.round(rs*20):fA;
+  const fA=k==='R'&&a.gp>=.5?'sad':MX?'scared':a.f,rs=k==='Rs'?C(a.gp*6+.35):k==='Rp'||(k==='live'&&(a.last||a.f==='res'))?1:-1,fk=rs>=0?'res'+Math.round(rs*20):fA;
   if(o.face._k!==fk){o.face.innerHTML=rs>=0?resFace(Math.round(rs*20)/20):FC[fA];o.face._k=fk}
   // взгляд: извиняется — смотрит на нижние головы; «это они плохие» — на ребят у т.Б
   { const L=k==='dn'?[Y.hx[1],Y.hy]:k==='R'&&a.gp<.5?Y.crowd(2):null;let gx=0,gy=0;if(L){const dx=L[0]-a.x,dy=L[1]-hy,d=Math.hypot(dx,dy)||1;gx=dx/d*3.2;gy=dy/d*3.2}
     o.face.setAttribute('transform',`translate(${gx.toFixed(2)} ${gy.toFixed(2)})`) }
   // реплики героя
-  Object.entries(o.SAY).forEach(([kk,bs])=>bs.forEach((b,i)=>{let v=kk===k;if(v&&bs.length>1)v=Math.min(bs.length-1,Math.floor(a.gp*bs.length))===i;b.setAttribute('opacity',v?1:0)}));
+  Object.entries(o.SAY).forEach(([kk,bs])=>bs.forEach((b,i)=>{let v=kk==='top'?MX:kk===k;if(v&&bs.length>1)v=Math.min(bs.length-1,Math.floor(a.gp*bs.length))===i;b.setAttribute('opacity',v?1:0)}));
   o.say2.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);o.sayR.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);
   o.say.setAttribute('transform',`translate(${Math.max(Y.x0+Y.bw/2,Math.min(Y.x0+Y.W-Y.bw/2,a.x)).toFixed(1)} ${(hy-bob).toFixed(1)})`);
   const s=C((Y.bot-a.y)/(Y.bot-Y.top)),ph=RM||(t%.5)<.25?1:.2,bl=k==='R'||k==='sad';
@@ -1976,8 +1978,6 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
     const L=hit?lap%3+1:lap%3,op=bl?(ph===1?1:.55):.45,ck=L+'|'+op;
     if(o.ck!==ck){o.ck=ck;o.H.forEach(h=>h.f&&crack(h.f,L,op))} }
   // зона сепарации: чем выше — тем ярче, мигает с чёрным зубиком; на отступлении — «провал сепарации»
-  // зубик симптомит только в верхней четверти полосы и на вершине; на «провале» уже не мигает
-  const MX=k==='top'||k==='go'&&a.y<=Y.mp([0,200])[1];
   { const zt=k==='go'||k==='top'||k==='ret',zi=zt?C((Y.mp([0,262])[1]-a.y)/(Y.mp([0,262])[1]-Y.mp([0,190])[1])):0;
     o.ZT.g.setAttribute('opacity',zt?(MX?(ph===1?1:.55):k==='ret'?.6:Math.max(.25,zi)):0);o.ZT.t2.setAttribute('opacity',k==='ret'?.6:0);o.ZT.t1.setAttribute('opacity',k==='ret'?0:.5);
     o.OH.setAttribute('opacity',k==='go'&&a.gp>.6||k==='top'?1:0);
