@@ -1862,14 +1862,14 @@ function build(sv,Y,heads){const o={Y};
     el(g,'text',{x:x+w/2,y:y+37,'text-anchor':'middle',class:'bw',fill:col}).textContent=ws[0];return {g,cx:x+w,cy:y+31}};  // масштаб от правого края: края т.А и т.Б всегда на одной вертикали
   const lab=([x,y,an,fs],t)=>{const e=el(sv,'text',{x,y,'text-anchor':an,class:'uwfi lab','font-size':fs});e.textContent=t;return e};
   // бабл: ширина по тексту; tail — куда смотрит хвостик ([x,y]); строки переносятся по maxW
-  const bub=(x,y,txt,col,tail,maxW)=>{col=col||INK;const g=el(sv,'g',{opacity:0,class:'uwbub'}),words=String(txt).split(' '),lines=[];
+  const bub=(x,y,txt,col,tail,maxW,op={})=>{col=col||INK;const g=el(sv,'g',{opacity:0,class:'uwbub'}),words=String(txt).split(' '),lines=[];
     const probe=el(g,'text',{class:'bub'});let cur='';words.forEach(w=>{const n=cur?cur+' '+w:w;probe.textContent=n;if(maxW&&cur&&probe.getComputedTextLength()>maxW-20){lines.push(cur);cur=w}else cur=n});lines.push(cur);
-    let w=0;lines.forEach(l=>{probe.textContent=l;w=Math.max(w,probe.getComputedTextLength())});probe.remove();w+=20;const h=lines.length*16+12;
+    let w=0;lines.forEach(l=>{probe.textContent=l;w=Math.max(w,probe.getComputedTextLength())});probe.remove();w+=20;const h=lines.length*16+12;if(op.lx!=null)x=op.lx+w/2;  // lx — бабл прижат левым краем (справа от головы)
     const down=tail&&tail[1]<y,top=down?y:y-h/2;
     if(tail){const e=down?top:top+h;el(g,'path',{d:`M${x-6} ${e}L${tail[0]} ${tail[1]}L${x+6} ${e}`,fill:'#fff',stroke:col,'stroke-width':1.5})}
     el(g,'rect',{x:x-w/2,y:top,width:w,height:h,rx:12,fill:'#fff',stroke:col,'stroke-width':1.5});
     if(tail)el(g,'rect',{x:x-5,y:down?top-.5:top+h-3,width:10,height:3.5,fill:'#fff'});
-    lines.forEach((l,i)=>el(g,'text',{x,y:top+19+i*16,'text-anchor':'middle',class:'bub',fill:col}).textContent=l);return g};
+    lines.forEach((l,i)=>el(g,'text',{x,y:top+19+i*16,'text-anchor':'middle',class:'bub',fill:op.tc||col}).textContent=l);return g};
   o.bB=box(Y.bB,V.B,'#1D9E75');
   // подписи прицеплены к своим плашкам: «точка Б» — под нижним правым углом, «точка А» — над верхним правым; растут и сжимаются вместе с ними
   o.lB=el(o.bB.g,'text',{x:Y.bB[0]+Y.bB[2]-4,y:Y.bB[1]+62+Y.lB[3]*.95,'text-anchor':'end',class:'lab','font-size':Y.lB[3]});o.lB.textContent='точка Б';
@@ -1936,10 +1936,10 @@ function build(sv,Y,heads){const o={Y};
   // реплики героя: бабл едет над его головой
   // на широком экране у т.А: ругань — слева от героя, справа «зато я хороший человек» и над ним вывод — шкала святости
   o.say=el(sv,'g',{});o.sayR=el(sv,'g',{});o.SAY={};Object.entries(SAY).forEach(([k,ls])=>{const sd=Y.side&&k==='R',sl=Y.side&&(k==='top'||k==='ret');o.SAY[k]=ls.map(t=>{
-    const b=sl?bub(68,-8,t,V.col,[16,-4],Y.bw):bub(sd?-96:0,sd?-78:-50,t.replace('{ОЙ}',V.g==='m'?'ой':'ая').replace('{ИМ}',V.g==='m'?'им':'ой'),k==='want'?'#2a2a35':V.col,[sd?-18:0,sd?-24:-18],sd?170:Y.bw);(sd?o.sayR:o.say).appendChild(b);return b})});
+    const HT={tc:'#2a2a35'},b=sl?bub(0,-8,t,V.col,[18,-4],Y.bw,{lx:28,tc:HT.tc}):bub(sd?-96:0,sd?-78:-50,t.replace('{ОЙ}',V.g==='m'?'ой':'ая').replace('{ИМ}',V.g==='m'?'им':'ой'),k==='want'?'#2a2a35':V.col,[sd?-18:0,sd?-24:-18],sd?170:Y.bw,HT);(sd?o.sayR:o.say).appendChild(b);return b})});
   // справа — оправдания: «я не так…», «я не буду себя плохо вести», «зато я хороший человек»; на телефоне — под шкалой
   o.say2=el(sv,'g',{});const rg=Y.side?o.say2:el(sv,'g',{});
-  o.GOOD=RIGHT.map(t=>{t=t.replace('{ОЙ}',V.g==='m'?'ой':'ая').replace('{Л}',V.g==='m'?'л':'ла');const b=Y.side?bub(92,-8,t,V.col,[17,-12],130):bub(Y.rb[0],Y.rb[1],t,V.col,null,160);rg.appendChild(b);return b});
+  o.GOOD=RIGHT.map(t=>{t=t.replace('{ОЙ}',V.g==='m'?'ой':'ая').replace('{Л}',V.g==='m'?'л':'ла');const b=Y.side?bub(92,-8,t,V.col,[17,-12],130,{tc:'#2a2a35'}):bub(Y.rb[0],Y.rb[1],t,V.col,null,160,{tc:'#2a2a35'});rg.appendChild(b);return b});
   if(Y.side){o.SV.setAttribute('transform','translate(92 -48)');o.say2.appendChild(o.SV)}return o}
 const open=v=>{if(on)return;V=v||VAR.girl;if(focus)exitFocus();if(curScene)curScene.stop();clearTimeout(dirT);queue=[];scene=true;on=true;els=[];
   document.body.classList.add('uwon');stat.ev(V.ev);
