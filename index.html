@@ -1918,7 +1918,9 @@ function build(sv,Y,heads){const o={Y};
         e.setAttribute('x',Math.max(xx+w+12,Math.min(xx+ww/2+w/2,av)).toFixed(1))});
       // OVERRIDE — по центру под «опасность деструкции образа»
       const w1=o.ZB.t1.getComputedTextLength(),c1=+o.ZB.t1.getAttribute('x')-w1/2;[o.ZB.t1,o.ZB.t2].forEach(e=>{e.setAttribute('text-anchor','middle');e.setAttribute('x',c1.toFixed(1))});
-      o.ZB.c1=[c1,+o.ZB.t1.getAttribute('y')] }
+      o.ZB.c1=[c1,+o.ZB.t1.getAttribute('y')];
+      // «OVERRIDE:» стоит, меняется только слово после него
+      o.ZB.t2.textContent='';const sp=el(o.ZB.t2,'tspan',{});sp.textContent='OVERRIDE: ';o.ZB.w=el(o.ZB.t2,'tspan',{});o.ZB.w.textContent=OVR[0].replace('OVERRIDE: ','') }
     const ab=V.g==='m'?'он может узнать правду о том, кто он на самом деле':'она может узнать правду о том, кто она на самом деле';
     o.OH=bub(Y.hx[1],Y.hy-58,'о нет, '+ab,'#7a3b3b',null,Y.side?320:300);
     { const r=o.OH.querySelector('rect'),bb=r.getBBox(),yb=bb.y+bb.height;o.H.forEach(h=>{const tx=Math.max(bb.x+14,Math.min(bb.x+bb.width-14,h.x));
@@ -1996,8 +1998,8 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   { const zt=k==='go'||k==='top'||k==='ret',zi=zt?C((Y.mp([0,262])[1]-a.y)/(Y.mp([0,262])[1]-Y.mp([0,190])[1])):0;
     o.ZT.g.setAttribute('opacity',zt?(MX?(ph===1?1:.55):k==='ret'?.6:Math.max(.25,zi)):0);o.ZT.t2.setAttribute('opacity',k==='ret'?.6:0);o.ZT.t1.setAttribute('opacity',k==='ret'?0:.5);
     o.OH.setAttribute('opacity',k==='go'&&a.gp>.6||k==='top'?1:0);
-    const zb=k==='R'||k==='sad';o.ZB.g.setAttribute('opacity',zb?(LO&&!RM?(.8+.2*Math.cos(t*Math.PI*2/2.2)).toFixed(2):1):0);{const ev=LO;o.ZB.t2.setAttribute('opacity',ev?.8:0);if(ev){const P=1.8,u=(t%P)/P,w=OVR[Math.floor(t/P)%OVR.length];if(o.ZB.t2.textContent!==w)o.ZB.t2.textContent=w;
-      o.ZB.t2.setAttribute('opacity',(.8*Math.min(1,u/.18,(1-u)/.18)).toFixed(2))}  // слово плавно гаснет и проявляется
+    const zb=k==='R'||k==='sad';o.ZB.g.setAttribute('opacity',zb?1:0);o.ZB.g.querySelector('rect').setAttribute('opacity',LO&&!RM?(.8+.2*Math.cos(t*Math.PI*2/2.2)).toFixed(2):1);{const ev=LO;o.ZB.t2.setAttribute('opacity',ev?.8:0);if(ev){const P=1.8,u=(t%P)/P,w=OVR[Math.floor(t/P)%OVR.length].replace('OVERRIDE: ','');if(o.ZB.w.textContent!==w)o.ZB.w.textContent=w;
+      o.ZB.w.setAttribute('fill-opacity',Math.min(1,u/.18,(1-u)/.18).toFixed(2))}  // слово плавно гаснет и проявляется
     // синяя строка спокойно дышит: плавно ярче-бледнее и чуть больше-меньше
     const br=ev&&!RM?(1-Math.cos(t*Math.PI*2/2.2))/2:0,[c1x,c1y]=o.ZB.c1;o.ZB.t1.setAttribute('opacity',zb?(ev?(.45+.45*br).toFixed(2):.7):0);
     o.ZB.t1.setAttribute('transform',`translate(${c1x} ${c1y}) scale(${(1+.06*br).toFixed(3)}) translate(${-c1x} ${-c1y})`)} }
