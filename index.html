@@ -1836,17 +1836,18 @@ const CROWD=['😁','😎','🤪','🤬','😭'],MOCK=['обиженка','ха-
 const RT={st:[-175,406],seg:[['live','res',[-202,340]],['live','flip',[-175,303]],
   ['hes','think',[-76,326]],['hes','think',[14,324]],['hes','think',[63,291]],['hes','think',[104,266]],['hes','think',[157,279]],['hes','conf',[182,311]],
   ['want','conf',3],['go','cool',[174,258]],['go','cool',[202,221]],['go','cool',[284,209]],['go','cool',[391,193]],['go','cool',[428,190]],
-  ['top','scared',1.4],['ret','scared',[530,221]],['ret','conf',[629,258]],['dn','annoy',[694,324]],['R','mad',[715,398]],['R','mad',[661,440]],
-  ['R','mad',7.5],['sad','sad',[615,452]],
+  ['top','scared',1.4],['ret','scared',[530,221]],['ret','conf',[629,258]],['dn','annoy',[694,324]],['R','mad',[705,396]],['R','mad',[575,436]],
+  ['R','mad',9],['sad','sad',[535,452]],
   ['Rs','res',[540,446]],['Rs','res',[440,426]],['Rs','res',[350,414]],['Rs','res',[233,410]],['Rs','res',[94,410]],['Rs','res',[-60,408]],['Rp','res',2.5],['live','res',[-175,406]]]};
 const NAR=['🌈','🦄','✨','👑','⭐','🏆','💎'];
 const SPD={live:45,hes:34,go:40,ret:50,dn:45,R:40,sad:38,Rs:28};
-const SAY={want:['блин, так хочется быть такими же, как они'],top:['ой-ой-ой'],ret:['ой-ой-ой'],R:['капец, вы меня бесите','пошли нахер, уроды!','вы ещё пожалеете у меня','вы ещё у меня попляшете','я не так{ОЙ}','я выше этого']};
+const SAY={want:['блин, так хочется быть такими же, как они'],top:['ой-ой-ой'],ret:['ой-ой-ой','плохо-плохо-плохо'],R:['капец, вы меня бесите','пошли нахер, уроды!','вы ещё пожалеете у меня','вы ещё у меня попляшете','я выше этого']};
+const RIGHT=['я не так{ОЙ}','я не буду себя плохо вести','зато я хороший человек'];
 const LAY={
   d:{x0:-220,W:960,H:590,bB:[400,10,250],lB:[650,140,'end',26],crowd:i=>[170+i*38,114],hx:[75,210,345],hy:462,lA:[452,478,'start',24],bA:[460,504,240],
-     top:190,bot:455,sc:[.75,1.15],scA:[.8,1.3],td:[400,234],tr:[500,372],sv:[630,282],gb:[-104,12,130],mp:q=>q,bw:220},
+     top:190,bot:455,sc:[.75,1.15],scA:[.8,1.3],td:[400,234],tr:[500,372],side:1,mp:q=>q,bw:220},
   m:{x0:0,W:400,H:590,bB:[160,8,232],lB:[392,102,'end',24],crowd:i=>[24+i*32,130],hx:[65,200,335],hy:410,lA:[12,562,'start',22],bA:[150,520,242],
-     top:232,bot:365,sc:[.85,1],td:[255,274],tr:[230,314],sv:[296,196],gb:[-62,6,96],cbx:[46,50,116,128,178],mp:([x,y])=>[15+(x+202)/917*370,232+(y-190)/265*133],bw:170}};
+     top:232,bot:365,sc:[.85,1],td:[255,274],tr:[230,314],sv:[296,160],rb:[296,216],cbx:[46,50,116,128,178],mp:([x,y])=>[15+(x+202)/917*370,232+(y-190)/265*133],bw:170}};
 // отрезки с длительностями и группы подряд идущих одинаковых «что» (для прогресса внутри эпизода)
 const plan=Y=>{let p=Y.mp(RT.st),T=0;const S=RT.seg.map(([k,f,q])=>{const pause=typeof q==='number',to=pause?p:Y.mp(q);
   const d=pause?q:Math.hypot(to[0]-p[0],to[1]-p[1])/(SPD[k]||40)*(Y.mp===LAY.m.mp?2.3:1);const sg={k,f,a:p,b:to,d,t0:T,pause};T+=d;p=to;return sg});
@@ -1890,16 +1891,21 @@ function build(sv,Y,heads){const o={Y};
   o.nar=el(sv,'g',{});o.NP=Array.from({length:16},(_,i)=>({e:NAR[i%NAR.length],dx:(i*53%300)-150,ph:i*.137%1,sp:.16+(i*29%10)/60,
     n:el(o.nar,'text',{'text-anchor':'middle','dominant-baseline':'central',class:'em',opacity:0})}));o.NP.forEach(q=>q.n.textContent=q.e);o.nI=0;o.nT=0;
   // шкала святости: пока он психует и мигает красный зубик — «аптечное» уведомление, полоска растёт с каждой вспышкой
-  { const q=el(sv,'g',{opacity:0,transform:`translate(${Y.sv.join(' ')})`}),G='#1f7a3e',FN={'font-family':'Neucha,"Comic Sans MS",cursive'};
-    el(q,'rect',{x:-86,y:-30,width:172,height:62,rx:12,fill:'#fff',stroke:'#bfe3c9','stroke-width':2});
-    el(q,'circle',{cx:-62,cy:0,r:15,fill:'#fff',stroke:G,'stroke-width':2.4});el(q,'path',{d:'M-62 -8v16M-70 0h16',stroke:G,'stroke-width':4.5,'stroke-linecap':'round'});
-    el(q,'text',{x:-40,y:-11,'font-size':13,fill:G,...FN}).textContent='моральная святость';
-    el(q,'rect',{x:-40,y:-4,width:112,height:12,rx:6,fill:'#fff',stroke:G,'stroke-width':1.8});
-    o.svF=el(q,'rect',{x:-38,y:-2,width:0,height:8,rx:4,fill:'#2fa354'});
-    el(q,'text',{x:-40,y:24,'font-size':12,fill:G,...FN}).textContent='уровень повышен ▲';o.SV=q }
+  { const q=el(sv,'g',{opacity:0,transform:`translate(${(Y.sv||[0,0]).join(' ')})`}),G='#1f6b3a';
+    el(q,'rect',{x:-76,y:-27,width:152,height:54,rx:10,fill:'#fff',stroke:'#cfe8d6','stroke-width':1.5});
+    el(q,'circle',{cx:-53,cy:0,r:13,fill:'#2fa354'});el(q,'path',{d:'M-53 -7v14M-60 0h14',stroke:'#fff','stroke-width':3.6,'stroke-linecap':'round'});
+    el(q,'text',{x:-33,y:-9,'font-size':11.5,'font-weight':500,fill:G}).textContent='моральная святость';
+    el(q,'rect',{x:-33,y:-2,width:100,height:7,rx:3.5,fill:'#e3f2e7'});
+    o.svF=el(q,'rect',{x:-33,y:-2,width:0,height:7,rx:3.5,fill:'#2fa354'});
+    el(q,'text',{x:-33,y:18,'font-size':11,fill:G}).textContent='уровень повышен ▲';o.SV=q }
   // реплики героя: бабл едет над его головой
-  o.say=el(sv,'g',{});o.SAY={};Object.entries(SAY).forEach(([k,ls])=>{o.SAY[k]=ls.map(t=>{const b=bub(0,-50,t.replace('{ОЙ}',V.g==='m'?'ой':'ая'),V.col,[0,-18],Y.bw);o.say.appendChild(b);return b})});
-  o.say2=el(sv,'g',{});o.good=bub(Y.gb[0],Y.gb[1],'зато я хороший человек',V.col,[-17,2],Y.gb[2]);o.say2.appendChild(o.good);return o}
+  // на широком экране у т.А: ругань — слева от героя, справа «зато я хороший человек» и над ним вывод — шкала святости
+  o.say=el(sv,'g',{});o.sayR=el(sv,'g',{});o.SAY={};Object.entries(SAY).forEach(([k,ls])=>{const sd=Y.side&&k==='R';o.SAY[k]=ls.map(t=>{
+    const b=bub(sd?-96:0,sd?-78:-50,t.replace('{ОЙ}',V.g==='m'?'ой':'ая'),V.col,[sd?-18:0,sd?-24:-18],sd?170:Y.bw);(sd?o.sayR:o.say).appendChild(b);return b})});
+  // справа — оправдания: «я не так…», «я не буду себя плохо вести», «зато я хороший человек»; на телефоне — под шкалой
+  o.say2=el(sv,'g',{});const rg=Y.side?o.say2:el(sv,'g',{});
+  o.GOOD=RIGHT.map(t=>{t=t.replace('{ОЙ}',V.g==='m'?'ой':'ая');const b=Y.side?bub(92,-8,t,V.col,[17,-12],130):bub(Y.rb[0],Y.rb[1],t,V.col,null,160);rg.appendChild(b);return b});
+  if(Y.side){o.SV.setAttribute('transform','translate(92 -48)');o.say2.appendChild(o.SV)}return o}
 const open=v=>{if(on)return;V=v||VAR.girl;if(focus)exitFocus();if(curScene)curScene.stop();clearTimeout(dirT);queue=[];scene=true;on=true;els=[];
   document.body.classList.add('uwon');stat.ev(V.ev);
   saved=[];leave();
@@ -1923,16 +1929,17 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   const a=t<3?{x:PL.st[0],y:PL.st[1],f:'flip',k:'pre',p:0,gp:0}:at(t-3,PL),k=a.k,hy=a.y-42,still=a.pause||k==='pre';
   const bob=!still&&!RM?Math.abs(Math.sin(t*(k==='Rs'||k==='hes'?3.5:6)))*2:0;o.hero.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);
   // внизу головы хвалят — улыбка растёт; потом какое-то время живёт довольный
-  const rs=k==='Rs'?C(a.gp*6+.35):k==='Rp'||(k==='live'&&(a.last||a.f==='res'))?1:-1,fk=rs>=0?'res'+Math.round(rs*20):a.f;
-  if(o.face._k!==fk){o.face.innerHTML=rs>=0?resFace(Math.round(rs*20)/20):FC[a.f];o.face._k=fk}
+  const fA=k==='R'&&a.gp>=.5?'sad':a.f,rs=k==='Rs'?C(a.gp*6+.35):k==='Rp'||(k==='live'&&(a.last||a.f==='res'))?1:-1,fk=rs>=0?'res'+Math.round(rs*20):fA;
+  if(o.face._k!==fk){o.face.innerHTML=rs>=0?resFace(Math.round(rs*20)/20):FC[fA];o.face._k=fk}
   // реплики героя
-  Object.entries(o.SAY).forEach(([kk,bs])=>bs.forEach((b,i)=>{let v=kk===k;if(v&&bs.length>1)v=Math.min(bs.length-1,Math.floor(a.gp*bs.length))===i;if(kk==='ret')v=v&&a.gp<.5;b.setAttribute('opacity',v?1:0)}));
-  o.say2.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);
+  Object.entries(o.SAY).forEach(([kk,bs])=>bs.forEach((b,i)=>{let v=kk===k;if(v&&bs.length>1)v=Math.min(bs.length-1,Math.floor(a.gp*bs.length))===i;b.setAttribute('opacity',v?1:0)}));
+  o.say2.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);o.sayR.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);
   o.say.setAttribute('transform',`translate(${Math.max(Y.x0+Y.bw/2,Math.min(Y.x0+Y.W-Y.bw/2,a.x)).toFixed(1)} ${(hy-bob).toFixed(1)})`);
   const s=C((Y.bot-a.y)/(Y.bot-Y.top)),ph=RM||(t%.5)<.25?1:.2,bl=k==='R'||k==='sad';
   // чёрный зубик — у т.Б; красный — на спуске к т.А, пока огрызается и грустно бредёт; «лошара» мигают с ним в такт, потом просто висят
-  { const on=k==='R'||k==='sad';o.SV.setAttribute('opacity',on?1:0);o.good.setAttribute('opacity',k==='R'&&a.gp>.12||k==='sad'?1:0);
-    if(on)o.svF.setAttribute('width',(108*(k==='sad'?1:Math.min(1,Math.ceil(a.gp*14)/14))).toFixed(1)) }
+  // вывод: на «я не так…» / «я выше этого» он грустнеет, справа — «зато я хороший человек», над ним шкала святости растёт с каждой вспышкой
+  { const g0=.5,on=k==='R'&&a.gp>=g0||k==='sad',gi=k==='sad'?2:Math.min(2,Math.floor((a.gp-g0)/(1-g0)*3));o.SV.setAttribute('opacity',on?1:0);o.GOOD.forEach((b,i)=>b.setAttribute('opacity',on&&i===gi?1:0));
+    if(on)o.svF.setAttribute('width',(100*(k==='sad'?1:Math.min(1,Math.ceil((a.gp-g0)/(1-g0)*7)/7))).toFixed(1)) }
   { if(o.rT==null)o.rT=PL.S.find(q=>q.k==='R').t0;const tt=Math.max(0,t-3),lap=Math.floor(tt/PL.T),hit=t>=3&&tt%PL.T>=o.rT;
     const L=hit?lap%3+1:lap%3,op=bl?(ph===1?1:.55):.45,ck=L+'|'+op;
     if(o.ck!==ck){o.ck=ck;o.H.forEach(h=>h.f&&crack(h.f,L,op))} }
