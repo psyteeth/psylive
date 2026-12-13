@@ -1887,6 +1887,16 @@ function build(sv,Y,heads){const o={Y};
   // мигающие зубики — крупные, на своих местах: чёрный под т.Б, красный на спуске к т.А
   const bd=dark=>{const q=el(sv,'g',{opacity:0,transform:`translate(${(dark?Y.td:Y.tr).join(' ')}) scale(1.7)`});el(q,'circle',{r:10,fill:dark?'#1c1c1c':RD,stroke:dark?RD:'#111','stroke-width':2.4});el(q,'g',{}).innerHTML=TOOTH;return q};
   o.BD=bd(1);o.BR=bd(0);o.hero=g;
+  // зоны: розовая штриховка у т.Б — «опасность сепарации», голубая у т.А — «опасность разоблачения образа»; видны, только пока герой в зоне
+  { const df=el(sv,'defs',{});sv.insertBefore(df,sv.firstChild);[['uwzp','#f2a0c4'],['uwzb','#8cc4f2']].forEach(([id,c])=>{const pt=el(df,'pattern',{id:id+V.g,width:10,height:10,patternUnits:'userSpaceOnUse',patternTransform:'rotate(-35)'});el(pt,'line',{x1:0,y1:0,x2:0,y2:10,stroke:c,'stroke-width':5,opacity:.45})});
+    const fs=Y.side?12:9,rx=Y.x0+Y.W-(Y.side?16:6),zone=(a,b,id,l1,c1,l2,c2)=>{const [x1,y1]=Y.mp(a),[x2,y2]=Y.mp(b),q=el(sv,'g',{opacity:0});
+      sv.insertBefore(q,df.nextSibling);el(q,'rect',{x:x1,y:y1,width:x2-x1,height:y2-y1,rx:12,fill:`url(#${id+V.g})`});const cy=(y1+y2)/2;
+      el(q,'text',{x:rx,y:cy,'font-size':fs,'font-weight':500,fill:c1,'text-anchor':'middle',transform:`rotate(90 ${rx} ${cy})`}).textContent=l1;
+      const t2=el(q,'text',{x:rx-fs-4,y:cy,'font-size':fs,'font-weight':600,fill:c2,'text-anchor':'middle',transform:`rotate(90 ${rx-fs-4} ${cy})`,opacity:0});t2.textContent=l2;return {g:q,t2}};
+    o.ZT=zone([300,168],[700,262],'uwzp','опасность сепарации','#c2457f','↓ провал сепарации','#c0392b');
+    o.ZB=zone([470,380],[720,464],'uwzb','разоблачение образа','#2f74b5','override · я хороший','#2f74b5');
+    const ab=V.g==='m'?'он может узнать правду о том, кто он на самом деле':'она может узнать правду о том, кто она на самом деле';
+    o.OH=bub(Y.hx[1],Y.hy-50,'о нет, '+ab,'#7a3b3b',null,Y.side?320:300) }
   // нарциссический снег: пока хвалят — сыплются радуги, единороги, короны; потом мельчают, бледнеют и тают
   o.nar=el(sv,'g',{});o.NP=Array.from({length:16},(_,i)=>({e:NAR[i%NAR.length],dx:(i*53%300)-150,ph:i*.137%1,sp:.16+(i*29%10)/60,
     n:el(o.nar,'text',{'text-anchor':'middle','dominant-baseline':'central',class:'em',opacity:0})}));o.NP.forEach(q=>q.n.textContent=q.e);o.nI=0;o.nT=0;
@@ -1943,6 +1953,11 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   { if(o.rT==null)o.rT=PL.S.find(q=>q.k==='R').t0;const tt=Math.max(0,t-3),lap=Math.floor(tt/PL.T),hit=t>=3&&tt%PL.T>=o.rT;
     const L=hit?lap%3+1:lap%3,op=bl?(ph===1?1:.55):.45,ck=L+'|'+op;
     if(o.ck!==ck){o.ck=ck;o.H.forEach(h=>h.f&&crack(h.f,L,op))} }
+  // зона сепарации: чем выше — тем ярче, мигает с чёрным зубиком; на отступлении — «провал сепарации»
+  { const zt=k==='go'||k==='top'||k==='ret',zi=zt?C((Y.mp([0,262])[1]-a.y)/(Y.mp([0,262])[1]-Y.mp([0,190])[1])):0;
+    o.ZT.g.setAttribute('opacity',zt?(k==='top'||k==='ret'?(ph===1?1:.55):Math.max(.25,zi)):0);o.ZT.t2.setAttribute('opacity',k==='ret'?1:0);
+    o.OH.setAttribute('opacity',k==='go'&&a.gp>.6||k==='top'?1:0);
+    const zb=k==='R'||k==='sad';o.ZB.g.setAttribute('opacity',zb?(ph===1?1:.6):0);o.ZB.t2.setAttribute('opacity',k==='R'&&a.gp>=.5||k==='sad'?1:0) }
   o.BD.setAttribute('opacity',k==='top'||k==='ret'?ph:0);o.BR.setAttribute('opacity',bl?ph:0);
   const mk=k==='R'?a.gp*2.5:bl||k==='Rs'||k==='Rp'?1:k==='live'&&a.last?1-a.p*1.5:0;o.MOCK.forEach((b,i)=>b.setAttribute('opacity',mk-i*.12>0?(bl?ph:1):0));
   const cp=k==='go'?a.gp*1.3-.3:k==='top'?.6:-1;o.CHEER.forEach((b,i)=>b.setAttribute('opacity',cp>i*.12&&cp<i*.12+.7?1:0));
