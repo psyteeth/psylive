@@ -1844,7 +1844,7 @@ const SPD={live:45,hes:34,go:40,ret:50,dn:45,R:40,sad:38,Rs:28};
 const SAY={want:['блин, так хочется быть такими же, как они'],top:['ой-ой-ой'],ret:['ой-ой-ой','плохо-плохо-плохо'],R:['капец, вы меня бесите','пошли нахер, уроды!','вы ещё пожалеете у меня','вы ещё у меня попляшете','я выше этого']};
 const RIGHT=['я не так{ОЙ}','я не буду себя плохо вести','зато я хороший человек'];
 const LAY={
-  d:{x0:-220,W:960,H:590,bB:[400,10,250],lB:[650,140,'end',26],crowd:i=>[170+i*38,114],hx:[75,210,345],hy:462,lA:[452,478,'start',24],bA:[460,504,240],
+  d:{x0:-220,W:960,H:590,bB:[400,10,250],lB:[650,140,'end',26],crowd:i=>[170+i*38,114],hx:[75,210,345],hy:462,lA:[452,478,'start',24],bA:[410,504,240],
      top:190,bot:455,sc:[.55,1.15],scA:[.6,1.3],td:[400,234],tr:[500,372],side:1,mp:q=>q,bw:220},
   m:{x0:0,W:400,H:590,bB:[160,8,232],lB:[392,102,'end',24],crowd:i=>[24+i*32,130],hx:[65,200,335],hy:410,lA:[12,562,'start',22],bA:[150,520,242],
      top:232,bot:365,sc:[.5,1.1],scA:[.5,1.1],td:[255,274],tr:[230,314],sv:[296,160],rb:[296,216],cbx:[46,50,116,128,178],mp:([x,y])=>[15+(x+202)/917*370,232+(y-190)/265*133],bw:170}};
@@ -1858,7 +1858,7 @@ const at=(t,PL)=>{t%=PL.T;for(const sg of PL.S)if(t<sg.t0+sg.d){const k=(t-sg.t0
 function build(sv,Y,heads){const o={Y};
   const box=([x,y,w],ws,col)=>{const g=el(sv,'g',{class:'uwfi'});el(g,'rect',{x,y,width:w,height:62,rx:9,fill:'#fff',stroke:'#333','stroke-width':1.4});
     [[ws[1],.27,17],[ws[2],.73,17],[ws[3],.27,55],[ws[4],.73,55]].forEach(a=>{el(g,'text',{x:x+w*a[1],y:y+a[2],'text-anchor':'middle',class:'w'}).textContent=a[0]});
-    el(g,'text',{x:x+w/2,y:y+37,'text-anchor':'middle',class:'bw',fill:col}).textContent=ws[0];return {g,cx:x+w/2,cy:y+31}};
+    el(g,'text',{x:x+w/2,y:y+37,'text-anchor':'middle',class:'bw',fill:col}).textContent=ws[0];return {g,cx:x+w,cy:y+31}};  // масштаб от правого края: края т.А и т.Б всегда на одной вертикали
   const lab=([x,y,an,fs],t)=>{const e=el(sv,'text',{x,y,'text-anchor':an,class:'uwfi lab','font-size':fs});e.textContent=t;return e};
   // бабл: ширина по тексту; tail — куда смотрит хвостик ([x,y]); строки переносятся по maxW
   const bub=(x,y,txt,col,tail,maxW)=>{col=col||INK;const g=el(sv,'g',{opacity:0,class:'uwbub'}),words=String(txt).split(' '),lines=[];
