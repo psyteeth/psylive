@@ -1842,6 +1842,7 @@ const RT={st:[-175,406],seg:[['live','res',[-202,340]],['live','flip',[-175,303]
 const NAR=['🌈','🦄','✨','👑','⭐','🏆','💎'];
 const SPD={live:45,hes:34,go:40,ret:50,dn:45,R:40,sad:38,Rs:28};
 const SAY={want:['блин, так хочется быть такими же, как они'],top:['ой-ой-ой'],ret:['ой-ой-ой','плохо-плохо-плохо'],R:['капец, вы меня бесите','пошли нахер, уроды!','вы ещё пожалеете у меня','вы ещё у меня попляшете','я выше этого']};
+const OVR=['они тупые','они уроды','они козлы','они твари','они сволочи'].map(w=>('override · '+w).toUpperCase());
 const RIGHT=['я не так{ОЙ}','я не буду себя плохо вести','зато я хороший человек'];
 const LAY={
   d:{x0:-220,W:960,H:590,bB:[400,10,250],lB:[650,140,'end',26],crowd:i=>[170+i*38,114],hx:[75,210,345],hy:462,lA:[452,478,'start',24],bA:[410,504,240],
@@ -1897,7 +1898,7 @@ function build(sv,Y,heads){const o={Y};
       const cx=(x1+x2)/2,wm=(t,c)=>{const e=el(q,'text',{x:cx,y:cy,'font-size':fs,'font-weight':700,fill:c,'text-anchor':'middle','dominant-baseline':'central','letter-spacing':Y.side?6:2,opacity:.5});e.textContent=t.toUpperCase();return e};
       const t1=wm(l1,c1),t2=wm(l2,c2);t2.setAttribute('opacity',0);return {g:q,t1,t2}};
     o.ZT=zone([-200,168],[700,262],'uwzp','опасность сепарации','#e58bb3','провал сепарации','#d9534f');
-    o.ZB=zone([-200,370],[720,438],'uwzb','опасность разоблачения образа','#7fb2e5','override · я хороший','#4a86c8');
+    o.ZB=zone([-200,370],[720,438],'uwzb','опасность разоблачения образа','#7fb2e5','override · они тупые','#4a86c8');
     const ab=V.g==='m'?'он может узнать правду о том, кто он на самом деле':'она может узнать правду о том, кто она на самом деле';
     o.OH=bub(Y.hx[1],Y.hy-58,'о нет, '+ab,'#7a3b3b',null,Y.side?320:300);
     { const r=o.OH.querySelector('rect'),bb=r.getBBox(),yb=bb.y+bb.height;o.H.forEach(h=>{const tx=Math.max(bb.x+14,Math.min(bb.x+bb.width-14,h.x));
@@ -1964,7 +1965,7 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   { const zt=k==='go'||k==='top'||k==='ret',zi=zt?C((Y.mp([0,262])[1]-a.y)/(Y.mp([0,262])[1]-Y.mp([0,190])[1])):0;
     o.ZT.g.setAttribute('opacity',zt?(k==='top'||k==='ret'?(ph===1?1:.55):Math.max(.25,zi)):0);o.ZT.t2.setAttribute('opacity',k==='ret'?.6:0);o.ZT.t1.setAttribute('opacity',k==='ret'?0:.5);
     o.OH.setAttribute('opacity',k==='go'&&a.gp>.6||k==='top'?1:0);
-    const zb=k==='R'||k==='sad';o.ZB.g.setAttribute('opacity',zb?(ph===1?1:.6):0);{const ev=k==='R'&&a.gp>=.5||k==='sad';o.ZB.t2.setAttribute('opacity',ev?.6:0);o.ZB.t1.setAttribute('opacity',ev?0:.5)} }
+    const zb=k==='R'||k==='sad';o.ZB.g.setAttribute('opacity',zb?(ph===1?1:.6):0);{const ev=k==='R'&&a.gp>=.5||k==='sad';o.ZB.t2.setAttribute('opacity',ev?.6:0);if(ev){const w=OVR[Math.floor(t/.9)%OVR.length];if(o.ZB.t2.textContent!==w)o.ZB.t2.textContent=w}o.ZB.t1.setAttribute('opacity',ev?0:.5)} }
   o.BD.setAttribute('opacity',k==='top'||k==='ret'?ph:0);o.BR.setAttribute('opacity',bl?ph:0);
   const mk=k==='R'?a.gp*2.5:bl||k==='Rs'||k==='Rp'?1:k==='live'&&a.last?1-a.p*1.5:0;o.MOCK.forEach((b,i)=>b.setAttribute('opacity',mk-i*.12>0?(bl?ph:1):0));
   const cp=k==='go'?a.gp*1.3-.3:k==='top'?.6:-1;o.CHEER.forEach((b,i)=>b.setAttribute('opacity',cp>i*.12&&cp<i*.12+.7?1:0));
