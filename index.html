@@ -388,7 +388,7 @@ body.focus .allw{display:none}
 .uwdot{position:absolute;left:9%;top:92px;z-index:3;width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer}
 .uwdot::before{content:'';position:absolute;left:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#e46aa2;opacity:.18;transition:opacity .3s}
 .uwdot.m{left:auto;right:9%}.uwdot.m::before{background:#4a86e8}.uwdot:hover::before,.uwdot:focus-visible::before{opacity:.7}
-body.uwon .uwdot{display:none}body.uwon .cnt{display:none}body.uwon .arena>.p.old{opacity:0!important;transition:opacity 1.2s}
+body.uwon .uwdot{display:none}body.uwon .cnt{display:none}body.uwon .arena>.p{opacity:0!important;pointer-events:none;transition:opacity 1.2s} /* в сцене героя — никаких участников, даже пришедших во время показа */
 /* сцена — одна SVG-картинка: вписывается в площадку по центру, пропорции как в эскизе */
 .uwl{position:absolute;inset:0;z-index:150;pointer-events:none}
 .uwsv{position:absolute;inset:6px 0 4px;width:100%;height:calc(100% - 10px)}.uwsv.m{top:56px;height:calc(100% - 60px)}
