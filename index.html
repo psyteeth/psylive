@@ -1343,7 +1343,8 @@ const cardRender=p=>{const box=PL.querySelector('.cardx'),{kt,sum}=cardOf(p);box
   // портрет зуба: из калибровок, атак и стычек; каждый элемент — абзац
   // до 49 калибровок он «предварительный»; показываем, только когда пройдены все элементы карточки хотя бы одного зуба
   const PG=p.bot?[]:progOf(p),full=PG.some(r=>r[2]>=ELN),fin=PG.some(r=>r[2]>=ELN&&r[3]>=CALN),sm=el('div','sum');sm.append(el('b',null,fin?'Портрет зуба:':'Предварительный портрет:'));
-  if(full&&sum&&sum.length)sum.forEach(x=>{const m=x.match(/^(Главная подсказка:)\s*(.+)$/),e=el('p');if(m){const w=el('span','psn');w.append(el('b',null,m[1]+' '),soft(m[2]));e.append(w)}
+  // паспорт зуба: строка «поле: значение» — подпись жирным, вся строка подсвечивается картинкой
+  if(full&&sum&&sum.length)sum.forEach(x=>{const m=x.match(/^(Главная подсказка:|[а-яё][а-яёА-ЯЁ ]{1,40}?:)\s*(.+)$/),e=el('p');if(m){const w=el('span','psn');w.append(el('b',null,m[1]+' '),soft(m[2]));e.append(w)}
     else soft(x).split(/(?<=[.!?…])\s+(?=[А-ЯЁ\d«])/).forEach((t,k)=>e.append(k?' ':'',el('span','psn',t)));sm.append(e)});
   else sm.append(el('span','nv',' появится, когда карточка зуба будет заполнена.'));box.append(sm);
   // живой портрет: открытая картинка переживает перерисовку карточки; во время сцены закрывается
