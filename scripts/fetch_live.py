@@ -31,6 +31,7 @@ DIAG_WORD_RE = re.compile(r"^(?:не )?[а-яё]{2,30}(?:ая|яя|аяся)$|^(
 DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 UPDATED_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$")
 BAD_TEXT_RE = re.compile(r"https?:|www\.|@\w|#|\d{5,}")
+TRAINERS = 4  # номера тренеров на тропе: 0 — неизвестен, 1–4
 STATS_KEYS = {"blocks", "comm", "table_people", "efir_unmatched", "efir_ambiguous", "reports", "reports_matched", "point_b", "point_b_matched", "zub_msgs", "self_teeth", "nick_teeth", "cards", "inten", "mins", "path"}
 MONTH3_RE = re.compile(r"янв|фев|мар|апр|май|июн|июл|авг|сен|окт|ноя|дек")
 
@@ -227,7 +228,8 @@ def clean(raw, pools):
                            for c in x[1])):
             raise Bad(f"mins.rows[{i}]")
         out_mi.append([x[0], x[1]])
-    # путь: {start: "yyyy-mm-dd" | "", rows: [[номер, [день от start, …]]], talks: [[номер, день, участник, тренер, суть]]}
+    # путь: {start: "yyyy-mm-dd" | "", rows: [[номер, [день от start, …], [тренер 0–4, …]?]], talks: [[номер, день, участник, тренер, суть, тренер 0–4?]]}
+    # тренер — номер (1–4 по TRAINERS в live.gs, 0 — неизвестен): только цвет точки, имён нет
     path = raw.get("path") or {"start": "", "rows": [], "talks": []}
     if not isinstance(path, dict) or set(path) != {"start", "rows", "talks"}:
         raise Bad("path")
@@ -238,16 +240,17 @@ def clean(raw, pools):
     whole = lambda v, hi: isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= hi
     days_of = {}
     for i, x in enumerate(prows):
-        if (not isinstance(x, list) or len(x) != 2 or not whole(x[0], len(out_people) - 1) or not isinstance(x[1], list)
-                or not 1 <= len(x[1]) <= 3000 or not all(whole(v, 1500) for v in x[1]) or x[1] != sorted(x[1])):
+        if (not isinstance(x, list) or len(x) not in (2, 3) or not whole(x[0], len(out_people) - 1) or not isinstance(x[1], list)
+                or not 1 <= len(x[1]) <= 3000 or not all(whole(v, 1500) for v in x[1]) or x[1] != sorted(x[1])
+                or (len(x) == 3 and (not isinstance(x[2], list) or len(x[2]) != len(x[1]) or not all(whole(v, TRAINERS) for v in x[2])))):
             raise Bad(f"path.rows[{i}]")
         days_of[x[0]] = set(x[1])
     out_pt = []
     for i, x in enumerate(ptalks):
-        if (not isinstance(x, list) or len(x) != 5 or not whole(x[0], len(out_people) - 1) or not whole(x[1], 1500)
-                or x[1] not in days_of.get(x[0], ())):
+        if (not isinstance(x, list) or len(x) not in (5, 6) or not whole(x[0], len(out_people) - 1) or not whole(x[1], 1500)
+                or x[1] not in days_of.get(x[0], ()) or (len(x) == 6 and not whole(x[5], TRAINERS))):
             raise Bad(f"path.talks[{i}]")
-        out_pt.append([x[0], x[1], *["" if t == "" else text_ok(t, 90, f"path.talks[{i}]") for t in x[2:]]])
+        out_pt.append([x[0], x[1], *["" if t == "" else text_ok(t, 90, f"path.talks[{i}]") for t in x[2:5]], *x[5:]])
     # исследованность зуба: [номер, зуб, диагностика 0–6, калибровок 0–49, в «Исцелении» 0/1] — только числа
     prog = raw.get("prog", [])
     if not isinstance(prog, list) or len(prog) > 400:
@@ -290,7 +293,7 @@ def clean(raw, pools):
         "sums": out_su,
         "inten": {"m": im, "max": imax, "rows": out_in, **({"now": out_now} if out_now else {})},
         "mins": {"m": mm, "start": mst, "rows": out_mi},
-        "path": {"start": pst, "rows": [[x[0], x[1]] for x in prows], "talks": out_pt},
+        "path": {"start": pst, "rows": [x[:3] for x in prows], "talks": out_pt},
         "prog": out_pr,
         "diag": {k: diag[k] for k in ("from", "to", "teeth")},
         "react": [text_ok(x, 40, "react") for x in react],

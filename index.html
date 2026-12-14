@@ -202,7 +202,7 @@ body.newb .tooth.off{opacity:1}
 .way .wt{margin-left:auto;flex:none;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
 .way .ws{position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}.way .wi{position:relative;height:100%}.way .wi svg{position:absolute;left:0;top:0;display:block;overflow:visible}
 .way .wl{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1 8}.way .wl.nx{opacity:.35}
-.way .st{cursor:pointer}.way .st .h{fill:transparent}.way .st .d{fill:var(--ink);stroke:var(--ink);stroke-width:2}.way .st.nx .d{fill:var(--bg)}.way .st.tk .d{fill:#1D9E75}.way .st.tk.nx .d{fill:#9FE1CB}
+.way .st{cursor:pointer}.way .st .h{fill:transparent}.way .st .d{fill:var(--tc,var(--ink));stroke:var(--tc,var(--ink));stroke-width:2}.way .st.nx .d{fill:var(--bg)}.way .st.tk.nx .d{fill:var(--tc);fill-opacity:.4}
 .way .st:focus-visible{outline:none}.way .st:focus-visible .d{stroke:var(--acc);stroke-width:5}
 .way text{font:500 13px Inter,system-ui,sans-serif;fill:var(--mute);text-anchor:middle}.way .st.on text{font-weight:800;fill:var(--ink)}.way .mo,.way .ml{font-weight:700;fill:var(--ink)}
 .way .wm .bo{fill:none;stroke:var(--fig);stroke-width:3;stroke-linecap:round}.way .wm .he{stroke-width:3.2}.way .wm .fa{fill:none;stroke:#1d1d1d;stroke-width:1.9;stroke-linecap:round}
@@ -1253,11 +1253,14 @@ const intenNote=(w,d,I,pc)=>{const M=DATA.mins||{},mr=((M.rows||[]).find(r=>r[0]
    Гора: весь путь от т. А к т. Б, отметка каждые 30 эфиров; нажатие на отметку открывает тот день на тропе.
    На широкой странице путь стоит на площадке, на телефоне — в начале карточки. Пока играет сцена, площадка отдана ей. */
 let WAY=null;const WAY_FROM=Date.UTC(2026,11,1);
+// цвета тренеров на тропе по номерам из live.gs TRAINERS (1 — прежний зелёный)
+const WAY_TC=['','#1D9E75','#7F77DD','#D85A30','#378ADD']; // без тренера: точка без разговора чёрная, с разговором — зелёная, как раньше
 const WM=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],WM3=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
 const wayOf=p=>{const H=DATA.path;if(!H||!H.start||p.bot)return null;const w=(DATA.people||[]).findIndex(x=>x.n===p.name),r=(H.rows||[]).find(x=>x[0]===w);if(!r)return null;
   // точки по дням — с декабря 2026 (D, счёт эфиров с 1 декабря); «весь путь» — с первого эфира (DA)
-  const t0=Date.parse(H.start),from=Math.ceil((WAY_FROM-t0)/864e5),off=r[1].filter(d=>d<from).length,D=[];if(!r[1].length)return null;r[1].forEach((d,i)=>{const l=D[D.length-1];if(l&&l.d===d){l.n++;l.k=i+1}else{const t=new Date(t0+d*864e5);D.push({d,n:1,k:i+1,day:t.getUTCDate(),m:t.getUTCMonth(),y:t.getUTCFullYear(),t:null})}});
-  (H.talks||[]).forEach(x=>{if(x[0]===w){const s=D.find(s=>s.d===x[1]);if(s)s.t=x.slice(2)}});
+    // у каждого тренера свой цвет; в один день у разных тренеров — разные точки (r[2] — тренеры по эфирам, 0 — неизвестен)
+  const t0=Date.parse(H.start),from=Math.ceil((WAY_FROM-t0)/864e5),off=r[1].filter(d=>d<from).length,D=[],TR=r[2]||[];if(!r[1].length)return null;r[1].forEach((d,i)=>{const l=D[D.length-1],tr=TR[i]||0;if(l&&l.d===d&&l.tr===tr){l.n++;l.k=i+1}else{const t=new Date(t0+d*864e5);D.push({d,tr,n:1,k:i+1,day:t.getUTCDate(),m:t.getUTCMonth(),y:t.getUTCFullYear(),t:null})}});
+  (H.talks||[]).forEach(x=>{if(x[0]!==w)return;const tr=x[5]||0,s=D.find(s=>s.d===x[1]&&!s.t&&(!tr||s.tr===tr))||D.find(s=>s.d===x[1]&&!s.t);if(s)s.t=x.slice(2,5)});
   return{D:D.filter(s=>s.d>=from).map(s=>({...s,k:s.k-off})),N:r[1].length-off,DA:D,NA:r[1].length}};
 const wayStop=()=>{if(!WAY)return;cancelAnimationFrame(WAY.raf);WAY.ro.disconnect();WAY.el.remove();WAY=null;document.body.classList.remove('hasway')};
 const ruN=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
@@ -1282,7 +1285,7 @@ const wayGo=i=>{const W=WAY;if(!W||i<0||i>=W.D.length)return;const from=W.X[W.i]
 // человечек в точке x тропы; done — пришёл: показать тренера и разговор
 const wayAt=(x,done)=>{const W=WAY,e=W.el,s=e.querySelector('.ws'),me=e.querySelector('.wm.me'),tr=e.querySelector('.wm.tr'),[b1,b2]=e.querySelectorAll('.wb'),y=W.Y(x);
   me.setAttribute('transform',`translate(${x.toFixed(1)} ${(y-9).toFixed(1)})`);s.scrollLeft=x+37-W.w/2; /* середина между человечком и тренером */
-  const t=done?W.D[W.i].t:null,tx=x+78;tr.style.display=t&&t[1]?'':'none';
+  const t=done?W.D[W.i].t:null,tx=x+78;tr.style.display=t&&t[1]?'':'none';tr.querySelector('.he').setAttribute('stroke',WAY_TC[W.D[W.i].tr]||WAY_TC[1]);
   [b1,b2].forEach((b,k)=>{const v=t&&t[k];b.classList.toggle('on',!!v);b.textContent=v?soft(v):''});
   if(!t)return;const ty=W.Y(tx);tr.setAttribute('transform',`translate(${tx.toFixed(1)} ${(ty-9).toFixed(1)})`);
   // бабл участника — левее, тренера — правее; хвостики над головами
@@ -1302,7 +1305,7 @@ const wayDraw=()=>{const W=WAY,s=W.el.querySelector('.ws'),box=W.el.querySelecto
   const H=W.h,pad=Math.max(130,W.w/2);let x=pad;W.X=W.D.map((d,i)=>{if(i)x+=30+Math.min(d.d-W.D[i-1].d,24)*7;return x});const TW=x+pad+40,base=H-62;
   W.Y=x=>base+Math.sin(x/58)*12+Math.sin(x/23)*4;W.line=(a,b)=>{let d='';for(let u=a;u<b;u+=6)d+=(d?'L':'M')+u.toFixed(1)+' '+W.Y(u).toFixed(1);return d+(d?'L':'M')+b.toFixed(1)+' '+W.Y(b).toFixed(1)};
   box.style.width=TW+'px';box.innerHTML=`<svg width="${TW}" height="${H}"><path class="wl"/><path class="wl nx"/>`+W.D.map((d,i)=>{const X=W.X[i],Y=W.Y(X),l=i?W.D[i-1]:null,nm=!l||l.m!==d.m||l.y!==d.y;
-    return `<g class="st${d.t?' tk':''}" data-i="${i}" role="button" tabindex="0" aria-label="${d.day} ${WM[d.m]}"><rect class="h" x="${X-18}" y="${Y-18}" width="36" height="${H-Y+14}"/><circle class="d" cx="${X}" cy="${Y}" r="${d.n>1?8:6}"/><text x="${X}" y="${H-24}">${d.day}</text>${nm?`<text class="mo" x="${X}" y="${H-7}">${WM3[d.m]}${!i||l.y!==d.y?' '+d.y:''}</text>`:''}</g>`}).join('')+
+    return `<g class="st${d.t?' tk':''}" data-i="${i}" role="button" tabindex="0" aria-label="${d.day} ${WM[d.m]}" ${d.tr||d.t?` style="--tc:${WAY_TC[d.tr]||WAY_TC[1]}"`:''}><rect class="h" x="${X-18}" y="${Y-18}" width="36" height="${H-Y+14}"/><circle class="d" cx="${X}" cy="${Y}" r="${(d.n>1?8:6)+(d.t?1:0)}"/>${l&&l.d===d.d?'':`<text x="${X}" y="${H-24}">${d.day}</text>`}${nm?`<text class="mo" x="${X}" y="${H-7}">${WM3[d.m]}${!i||l.y!==d.y?' '+d.y:''}</text>`:''}</g>`}).join('')+
     wayMan('#1D9E75','tr')+wayMan(W.p.c||'#e0659c','me')+'</svg><div class="wb"></div><div class="wb tr"></div>';
   wayMark();wayAt(W.X[W.i],true)};
 const wayAll=box=>{const W=WAY,w=W.w,H=W.h,N=W.NA,top=(Math.floor(N/30)+1)*30,M=top+Math.max(10,top*.12),x0=34,x1=w-40,yA=H-64,yB=96;box.style.width=w+'px';

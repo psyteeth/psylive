@@ -258,9 +258,9 @@ function cardsSheet_(pt) {
 function setupCards() { cardsSheet_(SpreadsheetApp.openById(CONFIG.PEOPLE_ID)); }
 
 // «Путь»: разговоры на эфирах для тропы в карточке. На сайт идут только строки с «на_сайт» = да. Одна строка — один эфир.
-var PATH_COLS = ['дата', 'ник_tg', 'реплика_участника', 'реплика_тренера', 'поняла', 'на_сайт'];
+var PATH_COLS = ['дата', 'ник_tg', 'реплика_участника', 'реплика_тренера', 'поняла', 'на_сайт', 'тренер'];
 var PATH_HINTS = ['ДД.ММ.ГГГГ', '@ник как в «Участниках»', 'что сказал участник, до 90 знаков, без имён', 'что ответил тренер, до 90 знаков, без имён',
-  'суть одной фразой, до 90 знаков', 'да / нет; пусто = нет'];
+  'суть одной фразой, до 90 знаков', 'да / нет; пусто = нет', 'имя тренера, как в сетке эфиров; пусто = по сетке'];
 function pathSheet_(pt) {
   var sh = pt.getSheetByName('Путь');
   if (!sh) {
@@ -391,9 +391,19 @@ function isoDate_(t) {
  * Дата стоит слева от времени («7 декабря») и действует вниз по столбцу до следующей даты.
  */
 var MON_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+// тренер эфира: колонка B сетки, первое слово в первой строке блока (как у бота-секретаря). 0 — неизвестен.
+// Номер, а не имя: в live.json уходит только цвет точки на тропе.
+// по первым трём буквам — полных имён в коде нет (проверка имён перед пушем)
+var TRAINERS = { 'АНТ': 1, 'ЯНА': 2, 'ГУЛ': 3, 'ТАН': 4 };
+function trainerCode_(s) {
+  var m = String(s || '').trim().match(/^[A-Za-zА-ЯЁа-яё]+/);
+  return m ? TRAINERS[m[0].toUpperCase().slice(0, 3)] || 0 : 0;
+}
+
 function efirDays_(display, year) {
-  var cur = {}, out = [];
+  var cur = {}, out = [], tr = 0;
   display.forEach(function (row) {
+    if (String(row[1] || '').trim()) tr = trainerCode_(row[1]);
     for (var c = 0; c < row.length; c++) {
       var m = String(row[c] || '').trim().toLowerCase().match(/^(\d{1,2})\s+([а-яё]+)$/), mi = m ? MON_GEN.indexOf(m[2]) : -1;
       if (mi >= 0) cur[c] = year + '-' + ('0' + (mi + 1)).slice(-2) + '-' + ('0' + m[1]).slice(-2);
@@ -403,7 +413,7 @@ function efirDays_(display, year) {
       if (!t || !cur[c - 1]) continue;
       String(row[c + 1] || '').split(',').forEach(function (p) {
         var n = norm_(p);
-        if (n && n.length >= 3 && !EFIR_JUNK.test(n) && !MAT.test(n)) out.push({ d: cur[c - 1], hm: +t[1] * 60 + +t[2], n: n });
+        if (n && n.length >= 3 && !EFIR_JUNK.test(n) && !MAT.test(n)) out.push({ d: cur[c - 1], hm: +t[1] * 60 + +t[2], n: n, tr: tr });
       });
     }
   });
@@ -1180,7 +1190,8 @@ function buildLive_(inp, nowMs, salt, hash) {
 
   // путь: все прошедшие эфиры человека по дням и разговоры из листа «Путь».
   // path = { start: 'yyyy-mm-dd', rows: [номер, [день от start, …]] (два эфира в день — день дважды), talks: [номер, день, участник, тренер, суть] }
-  var path = { start: '', rows: [], talks: [] }, pathOf = new Map(), mskNow = new Date(nowMs + 3 * 3600000).toISOString();
+  // rows[i][2] — тренеры эфиров (номер из TRAINERS) в том же порядке, что дни; talks[i][5] — тренер разговора
+  var path = { start: '', rows: [], talks: [] }, pathOf = new Map(), trOf = new Map(), mskNow = new Date(nowMs + 3 * 3600000).toISOString();
   var today = mskNow.slice(0, 10), nowMin = +mskNow.slice(11, 13) * 60 + +mskNow.slice(14, 16);
   (function () {
     var cur = inp.current.split(' '), mi = MONTHS.indexOf(cur[0]), y = +cur[1], used = {};
@@ -1194,8 +1205,9 @@ function buildLive_(inp, nowMs, salt, hash) {
         efirParts(e.n).forEach(function (x) {
           var p = match(x, false);
           if (!p || !idx.has(p) || (p.start && e.d < p.start)) return;
-          if (!pathOf.has(p)) pathOf.set(p, {});
+          if (!pathOf.has(p)) { pathOf.set(p, {}); trOf.set(p, {}); }
           pathOf.get(p)[e.d + '|' + e.hm] = e.d; // один и тот же слот дважды не считаем
+          trOf.get(p)[e.d + '|' + e.hm] = e.tr;
         });
       });
       if (--mi < 0) { mi = 11; y--; }
@@ -1215,14 +1227,17 @@ function buildLive_(inp, nowMs, salt, hash) {
       var pc = function (r, k) { var i = PH[k]; return i == null ? '' : String(r[i] || '').replace(/\s+/g, ' ').trim(); };
       inp.ptPath.slice(1).forEach(function (r) {
         var p = byUser(pc(r, 'ник_tg')), d = isoDate_(pc(r, 'дата'));
-        if (!p || !idx.has(p) || !d || d > today || pc(r, 'на_сайт').toLowerCase() !== 'да' || seen[idx.get(p) + d]) return;
+        // в один день у разных тренеров — разные разговоры (колонка «тренер»; пусто — тренер из сетки)
+        var tr = trainerCode_(pc(r, 'тренер')), key = idx.get(p) + d + '|' + tr;
+        if (!p || !idx.has(p) || !d || d > today || pc(r, 'на_сайт').toLowerCase() !== 'да' || seen[key]) return;
         var said = ctxt(pc(r, 'реплика_участника'), 90), ans = ctxt(pc(r, 'реплика_тренера'), 90), got = ctxt(pc(r, 'поняла'), 90);
         if (!said && !ans && !got) return;
-        seen[idx.get(p) + d] = 1;
-        talks.push([p, d, said, ans, got]);
-        if (!pathOf.has(p)) pathOf.set(p, {});
-        var o = pathOf.get(p);
-        if (!Object.keys(o).some(function (k) { return o[k] === d; })) o[d] = d; // разговор был, а в сетке записи нет
+        seen[key] = 1;
+        talks.push([p, d, said, ans, got, tr]);
+        if (!pathOf.has(p)) { pathOf.set(p, {}); trOf.set(p, {}); }
+        var o = pathOf.get(p), t = trOf.get(p);
+        // разговор был, а в сетке записи нет (у этого тренера в этот день)
+        if (!Object.keys(o).some(function (k) { return o[k] === d && (!tr || t[k] === tr); })) { o[d + '|t' + tr] = d; t[d + '|t' + tr] = tr; }
       });
     }
     var first = '';
@@ -1230,8 +1245,13 @@ function buildLive_(inp, nowMs, salt, hash) {
     if (!first) return;
     var day = function (d) { return Math.round((Date.parse(d) - Date.parse(first)) / DAY); };
     path.start = first;
-    pathOf.forEach(function (o, p) { path.rows.push([idx.get(p), Object.keys(o).map(function (k) { return day(o[k]); }).sort(function (a, b) { return a - b; })]); });
-    talks.forEach(function (t) { path.talks.push([idx.get(t[0]), day(t[1]), t[2], t[3], t[4]]); });
+    // эфиры по порядку: день, потом время (разговор без слота — в конце дня)
+    var hmOf = function (k) { var x = k.split('|')[1] || ''; return /^\d+$/.test(x) ? +x : 9999; };
+    pathOf.forEach(function (o, p) {
+      var t = trOf.get(p) || {}, ks = Object.keys(o).sort(function (a, b) { return o[a] < o[b] ? -1 : o[a] > o[b] ? 1 : hmOf(a) - hmOf(b); });
+      path.rows.push([idx.get(p), ks.map(function (k) { return day(o[k]); }), ks.map(function (k) { return t[k] || 0; })]);
+    });
+    talks.forEach(function (t) { path.talks.push([idx.get(t[0]), day(t[1]), t[2], t[3], t[4], t[5]]); });
   })();
   stats.path = path.rows.length;
 
