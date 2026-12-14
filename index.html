@@ -1952,7 +1952,7 @@ function build(sv,Y,heads){const o={Y};
   // мигающие зубики — крупные, на своих местах: чёрный под т.Б, красный на спуске к т.А
   const bd=dark=>{const q=el(sv,'g',{opacity:0,transform:`translate(${(dark?Y.td:Y.tr).join(' ')}) scale(1.7)`});el(q,'circle',{r:10,fill:dark?'#1c1c1c':RD,stroke:dark?RD:'#111','stroke-width':2.4});el(q,'g',{}).innerHTML=TOOTH;return q};
   o.BD=bd(1);o.BR=bd(0);o.hero=g;
-  // зоны: розовая штриховка у т.Б — «угроза сепарации», голубая у т.А — «опасность разоблачения образа»; видны, только пока герой в зоне
+  // зоны: розовая штриховка у т.Б — «угроза сепарации», голубая у т.А — «угроза эго / публичному образу»; видны, только пока герой в зоне
   { const df=el(sv,'defs',{});sv.insertBefore(df,sv.firstChild);[['uwzp','#f2a0c4'],['uwzb','#8cc4f2']].forEach(([id,c])=>{const pt=el(df,'pattern',{id:id+V.g,width:10,height:10,patternUnits:'userSpaceOnUse',patternTransform:'rotate(-35)'});el(pt,'line',{x1:0,y1:0,x2:0,y2:10,stroke:c,'stroke-width':5,opacity:.45})});
     const fs=Y.side?28:13,zone=(a,b,id,l1,c1,l2,c2,av)=>{const [x1,y1]=Y.mp(a),[x2,y2]=Y.mp(b),q=el(sv,'g',{opacity:0});
       sv.insertBefore(q,df.nextSibling);el(q,'rect',{x:x1,y:y1,width:x2-x1,height:y2-y1,rx:12,fill:`url(#${id+V.g})`});const cy=(y1+y2)/2;
@@ -1961,14 +1961,14 @@ function build(sv,Y,heads){const o={Y};
       const t1=wm(l1,c1),t2=wm(l2,c2);t2.setAttribute('opacity',0);
       if(av!=null)[t1,t2].forEach(e=>{const w=e.getComputedTextLength(),r=Math.max(x1+w+12,Math.min(cx+w/2,av));e.setAttribute('text-anchor','end');e.setAttribute('x',r.toFixed(1))});return {g:q,t1,t2}};
     o.ZT=zone([-200,168],[700,262],'uwzp','угроза сепарации','#e58bb3','провал сепарации','#d9534f',Y.td[0]-(Y.side?34:22));
-    o.ZB=zone([-200,370],[720,438],'uwzb','опасность деструкции образа','#3f7fc4','override: они тупые','#d2452f');
-    // две строки: сверху синим мигает «опасность деструкции образа», снизу красным стоит «OVERRIDE: ОНИ …»
+    o.ZB=zone([-200,370],[720,438],'uwzb','угроза эго / публичному образу','#3f7fc4','override: они тупые','#d2452f');
+    // две строки: сверху синим мигает «угроза эго / публичному образу», снизу красным стоит «OVERRIDE: ОНИ …»
     { const r=o.ZB.g.querySelector('rect'),yy=+r.getAttribute('y'),hh=+r.getAttribute('height'),f1=Y.side?19:10.5,f2=Y.side?22:12;
       const xx=+r.getAttribute('x'),ww=+r.getAttribute('width'),av=Y.side?Y.tr[0]-30:1e9;  // на телефоне зубик сверху полосы — строки просто ниже  // правее красного зубика не заходим
       [[o.ZB.t1,yy+hh*(Y.side?.3:.5),f1],[o.ZB.t2,yy+hh*(Y.side?.7:.86),f2]].forEach(([e,y,f])=>{e.setAttribute('y',y.toFixed(1));e.setAttribute('font-size',f);e.setAttribute('text-anchor','end');
         let w=e.getComputedTextLength();if(e===o.ZB.t2){w=OVR.reduce((m,t)=>(e.textContent=t,Math.max(m,e.getComputedTextLength())),w);e.textContent=OVR[0]}
         e.setAttribute('x',Math.max(xx+w+12,Math.min(xx+ww/2+w/2,av)).toFixed(1))});
-      // OVERRIDE — по центру под «опасность деструкции образа»
+      // OVERRIDE — по центру под «угроза эго / публичному образу»
       const w1=o.ZB.t1.getComputedTextLength(),c1=+o.ZB.t1.getAttribute('x')-w1/2;[o.ZB.t1,o.ZB.t2].forEach(e=>{e.setAttribute('text-anchor','middle');e.setAttribute('x',c1.toFixed(1))});
       o.ZB.c1=[c1,+o.ZB.t1.getAttribute('y')];
       // телефон: полоса чуть выше и ниже, строки с воздухом, по центру; красный зубик слева от строк, а не на тексте
