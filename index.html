@@ -1926,7 +1926,7 @@ function build(sv,Y,heads){const o={Y};
   el(g,'line',{x1:0,y1:16,x2:0,y2:42,...st});el(g,'line',{x1:-12,y1:27,x2:12,y2:27,...st});el(g,'line',{x1:-9,y1:42,x2:9,y2:42,...st});
   el(g,'circle',{r:16,fill:SK,stroke:V.col,'stroke-width':2.5});o.face=el(g,'g',{});
   // подпись под ногами: героиня — Галина, герой — Борис
-  { const n=el(g,'text',{x:0,y:58,'text-anchor':'middle','font-size':Y.side?13:11,'font-weight':700,fill:V.col});n.textContent=V.g==='m'?'Борис':'Галина' }
+  { const n=el(g,'text',{x:0,y:58,'text-anchor':'middle','font-size':Y.side?13:11,'font-weight':700,fill:INK});n.textContent=V.g==='m'?'Борис':'Галина' }
   // мигающие зубики — крупные, на своих местах: чёрный под т.Б, красный на спуске к т.А
   const bd=dark=>{const q=el(sv,'g',{opacity:0,transform:`translate(${(dark?Y.td:Y.tr).join(' ')}) scale(1.7)`});el(q,'circle',{r:10,fill:dark?'#1c1c1c':RD,stroke:dark?RD:'#111','stroke-width':2.4});el(q,'g',{}).innerHTML=TOOTH;return q};
   o.BD=bd(1);o.BR=bd(0);o.hero=g;
