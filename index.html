@@ -2009,7 +2009,8 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   // зона сепарации: чем выше — тем ярче, мигает с чёрным зубиком; на отступлении — «провал сепарации»
   { const zt=k==='go'||k==='top'||k==='ret',zi=zt?C((Y.mp([0,262])[1]-a.y)/(Y.mp([0,262])[1]-Y.mp([0,190])[1])):0;
     o.ZT.g.setAttribute('opacity',zt?(MX?(ph===1?1:.55):k==='ret'?.6:Math.max(.25,zi)):0);o.ZT.t2.setAttribute('opacity',k==='ret'?.6:0);o.ZT.t1.setAttribute('opacity',k==='ret'?0:.5);
-    o.OH.setAttribute('opacity',k==='go'&&a.gp>.6||k==='top'?1:0);
+    // «о нет, может узнать правду…» — предсостояние перед пиком: висит, пока он подходит к т.Б, и исчезает, как только головы начинают трястись
+    o.OH.setAttribute('opacity',k==='go'&&a.gp>.3&&!MX?1:0);
     const zb=k==='R'||k==='sad';o.ZB.g.setAttribute('opacity',zb?1:0);o.ZB.g.querySelector('rect').setAttribute('opacity',LO&&!RM?(.8+.2*Math.cos(t*Math.PI*2/2.2)).toFixed(2):1);{const ev=LO;o.ZB.t2.setAttribute('opacity',ev?.8:0);if(ev){const P=1.8,u=(t%P)/P,w=OVR[Math.floor(t/P)%OVR.length].replace('OVERRIDE: ','');if(o.ZB.w.textContent!==w)o.ZB.w.textContent=w;
       o.ZB.w.setAttribute('fill-opacity',Math.min(1,u/.18,(1-u)/.18).toFixed(2))}  // слово плавно гаснет и проявляется
     // синяя строка спокойно дышит: плавно ярче-бледнее и чуть больше-меньше
@@ -2032,7 +2033,7 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
         h.m.setAttribute('d','M-9 14q2.25 -4 4.5 0q2.25 4 4.5 0q2.25 -4 4.5 0q2.25 4 4.5 0');h.tear.setAttribute('opacity',1)}
       else{h.br[0].setAttribute('y1',-18);h.br[0].setAttribute('y2',-5);h.br[1].setAttribute('y1',-5);h.br[1].setAttribute('y2',-18);
         h.m.setAttribute('d','M-9 7h18v8h-18zM-4.5 7v8M0 7v8M4.5 7v8');h.m.setAttribute('fill','#fff')}}
-    const kind=(k==='Rs'&&a.x<h.x+260)||k==='Rp'||(k==='live'&&a.last&&a.p<.5),scold=upP>i*.2&&!(k==='go'&&a.gp>.6);
+    const kind=(k==='Rs'&&a.x<h.x+260)||k==='Rp'||(k==='live'&&a.last&&a.p<.5),scold=upP>i*.2&&!(k==='go'&&a.gp>.3);
     if(h.K)h.K.setAttribute('opacity',kind?1:0);if(h.S)h.S.setAttribute('opacity',scold&&!kind?1:0)});
   { const tg=k==='Rs'||k==='Rp'?1:0,dt=Math.min(.1,t-(o.nT||t));o.nT=t;o.nI+=(tg-o.nI)*C(dt*(tg?2.5:.8));const I=o.nI;
     o.NP.forEach(q=>{if(I<.02){q.n.setAttribute('opacity',0);return}const f=(t*q.sp+q.ph)%1,y=hy-170+f*200,x=a.x+q.dx+Math.sin(t*1.3+q.ph*9)*10;
