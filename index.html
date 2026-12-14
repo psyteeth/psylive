@@ -73,6 +73,8 @@ button:focus-visible,.tooth:focus-visible,.p:focus-visible{outline:3px solid var
 .gum{stroke:var(--tink);stroke-width:var(--tw)}.midl{stroke:var(--tink);stroke-dasharray:6 8;stroke-width:2}
 body[data-v="1"] .tooth path,body[data-v="1"] .p svg,body[data-v="2"] .tooth path,body[data-v="2"] .p svg{filter:url(#rough)}
 .arena{position:relative;height:clamp(420px,66vh,680px);overflow:hidden;background:var(--arena)}
+/* сценка героя на телефоне — на весь экран: сверху «все участники», ниже вся сцена; остальное — пролистать вверх */
+@media(max-width:600px){body.uwon .arena{height:100vh;height:100svh}}
 .p{position:absolute;left:0;top:0;width:40px;height:84px;cursor:pointer;transition:opacity .4s}
 .p svg{width:40px;height:84px;overflow:visible;transform:scale(var(--s,1));transform-origin:50% 100%;display:block}
 .hd{fill:var(--c)}.hs{display:none;fill:var(--c)}
@@ -1870,9 +1872,11 @@ const LAY={
      top:232,bot:365,sc:[.5,.85],scA:[.5,1.1],td:[255,274],tr:[230,314],sv:[296,160],rb:[296,216],cbx:[46,50,116,128,178],cbc:[30,44,100,88,152],mp:([x,y])=>[15+(x+202)/917*370,232+(y-190)/265*133],bw:170}};
 // мобильная сцена на низком экране: вместо узкой картинки с полями по бокам растягиваем по ширине
 // (размер шрифтов тот же, просто люди и точки раздвигаются)
-const fitM=r=>{const M=LAY.m,f=Math.min(1.7,Math.max(1,590*r/400));if(f===1)return M;const dW=400*(f-1),S=x=>x*f,k=Math.min((400*f*.62-30)/128,1+(f-1)*2.5),C=x=>30+(x-24)*k,R=a=>[a[0]+dW,...a.slice(1)];
-  return {...M,W:400*f,bB:R(M.bB),lB:R(M.lB),bA:R(M.bA),sv:R(M.sv),rb:R(M.rb),crowd:i=>{const [x,y]=M.crowd(i);return [C(x),y]},hx:M.hx.map(S),
-    td:[S(M.td[0]),M.td[1]],tr:[S(M.tr[0]),M.tr[1]],cbx:M.cbx.map(C),cbc:M.cbc.map(C),mp:q=>{const [x,y]=M.mp(q);return [S(x),y]}}};
+// на высоком экране (сцена во весь телефон) — наоборот, растягиваем по высоте: точки, головы и маршрут раздвигаются вниз
+const fitM=r=>{const M=LAY.m,raw=590*r/400,f=Math.min(1.7,Math.max(1,raw)),g=raw<1?Math.min(1.5,1/raw):1;if(f===1&&g===1)return M;
+  const dW=400*(f-1),S=x=>x*f,k=Math.min((400*f*.62-30)/128,1+(f-1)*2.5),C=x=>30+(x-24)*k,V=y=>y*g,R=a=>[a[0]+dW,V(a[1]),...a.slice(2)];
+  return {...M,W:400*f,H:590*g,bB:R(M.bB),lB:R(M.lB),bA:R(M.bA),lA:[M.lA[0],V(M.lA[1]),...M.lA.slice(2)],sv:R(M.sv),rb:R(M.rb),crowd:i=>{const [x,y]=M.crowd(i);return [C(x),V(y)]},hx:M.hx.map(S),hy:V(M.hy),
+    top:V(M.top),bot:V(M.bot),td:[S(M.td[0]),V(M.td[1])],tr:[S(M.tr[0]),V(M.tr[1])],cbx:M.cbx.map(C),cbc:M.cbc.map(C),mp:q=>{const [x,y]=M.mp(q);return [S(x),V(y)]}}};
 // отрезки с длительностями и группы подряд идущих одинаковых «что» (для прогресса внутри эпизода)
 const plan=Y=>{let p=Y.mp(RT.st),T=0;const S=RT.seg.map(([k,f,q])=>{const pause=typeof q==='number',to=pause?p:Y.mp(q);
   const d=pause?q:Math.hypot(to[0]-p[0],to[1]-p[1])/(SPD[k]||40)*(!Y.side?2.3:1);const sg={k,f,a:p,b:to,d,t0:T,pause};T+=d;p=to;return sg});
@@ -2005,7 +2009,8 @@ function build(sv,Y,heads){const o={Y};
     el(o.ARM,'path',{d:'M30 -4q8 8 2 20M36 -8q11 12 3 27',fill:'none',stroke:'#999','stroke-width':1.6,'stroke-linecap':'round'}) }
   if(Y.side){o.SV.setAttribute('transform','translate(92 -48)');o.say2.appendChild(o.SV)}return o}
 const open=v=>{if(on)return;V=v||VAR.girl;if(focus)exitFocus();if(curScene)curScene.stop();clearTimeout(dirT);queue=[];scene=true;on=true;els=[];
-  document.body.classList.add('uwon');stat.ev(V.ev);
+  document.body.classList.add('uwon');stat.ev(V.ev);AW=A.clientWidth;AH=A.clientHeight;  // на телефоне площадка только что стала во весь экран
+  if(AW<520)try{A.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}catch(e){}
   saved=[];leave();
   const W=new Set((DATA.people||[]).filter(p=>p.g===V.g).map(p=>p.n)),heads=(typeof CMPN!=='undefined'?CMPN:[]).filter(a=>W.has(a.who)).slice(0,3);
   const L=ce('div','uwl');A.append(L);els.push(L);
