@@ -1253,8 +1253,8 @@ const intenNote=(w,d,I,pc)=>{const M=DATA.mins||{},mr=((M.rows||[]).find(r=>r[0]
    Гора: весь путь от т. А к т. Б, отметка каждые 30 эфиров; нажатие на отметку открывает тот день на тропе.
    На широкой странице путь стоит на площадке, на телефоне — в начале карточки. Пока играет сцена, площадка отдана ей. */
 let WAY=null;const WAY_FROM=Date.UTC(2026,11,1);
-// цвета тренеров на тропе по номерам из live.gs TRAINERS (1 — прежний зелёный)
-const WAY_TC=['','#1D9E75','#7F77DD','#D85A30','#378ADD']; // без тренера: точка без разговора чёрная, с разговором — зелёная, как раньше
+// цвета тренеров на тропе по номерам из live.gs TRAINERS: 1 фиолетовый, 2 розовый, 3 синий, 4 зелёный; у эфира с тренером — квадратик
+const WAY_TC=['','#7F77DD','#D4537E','#378ADD','#1D9E75']; // без тренера: точка без разговора чёрная, с разговором — цвет 1 (старые разговоры — эфиры номера 1)
 const WM=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],WM3=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
 const wayOf=p=>{const H=DATA.path;if(!H||!H.start||p.bot)return null;const w=(DATA.people||[]).findIndex(x=>x.n===p.name),r=(H.rows||[]).find(x=>x[0]===w);if(!r)return null;
   // точки по дням — с декабря 2026 (D, счёт эфиров с 1 декабря); «весь путь» — с первого эфира (DA)
@@ -1305,7 +1305,7 @@ const wayDraw=()=>{const W=WAY,s=W.el.querySelector('.ws'),box=W.el.querySelecto
   const H=W.h,pad=Math.max(130,W.w/2);let x=pad;W.X=W.D.map((d,i)=>{if(i)x+=30+Math.min(d.d-W.D[i-1].d,24)*7;return x});const TW=x+pad+40,base=H-62;
   W.Y=x=>base+Math.sin(x/58)*12+Math.sin(x/23)*4;W.line=(a,b)=>{let d='';for(let u=a;u<b;u+=6)d+=(d?'L':'M')+u.toFixed(1)+' '+W.Y(u).toFixed(1);return d+(d?'L':'M')+b.toFixed(1)+' '+W.Y(b).toFixed(1)};
   box.style.width=TW+'px';box.innerHTML=`<svg width="${TW}" height="${H}"><path class="wl"/><path class="wl nx"/>`+W.D.map((d,i)=>{const X=W.X[i],Y=W.Y(X),l=i?W.D[i-1]:null,nm=!l||l.m!==d.m||l.y!==d.y;
-    return `<g class="st${d.t?' tk':''}" data-i="${i}" role="button" tabindex="0" aria-label="${d.day} ${WM[d.m]}" ${d.tr||d.t?` style="--tc:${WAY_TC[d.tr]||WAY_TC[1]}"`:''}><rect class="h" x="${X-18}" y="${Y-18}" width="36" height="${H-Y+14}"/><circle class="d" cx="${X}" cy="${Y}" r="${(d.n>1?8:6)+(d.t?1:0)}"/>${l&&l.d===d.d?'':`<text x="${X}" y="${H-24}">${d.day}</text>`}${nm?`<text class="mo" x="${X}" y="${H-7}">${WM3[d.m]}${!i||l.y!==d.y?' '+d.y:''}</text>`:''}</g>`}).join('')+
+    return `<g class="st${d.t?' tk':''}" data-i="${i}" role="button" tabindex="0" aria-label="${d.day} ${WM[d.m]}" ${d.tr||d.t?` style="--tc:${WAY_TC[d.tr]||WAY_TC[1]}"`:''}><rect class="h" x="${X-18}" y="${Y-18}" width="36" height="${H-Y+14}"/>${(()=>{const r=(d.n>1?8:6)+(d.t?1:0);return d.tr?`<rect class="d" x="${X-r}" y="${Y-r}" width="${2*r}" height="${2*r}" rx="2"/>`:`<circle class="d" cx="${X}" cy="${Y}" r="${r}"/>`})()}${l&&l.d===d.d?'':`<text x="${X}" y="${H-24}">${d.day}</text>`}${nm?`<text class="mo" x="${X}" y="${H-7}">${WM3[d.m]}${!i||l.y!==d.y?' '+d.y:''}</text>`:''}</g>`}).join('')+
     wayMan('#1D9E75','tr')+wayMan(W.p.c||'#e0659c','me')+'</svg><div class="wb"></div><div class="wb tr"></div>';
   wayMark();wayAt(W.X[W.i],true)};
 const wayAll=box=>{const W=WAY,w=W.w,H=W.h,N=W.NA,top=(Math.floor(N/30)+1)*30,M=top+Math.max(10,top*.12),x0=34,x1=w-40,yA=H-64,yB=96;box.style.width=w+'px';
