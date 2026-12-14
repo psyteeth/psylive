@@ -1861,7 +1861,7 @@ const CROWD=['😁','😎','🤪','🤬','😭'],MOCK=['обиженка','ха-
    на спуске — подавленные мысли (красная обводка, кружочки вместо ножки), «обломись!» — от зуба случайной головы откалывается кусочек;
    внизу: «ой, это из-за зубиков…» → голос из красного зубика → отмахивается «иди в жопу» → гордость → по головам «уиии, валидация!».
    {женская|мужская} форма. EP — длительности частей (с): ask — пауза наверху, дальше — части стоянки у т.А. */
-const EP={ask:9.5,obl:2.4,zub:3.2,voice:10,jopa:3.6};
+const EP={ask:9.5,obl:3.4,zub:4.2,voice:11,jopa:4.6};  // +1 с к каждому баблу у т.А — время, сэкономленное на быстрых мыслях спуска
 const ASK='о, а давайте вы будете такими же, как и я, — хорошими?',
   REPL=['мы с тобой?','в точку А?','быть хорошими?','и подавлять себя?','ты обдолба{лась|лся}, что ли?'],
   THINK=['ну и пошли вы нахер','суки, пидоры, уроды!','твари, горите в аду!','вы ещё пожалеете! посмотрим, как вы без меня,'],
@@ -1874,7 +1874,7 @@ const RT={st:[-175,406],seg:[['live','res',[-202,340]],['live','flip',[-175,303]
   ['R','mad',EP.obl+EP.zub+EP.voice+EP.jopa],['sad','smug',[535,452]],['sad','smug',1.5],
   ['Rs','res',[540,446]],['Rs','res',[440,426]],['Rs','res',[350,414]],['Rs','res',[233,410]],['Rs','res',[94,410]],['Rs','res',[-60,408]],['Rp','res',2.5],['live','res',[-175,406]]]};
 const NAR=['🌈','🦄','✨','👑','⭐','🏆','💎'];
-const SPD={live:45,hes:34,go:40,ret:26,dn:20,R:12,sad:38,Rs:28}  // R:12 — спуск медленный: на каждом шажке своя подавленная мысль; ret:26 — «ой-ой-ой / плохо / дела-дела-дела» (отмазки), герой медленно отваливает; 
+const SPD={live:45,hes:34,go:40,ret:26,dn:20,R:16,sad:38,Rs:28}  // R:16 — спуск медленный: на каждом шажке своя подавленная мысль; ret:26 — «ой-ой-ой / плохо / дела-дела-дела» (отмазки), герой медленно отваливает; 
 const SAY={want:['блин, как же хочется быть так{ИМ} же, как они'],top:['ой-ой-ой'],ret:['ой-ой-ой','плохо-плохо-плохо','дела-дела-дела'],dn:['я не так{ОЙ}','я больше так не буду, извините меня, пожалуйста'],ask:[ASK],
   Rs:['уиии, валидация!','я молодец','я хорош{ая|ий}','я правильно всё делаю','всё будет хорошо']};
 const GN=t=>t.replace(/\{([^|}]*)\|([^}]*)\}/g,(m,f,mm)=>V.g==='m'?mm:f);
@@ -1896,7 +1896,8 @@ const fitM=r=>{const M=LAY.m,raw=590*r/400,f=Math.min(1.7,Math.max(1,raw)),g=raw
     top:V(M.top),bot:V(M.bot),td:[S(M.td[0]),V(M.td[1])],tr:[S(M.tr[0]),V(M.tr[1])],cbx:M.cbx.map(C),cbc:M.cbc.map(C),mp:q=>{const [x,y]=M.mp(q);return [S(x),V(y)]}}};
 // отрезки с длительностями и группы подряд идущих одинаковых «что» (для прогресса внутри эпизода)
 const plan=Y=>{let p=Y.mp(RT.st),T=0;const S=RT.seg.map(([k,f,q])=>{const pause=typeof q==='number',to=pause?p:Y.mp(q);
-  const d=pause?q:Math.hypot(to[0]-p[0],to[1]-p[1])/(SPD[k]||40)*(!Y.side?2.3:1);const sg={k,f,a:p,b:to,d,t0:T,pause};T+=d;p=to;return sg});
+  const d=pause?q:Math.hypot(to[0]-p[0],to[1]-p[1])/(SPD[k]||40)*(!Y.side?(k==='R'?1.6:2.3):1);  // спуск к т.А на телефоне — тоже ~13 с, мысли по 3 с
+ const sg={k,f,a:p,b:to,d,t0:T,pause};T+=d;p=to;return sg});
   S.forEach((sg,i)=>{let j=i;while(j>0&&S[j-1].k===sg.k)j--;let e=i;while(e<S.length-1&&S[e+1].k===sg.k)e++;sg.g0=S[j].t0;sg.gd=S[e].t0+S[e].d-S[j].t0});return {S,T,st:Y.mp(RT.st)}};
 const at=(t,PL)=>{t%=PL.T;for(const sg of PL.S)if(t<sg.t0+sg.d){const k=(t-sg.t0)/sg.d,e=sg.k==='Rs'||sg.k==='hes'?k:ez(k);
   return {x:Lr(sg.a[0],sg.b[0],e),y:Lr(sg.a[1],sg.b[1],e),f:sg.f,k:sg.k,p:k,gp:(t-sg.g0)/sg.gd,u:t-sg.g0,pause:sg.pause,last:sg===PL.S[PL.S.length-1]}}
@@ -2072,7 +2073,8 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   // реплики героя
   Object.entries(o.SAY).forEach(([kk,bs])=>bs.forEach((b,i)=>{let v=kk==='top'?MX:kk===k;if(v&&bs.length>1)v=Math.min(bs.length-1,Math.floor(a.gp*bs.length))===i;b.setAttribute('opacity',v?1:0)}));
   o.REP.forEach((b,i)=>b.setAttribute('opacity',(k==='ask'&&u>1+i*1.5)||(Y.side&&inR&&ep<0)?1:0));  // на телефоне места мало: лесенка уходит, когда начинаются мысли
-  const ti=inR&&ep<0?Math.min(o.TH.length-1,Math.floor(u/o.rD*o.TH.length)):-1;o.TH.forEach((b,i)=>b.setAttribute('opacity',i===ti?1:0));
+  // первые три мысли — короткие (по 3 с на компе), последняя «вы ещё пожалеете…» — подольше
+  const TW=[3,3,3,4.1],tq=u/o.rD*TW.reduce((m,x)=>m+x,0);let ti=-1;if(inR&&ep<0){ti=TW.length-1;for(let i=0,c=0;i<TW.length;i++){c+=TW[i];if(tq<c){ti=i;break}}}o.TH.forEach((b,i)=>b.setAttribute('opacity',i===ti?1:0));
   o.OBL.setAttribute('opacity',OB?1:0);o.ZUB.setAttribute('opacity',ZP?1:0);o.VOICE.setAttribute('opacity',VO?1:0);o.JOPA.setAttribute('opacity',JP?1:0);
   o.ARM.setAttribute('opacity',JP?1:0);if(JP)o.ARM.setAttribute('transform',`rotate(${(RM?0:Math.sin(t*14)*22).toFixed(1)} 3 27)`);
   // кусочек зуба: на «обломись!» отскакивает от случайной головы
