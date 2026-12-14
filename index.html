@@ -508,11 +508,17 @@ const letIn=()=>{if(member)return;member=true;try{sessionStorage.setItem('psyMem
 let zone=null;
 /* места, куда гуляющим нельзя: баблы диалога и участники разговора (прямоугольники в пикселях площадки) */
 let AVOID=[];
-const figBox=(x,y)=>{const sc=(.5+.55*y)*(AW<520?.8:1),fy=104+y*(AH-118);return {l:x*AW-22,r:x*AW+22,t:fy-84*sc-6,b:fy+4}};
+const figBox=(x,y,k=1)=>{const sc=(.5+.55*y)*(AW<520?.8:1)*k,fy=104+y*(AH-118);return {l:x*AW-22*k,r:x*AW+22*k,t:fy-84*sc-6,b:fy+4}}; // k — во сколько раз фигура крупнее обычной (спутник — 1.7)
 const hits=(a,b)=>a.l<b.r&&b.l<a.r&&a.t<b.b&&b.t<a.b;
 /* путь на площадке (широкий экран): прямоугольники его человечков, баблов, шапки и низа — спутник карточки их обходит */
 const wayBoxes=()=>{if(typeof WAY=='undefined'||!WAY||WAY.el.parentNode!==A||scene)return [];const ar=A.getBoundingClientRect();
-  return [...WAY.el.querySelectorAll('.wm,.wb.on,.wh,.wf')].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({l:r.left-ar.left-14,r:r.right-ar.left+14,t:r.top-ar.top-12,b:r.bottom-ar.top+12}))};
+  const bx=[...WAY.el.querySelectorAll('.wm,.wb.on,.wh,.wf')].map(e=>{const r=e.getBoundingClientRect(),m=e.classList.contains('wm');
+    return m?{left:r.left-60,right:r.right+60,top:r.top-150,bottom:r.bottom}:r}) // над человечками — место под баблы, даже пока их нет
+    .filter(r=>r.right>r.left&&r.bottom>r.top).map(r=>({l:r.left-ar.left-14,r:r.right-ar.left+14,t:r.top-ar.top-12,b:r.bottom-ar.top+12}));
+  // сама тропа: точки, пунктир и даты — одной полосой во всю ширину
+  const ds=[...WAY.el.querySelectorAll('.st .d,.wl,.st text')].map(e=>e.getBoundingClientRect()).filter(r=>r.height||r.width);
+  if(ds.length)bx.push({l:-1e4,r:1e4,t:Math.min(...ds.map(r=>r.top))-ar.top-16,b:Math.max(...ds.map(r=>r.bottom))-ar.top+8});
+  return bx};
 const inAvoid=(x,y)=>{if(!AVOID.length)return false;const f=figBox(x,y);return AVOID.some(r=>hits(f,r))};
 /* триггер (большой грустнолицый) приходит за кем-то одним: толпа заранее спокойно расходится с его пути
    и в него не заходит. Путь — отрезок от того места, где он стоит, до того, куда он идёт */
@@ -535,9 +541,9 @@ const candidate=p=>{
   return {x,y}};
 /* человечки выбирают место подальше от других, чтобы не толпиться */
 const target=p=>{if(p.lock)return;let best=null,bd=-1;const tg=TRIG().length;
-  const WB=p.gaze?wayBoxes():[],WBp=WB.filter(r=>!hits(figBox(p.x,p.y),r)); // спутник не наступает на путь: человечков, баблы, шапку и низ
+  const K=p.el.classList.contains('cmpn')?1.7:1,WB=p.gaze?wayBoxes():[],WBp=WB.filter(r=>!hits(figBox(p.x,p.y,K),r)); // спутник не наступает на путь: человечков, баблы, шапку и низ
   for(let k=0;k<(WB.length?40:AVOID.length||tg?20:7);k++){const c=candidate(p);if(inAvoid(c.x,c.y)||AVOID.length&&[.2,.4,.6,.8].some(f=>inAvoid(p.x+(c.x-p.x)*f,p.y+(c.y-p.y)*f)))continue;
-    if(WB.length&&(WB.some(r=>hits(figBox(c.x,c.y),r))||[.25,.5,.75].some(f=>{const b=figBox(p.x+(c.x-p.x)*f,p.y+(c.y-p.y)*f);return WBp.some(r=>hits(b,r))})))continue;
+    if(WB.length&&(WB.some(r=>hits(figBox(c.x,c.y,K),r))||[.1,.2,.3,.4,.5,.6,.7,.8,.9].some(f=>{const b=figBox(p.x+(c.x-p.x)*f,p.y+(c.y-p.y)*f,K);return WBp.some(r=>hits(b,r))})))continue;
     if(tg&&[0,.25,.5,.75,1].some(f=>nearTrig(p.x+(c.x-p.x)*f,p.y+(c.y-p.y)*f,p)))continue;let d=1e9; // и не через триггера: // ни точка, ни путь к ней — не за баблом
     const ak=ATKR().filter(s=>s.look!==p);
     if(ak.length)for(const f of [.25,.5,.75,1])d=Math.min(d,fearPx(p.x+(c.x-p.x)*f,p.y+(c.y-p.y)*f,p)); // от атакующего — подальше, и путь не мимо него
@@ -546,6 +552,9 @@ const target=p=>{if(p.lock)return;let best=null,bd=-1;const tg=TRIG().length;
     else if(chase&&p!==chase.p&&!p.old)d=Math.hypot((chase.p.x-c.x)*AW,(chase.p.y-c.y)*AH); // убегаем от того, кто выебнулся
     else for(const o of P){if(o===p||o.old||o.bot||o.sad)continue;d=Math.min(d,Math.hypot((o.tx-c.x)*AW,(o.ty-c.y)*AH*.7),Math.hypot((o.x-c.x)*AW,(o.y-c.y)*AH*.7))}
     if(d>bd){bd=d;best=c}}
+  if(!best&&WB.length){ // у пути места не нашлось: сверху над тропой, вдали от человечков, иначе — стоим на месте
+    for(let k=0;k<60&&!best;k++){const c={x:.04+Math.random()*.92,y:.02+Math.random()*.3};if(!WB.some(r=>hits(figBox(c.x,c.y,K),r)))best=c}
+    if(!best)best={x:p.x,y:p.y}}
   if(!best){const s=tg&&TRIG()[0];best=s?{x:s.x<.5?.78+Math.random()*.18:.04+Math.random()*.18,y:s.y<.6?.82+Math.random()*.14:.25+Math.random()*.15}:candidate(p)}
   p.tx=best.x;p.ty=best.y};
 const place=p=>{if(p.gaze)p.el.style.setProperty('--gx',(Math.max(-1,Math.min(1,(p.gaze.x-p.x)*6))*1.7).toFixed(2)+'px'); // спутник карточки смотрит на героя
@@ -1284,7 +1293,8 @@ const wayGo=i=>{const W=WAY;if(!W||i<0||i>=W.D.length)return;const from=W.X[W.i]
   const t0=performance.now(),ms=Math.min(1600,500+Math.abs(to-from)*5),st=t=>{if(WAY!==W||W.all)return;const x=Math.min(1,(t-t0)/ms),e=x<.5?2*x*x:1-(-2*x+2)**2/2;wayAt(from+(to-from)*e,x>=1);if(x<1)W.raf=requestAnimationFrame(st)};
   wayAt(from,false);W.raf=requestAnimationFrame(st)};
 // человечек в точке x тропы; done — пришёл: показать тренера и разговор
-const wayAt=(x,done)=>{const W=WAY,e=W.el,s=e.querySelector('.ws'),me=e.querySelector('.wm.me'),tr=e.querySelector('.wm.tr'),[b1,b2]=e.querySelectorAll('.wb'),y=W.Y(x);
+const wayAt=(x,done)=>{if(done&&typeof cmpn!='undefined')setTimeout(()=>{const WB=wayBoxes();cmpn.forEach(c=>{if(WB.some(r=>hits(figBox(c.x,c.y,1.7),r)||hits(figBox(c.tx,c.ty,1.7),r)))target(c)})},60); // тропа сдвинулась — спутник отходит
+  const W=WAY,e=W.el,s=e.querySelector('.ws'),me=e.querySelector('.wm.me'),tr=e.querySelector('.wm.tr'),[b1,b2]=e.querySelectorAll('.wb'),y=W.Y(x);
   me.setAttribute('transform',`translate(${x.toFixed(1)} ${(y-9).toFixed(1)})`);s.scrollLeft=x+37-W.w/2; /* середина между человечком и тренером */
   const t=done?W.D[W.i].t:null,tx=x+78;tr.style.display=t&&t[1]?'':'none';tr.querySelector('.he').setAttribute('stroke',WAY_TC[W.D[W.i].tr]||WAY_TC[1]);
   [b1,b2].forEach((b,k)=>{const v=t&&t[k];b.classList.toggle('on',!!v);b.textContent=v?soft(v):''});
@@ -1400,7 +1410,7 @@ const cmpnSync=()=>{cmpn.forEach(s=>{clearTimeout(s.mt);s.el.remove();if(P.inclu
   CMPN.filter(a=>a.who===focus.name&&(!fT||!a.tooth||String(a.tooth)===fT)).forEach(a=>{
     const s=mk({n:a.name||'',g:a.g||'u',t:[]},'sad');s.sad=true;s.lock=false;s.gaze=focus;s.el.classList.add('cmpn');s.el.style.setProperty('--c',COL[a.g]||COL.u);
     s.el.removeAttribute('role');s.el.tabIndex=-1;if(a.g=='f')s.el.querySelector('.bd').setAttribute('d','M20 26V46M9 38H31M20 44L10 66H30ZM16 66V77M24 66V77M13 77H17M23 77H27'); // женщина: юбка
-    setFace(s,a.face);s.x=s.tx=focus.x>.5?.12:.88;s.y=s.ty=.6;P.push(s);cmpn.push(s);place(s);target(s);cmpnMorph(s,a,0)})};
+    setFace(s,a.face);s.x=s.tx=focus.x>.5?.12:.88;s.y=s.ty=typeof WAY!='undefined'&&WAY&&WAY.el.parentNode===A?.12:.6; /* с тропой — сверху, над ней */P.push(s);cmpn.push(s);place(s);target(s);cmpnMorph(s,a,0)})};
 const tap=p=>{if(!member||p.sad||p.bot)return;if(focus===p)return;enterFocus(p)};
 PL.querySelector('.back').addEventListener('click',exitFocus);
 PL.querySelector('.more').addEventListener('click',()=>{plOpen=!plOpen;plRender()});
@@ -1937,7 +1947,7 @@ function build(sv,Y,heads){const o={Y};
   // мигающие зубики — крупные, на своих местах: чёрный под т.Б, красный на спуске к т.А
   const bd=dark=>{const q=el(sv,'g',{opacity:0,transform:`translate(${(dark?Y.td:Y.tr).join(' ')}) scale(1.7)`});el(q,'circle',{r:10,fill:dark?'#1c1c1c':RD,stroke:dark?RD:'#111','stroke-width':2.4});el(q,'g',{}).innerHTML=TOOTH;return q};
   o.BD=bd(1);o.BR=bd(0);o.hero=g;
-  // зоны: розовая штриховка у т.Б — «опасность сепарации», голубая у т.А — «опасность разоблачения образа»; видны, только пока герой в зоне
+  // зоны: розовая штриховка у т.Б — «угроза сепарации», голубая у т.А — «опасность разоблачения образа»; видны, только пока герой в зоне
   { const df=el(sv,'defs',{});sv.insertBefore(df,sv.firstChild);[['uwzp','#f2a0c4'],['uwzb','#8cc4f2']].forEach(([id,c])=>{const pt=el(df,'pattern',{id:id+V.g,width:10,height:10,patternUnits:'userSpaceOnUse',patternTransform:'rotate(-35)'});el(pt,'line',{x1:0,y1:0,x2:0,y2:10,stroke:c,'stroke-width':5,opacity:.45})});
     const fs=Y.side?28:13,zone=(a,b,id,l1,c1,l2,c2,av)=>{const [x1,y1]=Y.mp(a),[x2,y2]=Y.mp(b),q=el(sv,'g',{opacity:0});
       sv.insertBefore(q,df.nextSibling);el(q,'rect',{x:x1,y:y1,width:x2-x1,height:y2-y1,rx:12,fill:`url(#${id+V.g})`});const cy=(y1+y2)/2;
@@ -1945,7 +1955,7 @@ function build(sv,Y,heads){const o={Y};
       const cx=(x1+x2)/2,wm=(t,c)=>{const e=el(q,'text',{x:cx,y:cy,'font-size':fs,'font-weight':700,fill:c,'text-anchor':'middle','dominant-baseline':'central','letter-spacing':Y.side?6:2,opacity:.5});e.textContent=t.toUpperCase();return e};
       const t1=wm(l1,c1),t2=wm(l2,c2);t2.setAttribute('opacity',0);
       if(av!=null)[t1,t2].forEach(e=>{const w=e.getComputedTextLength(),r=Math.max(x1+w+12,Math.min(cx+w/2,av));e.setAttribute('text-anchor','end');e.setAttribute('x',r.toFixed(1))});return {g:q,t1,t2}};
-    o.ZT=zone([-200,168],[700,262],'uwzp','опасность сепарации','#e58bb3','провал сепарации','#d9534f',Y.td[0]-(Y.side?34:22));
+    o.ZT=zone([-200,168],[700,262],'uwzp','угроза сепарации','#e58bb3','провал сепарации','#d9534f',Y.td[0]-(Y.side?34:22));
     o.ZB=zone([-200,370],[720,438],'uwzb','опасность деструкции образа','#3f7fc4','override: они тупые','#d2452f');
     // две строки: сверху синим мигает «опасность деструкции образа», снизу красным стоит «OVERRIDE: ОНИ …»
     { const r=o.ZB.g.querySelector('rect'),yy=+r.getAttribute('y'),hh=+r.getAttribute('height'),f1=Y.side?19:10.5,f2=Y.side?22:12;
