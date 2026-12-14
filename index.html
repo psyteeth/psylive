@@ -1829,7 +1829,7 @@ const FC={
  smug:`<path d="M-9 -2h7M2 -2h7" ${ST}/><path d="M2 -8l7 -3" ${ST}/><path d="M-9 -7l6 1" ${ST}/><path d="M-5 6q6 2 10 -3" ${ST}/>`,
  // взгляд надежды: большие влажные глаза-пуговки с бликами, бровки домиком, блёстки
  hope:`<path d="M-10 -8l6 -3M4 -11l6 3" ${ST}/><circle cx="-5" cy="-1" r="4.3" fill="#fff" stroke="#2b2b33" stroke-width="1.2"/><circle cx="5" cy="-1" r="4.3" fill="#fff" stroke="#2b2b33" stroke-width="1.2"/>`
-  +`<circle cx="-5" cy="-.3" r="2.9" fill="#2b2b33"/><circle cx="5" cy="-.3" r="2.9" fill="#2b2b33"/><circle cx="-4" cy="-1.6" r="1.1" fill="#fff"/><circle cx="6" cy="-1.6" r="1.1" fill="#fff"/>`
+  +`<g class="pp"><circle cx="-5" cy="-.3" r="2.9" fill="#2b2b33"/><circle cx="5" cy="-.3" r="2.9" fill="#2b2b33"/><circle cx="-4" cy="-1.6" r="1.1" fill="#fff"/><circle cx="6" cy="-1.6" r="1.1" fill="#fff"/></g>`
   +`<path d="M-3 8q1.5 -2 3 0q1.5 2 3 0" ${ST}/><text x="-19" y="-11" font-size="8" text-anchor="middle" dominant-baseline="central">✨</text><text x="19" y="-13" font-size="7" text-anchor="middle" dominant-baseline="central">✨</text>`,
  sad:`<path d="M-9 -7l6 -2M3 -9l6 2" ${ST}/><path d="M-8 -1q3 2 6 0M2 -1q3 2 6 0" ${ST}/><path d="M-9 2q-2 4 0 6q2 -2 0 -6" fill="#7cc0f0"/><path d="M-6 9q6 -6 12 0" ${ST}/>`};
 // внизу, пока головы говорят приятное, героиня ресурсируется: улыбка растёт от грусти до широкой (r: 0 → 1)
@@ -2046,7 +2046,9 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   if(o.face._k!==fk){o.face.innerHTML=rs>=0?resFace(Math.round(rs*20)/20):FC[fA];o.face._k=fk}
   // взгляд: извиняется — смотрит на нижние головы; «это они плохие» — на ребят у т.Б
   { const L=k==='dn'?[Y.hx[1],Y.hy]:k==='ask'||k==='R'&&ep<0?Y.crowd(2):VO&&!JP?o.trXY:null;let gx=0,gy=0;if(L){const dx=L[0]-a.x,dy=L[1]-hy,d=Math.hypot(dx,dy)||1;gx=dx/d*3.2;gy=dy/d*3.2}
-    o.face.setAttribute('transform',`translate(${gx.toFixed(2)} ${gy.toFixed(2)})`) }
+    // «о, а давайте…» — смотрит на пятёрку наверху: зрачки в их сторону, голова чуть наклонена (5° по часовой)
+    o.face.setAttribute('transform',`translate(${gx.toFixed(2)} ${gy.toFixed(2)})${k==='ask'?' rotate(5)':''}`);
+    const pp=o.face.querySelector('.pp');if(pp)pp.setAttribute('transform',`translate(${(gx*.45).toFixed(2)} ${(gy*.45).toFixed(2)})`) }
   // реплики героя
   Object.entries(o.SAY).forEach(([kk,bs])=>bs.forEach((b,i)=>{let v=kk==='top'?MX:kk===k;if(v&&bs.length>1)v=Math.min(bs.length-1,Math.floor(a.gp*bs.length))===i;b.setAttribute('opacity',v?1:0)}));
   o.REP.forEach((b,i)=>b.setAttribute('opacity',(k==='ask'&&u>1+i*1.5)||(Y.side&&inR&&ep<0)?1:0));  // на телефоне места мало: лесенка уходит, когда начинаются мысли
