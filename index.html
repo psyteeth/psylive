@@ -1874,7 +1874,9 @@ const LAY={
 // (размер шрифтов тот же, просто люди и точки раздвигаются)
 // на высоком экране (сцена во весь телефон) — наоборот, растягиваем по высоте: точки, головы и маршрут раздвигаются вниз
 const fitM=r=>{const M=LAY.m,raw=590*r/400,f=Math.min(1.7,Math.max(1,raw)),g=raw<1?Math.min(1.5,1/raw):1;if(f===1&&g===1)return M;
-  const dW=400*(f-1),S=x=>x*f,k=Math.min((400*f*.62-30)/128,1+(f-1)*2.5),C=x=>30+(x-24)*k,V=y=>y*g,R=a=>[a[0]+dW,V(a[1]),...a.slice(2)];
+  const dW=400*(f-1),S=x=>x*f,k=Math.min((400*f*.62-30)/128,1+(f-1)*2.5),C=x=>30+(x-24)*k,E=590*(g-1),VP=[[0,0],[130,130+E*.1],[232,232+E*.2],[365,365+E*.62],[404,404+E*.74],[523,523+E],[590,590+E]],
+    // лишняя высота не поровну: пятёрка остаётся наверху, голубая полоса и головы уезжают вниз к т.А — в середине место для баблов
+    V=y=>{for(let i=1;i<VP.length;i++)if(y<=VP[i][0]||i===VP.length-1){const [a0,b0]=VP[i-1],[a1,b1]=VP[i];return b0+(y-a0)/(a1-a0)*(b1-b0)}return y},R=a=>[a[0]+dW,V(a[1]),...a.slice(2)];
   return {...M,W:400*f,H:590*g,bB:R(M.bB),lB:R(M.lB),bA:R(M.bA),lA:[M.lA[0],V(M.lA[1]),...M.lA.slice(2)],sv:R(M.sv),rb:R(M.rb),crowd:i=>{const [x,y]=M.crowd(i);return [C(x),V(y)]},hx:M.hx.map(S),hy:V(M.hy),
     top:V(M.top),bot:V(M.bot),td:[S(M.td[0]),V(M.td[1])],tr:[S(M.tr[0]),V(M.tr[1])],cbx:M.cbx.map(C),cbc:M.cbc.map(C),mp:q=>{const [x,y]=M.mp(q);return [S(x),V(y)]}}};
 // отрезки с длительностями и группы подряд идущих одинаковых «что» (для прогресса внутри эпизода)
@@ -1978,7 +1980,8 @@ function build(sv,Y,heads){const o={Y};
   // реплики героя: бабл едет над его головой
   // на широком экране у т.А: ругань — слева от героя, справа «зато я хороший человек» и над ним вывод — шкала святости
   o.say=el(sv,'g',{});o.sayR=el(sv,'g',{});o.SAY={};Object.entries(SAY).forEach(([k,ls])=>{const sd=Y.side&&k==='R',sl=Y.side&&(k==='top'||k==='ret');o.SAY[k]=ls.map((t,ti)=>{
-    const HT={tc:'#2a2a35'},mA=!Y.side&&k==='ask',b=sl?(k==='ret'&&ti===2?bub(0,-8,t,V.col,[-18,-4],Y.bw,{rx:-28,tc:HT.tc}):bub(0,-8,t,V.col,[18,-4],Y.bw,{lx:28,tc:HT.tc})):bub(sd?-96:0,sd?-78:mA?-112:-50,GN(t).replace('{ОЙ}',V.g==='m'?'ой':'ая').replace('{ИМ}',V.g==='m'?'им':'ой'),k==='want'||k==='ask'?'#2a2a35':V.col,[sd?-18:0,sd?-24:-18],sd?170:Y.bw,HT);(sd?o.sayR:o.say).appendChild(b);return b})});
+    const HT={tc:'#2a2a35'},mA=!Y.side&&Y.H<=590&&k==='ask',  // низкий телефон: бабл выше, над лесенкой; на высоком места хватает и так
+    b=sl?(k==='ret'&&ti===2?bub(0,-8,t,V.col,[-18,-4],Y.bw,{rx:-28,tc:HT.tc}):bub(0,-8,t,V.col,[18,-4],Y.bw,{lx:28,tc:HT.tc})):bub(sd?-96:0,sd?-78:mA?-112:-50,GN(t).replace('{ОЙ}',V.g==='m'?'ой':'ая').replace('{ИМ}',V.g==='m'?'им':'ой'),k==='want'||k==='ask'?'#2a2a35':V.col,[sd?-18:0,sd?-24:-18],sd?170:Y.bw,HT);(sd?o.sayR:o.say).appendChild(b);return b})});
   // справа — оправдания: «я не так…», «я не буду себя плохо вести», «зато я хороший человек»; на телефоне — под шкалой
   o.say2=el(sv,'g',{});const rg=Y.side?o.say2:el(sv,'g',{});
   o.GOOD=RIGHT.map(t=>{t=t.replace('{ОЙ}',V.g==='m'?'ой':'ая').replace('{Л}',V.g==='m'?'л':'ла');const b=Y.side?bub(92,-8,t,V.col,[17,-12],130,{tc:'#2a2a35'}):bub(Y.rb[0],Y.rb[1],t,V.col,null,160,{tc:'#2a2a35'});rg.appendChild(b);return b});
@@ -2063,7 +2066,7 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   const s=C((Y.bot-a.y)/(Y.bot-Y.top)),ph=RM||(t%.5)<.25?1:.2,bl=LO;
   // чёрный зубик — у т.Б; красный — на спуске к т.А, пока огрызается и грустно бредёт; «лошара» мигают с ним в такт, потом просто висят
   // вывод: на «я не так…» / «я выше этого» он грустнеет, справа — «зато я хороший человек», над ним шкала святости растёт с каждой вспышкой
-  { const on=LO&&!(inR&&ep>=(Y.side?EP.obl:0)),gi=  // на «зубиках», голосе и «иди в жопу» святость прячется — там её реплики; в гордости снова видна
+  { const on=LO&&!(inR&&(Y.side?ep>=EP.obl:true)),gi=  // на «зубиках», голосе и «иди в жопу» святость прячется — там её реплики; в гордости снова видна
     k==='sad'?2:Math.min(2,Math.floor(lp/2.8));o.SV.setAttribute('opacity',on?1:0);o.GOOD.forEach((b,i)=>b.setAttribute('opacity',on&&i===gi?1:0));
     if(on)o.svF.setAttribute('width',(96*(k==='sad'?1:Math.min(1,Math.ceil(lp/8*7)/7))).toFixed(1)) }
   { if(o.rT==null)o.rT=PL.S.find(q=>q.k==='R').t0;const tt=Math.max(0,t-3),lap=Math.floor(tt/PL.T),hit=t>=3&&tt%PL.T>=o.rT;
