@@ -33,7 +33,9 @@ button:focus-visible,.tooth:focus-visible,.p:focus-visible{outline:3px solid var
 .ctrl label{display:inline-flex;gap:8px;align-items:center;cursor:pointer}
 .ctrl input{width:20px;height:20px;accent-color:var(--acc)}
 .info{margin:0;min-height:3em;font-size:1.05em}
-.info a{color:#6a4fd0;font-weight:600}
+.info:empty{min-height:0}
+/* приглашение в строке участников: тем же серым, без выделения */
+.inv a{color:inherit;text-decoration:underline dotted;text-underline-offset:3px}.inv a:hover{color:var(--ink)}@media(max-width:600px){.subrow .inv{flex-basis:100%}}
 .info b{font-size:1.25em}
 /* экран выбранного зуба: точки А и Б, десять зубов до паспорта, билет */
 .tsum{display:grid;gap:16px;margin:12px auto 18px;max-width:680px}.tsum[hidden],body.focus .tsum{display:none}.tsum p{margin:0}
@@ -356,7 +358,7 @@ body.focus .allw{display:none}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></svg>
 <div class="wrap">
   <header class="top">
-    <div style="display:grid;gap:4px"><h1>Психостоматология №1 LIVE <span class="r18" title="18+: на площадке есть мат" aria-label="18+">🔞</span></h1><div class="subrow"><p class="sub" id="cnt"></p><div class="vdots" role="tablist" aria-label="Цвет блокнота" id="tabs"><button role="tab" data-v="1" aria-label="Белый блокнот" title="Белый блокнот"></button><button role="tab" data-v="2" aria-label="Жёлтый блокнот" title="Жёлтый блокнот"></button></div></div></div>
+    <div style="display:grid;gap:4px"><h1>Психостоматология №1 LIVE <span class="r18" title="18+: на площадке есть мат" aria-label="18+">🔞</span></h1><div class="subrow"><p class="sub" id="cnt"></p><div class="vdots" role="tablist" aria-label="Цвет блокнота" id="tabs"><button role="tab" data-v="1" aria-label="Белый блокнот" title="Белый блокнот"></button><button role="tab" data-v="2" aria-label="Жёлтый блокнот" title="Жёлтый блокнот"></button></div><p class="sub inv">Заболит или отколется зуб — приходи на <a href="https://psyteeth.ru/#uslugi" target="_blank" rel="noopener">диагностику</a></p></div></div>
     <div class="hr">
     <div class="hact">
     <div class="stw" id="stw" hidden>
@@ -1712,7 +1714,7 @@ const director=()=>{if(scene||focus||topicHold)return kick(2000); // на стр
 
 /* выбор зуба */
 const info=()=>{const I=$('#info');I.textContent='';
-  if(!sel){toothSum([]);I.innerHTML=`Заболит или отколется зуб — приходи на <a href="https://psyteeth.ru/#uslugi" target="_blank" rel="noopener">диагностику</a>.`;return}
+  if(!sel){toothSum([]);return}
   const a=act.filter(p=>p.hi);
   const b=document.createElement('b');b.textContent=`${sel} · ${cap(tname(sel))}`;I.append(b,document.createElement('br'),
     !a.length?'Сейчас с этим зубом никто не работает':member?a.map(p=>p.name).join(', '):`${ruN(a.length,'Исследует','Исследуют','Исследуют')} ${a.length} ${ruN(a.length,'человек','человека','человек')}`);
