@@ -1884,7 +1884,7 @@ const LAY={
   d:{x0:-220,W:960,H:590,bB:[400,10,250],lB:[650,140,'end',26],crowd:i=>[170+i*38,114],hx:[40,170,300],hx4:[-40,80,200,320],hy:462,lA:[452,478,'start',24],bA:[410,504,240],
      top:190,bot:455,sc:[.55,1.15],scA:[.6,1.1],td:[400,234],tr:[500,372],side:1,mp:q=>q,bw:220},
   m:{x0:0,W:400,H:590,bB:[160,8,232],lB:[392,102,'end',24],crowd:i=>[24+i*32,130],hx:[65,200,335],hx4:[50,150,250,350],hy:404,lA:[12,562,'start',22],bA:[150,523,242],
-     top:232,bot:365,sc:[.5,.85],scA:[.5,1.1],td:[255,274],tr:[230,314],sv:[296,160],rb:[296,216],cbx:[46,50,116,128,178],cbc:[30,44,100,88,152],mp:([x,y])=>[15+(x+202)/917*370,232+(y-190)/265*133],bw:170}};
+     top:232,bot:365,sc:[.7,.92],scA:[.5,1.1],td:[255,274],tr:[230,314],sv:[296,160],rb:[296,216],cbx:[46,50,116,128,178],cbc:[30,44,100,88,152],mp:([x,y])=>[15+(x+202)/917*370,232+(y-190)/265*133],bw:170}};
 // мобильная сцена на низком экране: вместо узкой картинки с полями по бокам растягиваем по ширине
 // (размер шрифтов тот же, просто люди и точки раздвигаются)
 // на высоком экране (сцена во весь телефон) — наоборот, растягиваем по высоте: точки, головы и маршрут раздвигаются вниз
@@ -1914,13 +1914,13 @@ function build(sv,Y,heads){const o={Y};
   // бабл: ширина по тексту; tail — куда смотрит хвостик ([x,y]); строки переносятся по maxW
   const bub=(x,y,txt,col,tail,maxW,op={})=>{col=col||INK;const g=el(sv,'g',{opacity:0,class:'uwbub'}),words=String(txt).split(' '),lines=[];
     const probe=el(g,'text',{class:'bub'});if(op.fs)probe.style.fontSize=op.fs+'px';if(op.fw)probe.style.fontWeight=op.fw;let cur='';words.forEach(w=>{const n=cur?cur+' '+w:w;probe.textContent=n;if(maxW&&cur&&probe.getComputedTextLength()>maxW-20){lines.push(cur);cur=w}else cur=n});lines.push(cur);
-    let w=0;lines.forEach(l=>{probe.textContent=l;w=Math.max(w,probe.getComputedTextLength())});probe.remove();w+=op.pad||20;const lh=op.fs?op.fs*1.25:16,h=lines.length*lh+12;if(op.lx!=null)x=op.lx+w/2;if(op.rx!=null)x=op.rx-w/2;  // rx — прижат правым краем (слева от головы)  // lx — бабл прижат левым краем (справа от головы)
+    let w=0;lines.forEach(l=>{probe.textContent=l;w=Math.max(w,probe.getComputedTextLength())});probe.remove();w+=op.pad||20;const lh=op.fs?op.fs*1.25:16,h=lines.length*lh+12;if(op.lx!=null)x=op.lx+w/2;if(op.rx!=null)x=op.rx-w/2;if(op.cl){const x0=x;x=Math.max(op.cl[0]+w/2,Math.min(op.cl[1]-w/2,x));if(op.tb==null)op.tb=x0}  // cl — не вылезать за края поля, ножка остаётся у своего  // rx — прижат правым краем (слева от головы)  // lx — бабл прижат левым краем (справа от головы)
     const down=tail&&tail[1]<y,top=down?y:y-h/2,bg=op.bg||'#fff',sw=op.sw||1.5,tb=op.tb!=null?op.tb:x;  // tb — где у бабла основание ножки (по умолчанию по центру)  // bg — заливка (голос зубика — дымчатый), fs/fw — крупный жирный текст
     if(tail){const e=down?top:top+h;el(g,'path',{d:`M${tb-6} ${e}L${tail[0]} ${tail[1]}L${tb+6} ${e}`,fill:bg,stroke:col,'stroke-width':sw})}
     el(g,'rect',{x:x-w/2,y:top,width:w,height:h,rx:12,fill:bg,stroke:col,'stroke-width':sw});
     if(tail)el(g,'rect',{x:tb-5,y:down?top-.5:top+h-3,width:10,height:3.5,fill:bg});
     lines.forEach((l,i)=>{const e=el(g,'text',{x,y:top+6+lh*.82+i*lh,'text-anchor':'middle',class:'bub',fill:op.tc||col});if(op.fs)e.style.fontSize=op.fs+'px';if(op.fw)e.style.fontWeight=op.fw;e.textContent=l});return g};
-  o.bB=box(Y.bB,V.B,'#1D9E75');
+  o.bB=box(Y.bB,V.B,'#1D9E75');if(!Y.side){o.bB.T.forEach(([e])=>e.style.fontWeight=600);o.bB.c.style.fontWeight=800}  // телефон: т.Б крупнее и жирнее
   // подписи прицеплены к своим плашкам: «точка Б» — под нижним правым углом, «точка А» — над верхним правым; растут и сжимаются вместе с ними
   o.lB=el(o.bB.g,'text',{x:Y.bB[0]+Y.bB[2]-4,y:Y.bB[1]+62+Y.lB[3]*.95,'text-anchor':'end',class:'lab','font-size':Y.lB[3]});o.lB.textContent='точка Б';
   o.crowd=el(sv,'g',{class:'uwfi'});const stl={stroke:INK,'stroke-width':2.2,'stroke-linecap':'round'};
@@ -1940,11 +1940,11 @@ function build(sv,Y,heads){const o={Y};
       if(!ok)el(g,'path',{d:'M-1 -6l2 4-2 3 1.5 4',fill:'none',stroke:c,'stroke-width':1.3,'stroke-linecap':'round','stroke-linejoin':'round',transform:`translate(${x1+12*k} ${.3*k}) scale(${.82*k})`});return g};
   fitBox(o.bB,+okTag(o.lB,true).querySelector('rect').getAttribute('x'));fitBox(o.bA,+okTag(o.lA,false).querySelector('rect').getAttribute('x'));
   // внизу до четырёх голов; при четырёх — своя раскладка, баблы под ними уже
-  const one=heads.length===1,HX=heads.length>3?Y.hx4:Y.hx,mw=one?2*(HX[1]-HX[0])-10:HX[1]-HX[0]-10;
+  const one=heads.length===1,HX=heads.length>3?Y.hx4:Y.hx,mw=one?2*(HX[1]-HX[0])-10:HX[1]-HX[0]-10,CL=()=>({cl:[Y.x0+4,Y.x0+Y.W-4]});
   o.H=heads.map((c,i)=>{const x=one?HX[1]:HX[i],y=Y.hy,mom=c.g!=='m',g=el(sv,'g',{transform:`translate(${x} ${y})`,class:'uwfi'}),st={stroke:INK,'stroke-width':2.4,'stroke-linecap':'round',fill:'none'};
     el(g,'circle',{r:22,fill:SK,stroke:mom?PK:BL,'stroke-width':5});const ey=[-8,8].map(ex=>{el(g,'circle',{cx:ex,cy:-2,r:6,fill:'#fff',stroke:INK,'stroke-width':1.4});return el(g,'circle',{cx:ex,cy:-2,r:3,fill:INK})});
     const br=[el(g,'line',{x1:-14,x2:-4,...st}),el(g,'line',{x1:4,x2:14,...st})],m=el(g,'path',st),tear=el(g,'path',{d:'M-15 4q-2 4 0 6q2 -2 0 -6',fill:'#7cc0f0',opacity:0});
-    return {x,y,mom,ey,br,m,tear,g,f:c.tooth?String(c.tooth):'',K:c.kind?bub(x,y+36,c.kind,mom?PK:BL,[x,y+23],mw):null,S:(c.uw_scold||c.scold)?bub(x,y+36,c.uw_scold||c.scold,'#7a3b3b',[x,y+23],mw):null}});
+    return {x,y,mom,ey,br,m,tear,g,f:c.tooth?String(c.tooth):'',K:c.kind?bub(x,y+36,c.kind,mom?PK:BL,[x,y+23],mw,CL()):null,S:(c.uw_scold||c.scold)?bub(x,y+36,c.uw_scold||c.scold,'#7a3b3b',[x,y+23],mw,CL()):null}});
   const g=el(sv,'g',{class:'uwfi'}),st={stroke:INK,'stroke-width':2.6,'stroke-linecap':'round',fill:'none'};
   el(g,'line',{x1:0,y1:16,x2:0,y2:42,...st});el(g,'line',{x1:-12,y1:27,x2:12,y2:27,...st});el(g,'line',{x1:-9,y1:42,x2:9,y2:42,...st});
   el(g,'circle',{r:16,fill:SK,stroke:V.col,'stroke-width':2.5});o.face=el(g,'g',{});
@@ -1973,9 +1973,13 @@ function build(sv,Y,heads){const o={Y};
       const w1=o.ZB.t1.getComputedTextLength(),c1=+o.ZB.t1.getAttribute('x')-w1/2;[o.ZB.t1,o.ZB.t2].forEach(e=>{e.setAttribute('text-anchor','middle');e.setAttribute('x',c1.toFixed(1))});
       o.ZB.c1=[c1,+o.ZB.t1.getAttribute('y')];
       // телефон: полоса чуть выше и ниже, строки с воздухом, по центру; красный зубик слева от строк, а не на тексте
-      if(!Y.side){r.setAttribute('y',yy-6);r.setAttribute('height',hh+9);const c=xx+ww/2;o.ZB.t1.setAttribute('font-size',11);o.ZB.t2.setAttribute('font-size',12.5);
-        o.ZB.t1.setAttribute('y',yy+hh*.32);o.ZB.t2.setAttribute('y',yy+hh*.9);[o.ZB.t1,o.ZB.t2].forEach(e=>e.setAttribute('x',c));o.ZB.c1=[c,yy+hh*.32];
-        const w1=o.ZB.t1.getComputedTextLength();o.BR.setAttribute('transform',`translate(${(c-w1/2-24).toFixed(1)} ${(yy+hh*.6).toFixed(1)}) scale(1.5)`)}
+      // строки — между красным зубиком (у левого края полосы) и Галиной, которая стоит у т.А на правом конце полосы; не влезают — шрифт мельче
+      if(!Y.side){r.setAttribute('y',yy-6);r.setAttribute('height',hh+9);const gx=Y.mp([575,436])[0],L=xx+38,Rr=gx-24,c=(L+Rr)/2,sp=Rr-L;
+        const t1=o.ZB.t1,t2=o.ZB.t2;t1.setAttribute('letter-spacing',1.2);t2.setAttribute('letter-spacing',1.2);t1.setAttribute('font-size',11);t2.setAttribute('font-size',12.5);
+        const w2=OVR.reduce((m,t)=>(t2.textContent=t,Math.max(m,t2.getComputedTextLength())),0),k=Math.min(1,sp/Math.max(t1.getComputedTextLength(),w2));
+        t1.setAttribute('font-size',(11*k).toFixed(2));t2.setAttribute('font-size',(12.5*k).toFixed(2));
+        t1.setAttribute('y',yy+hh*.32);t2.setAttribute('y',yy+hh*.9);[t1,t2].forEach(e=>e.setAttribute('x',c));o.ZB.c1=[c,yy+hh*.32];
+        o.BR.setAttribute('transform',`translate(${(xx+20).toFixed(1)} ${(yy+hh*.6).toFixed(1)}) scale(1.5)`)}
       // «OVERRIDE:» стоит, меняется только слово после него
       o.ZB.t2.textContent='';const sp=el(o.ZB.t2,'tspan',{});sp.textContent='OVERRIDE: ';o.ZB.w=el(o.ZB.t2,'tspan',{});o.ZB.w.textContent=OVR[0].replace('OVERRIDE: ','');
       // строка не перецентровывается при смене слова: левый край стоит на месте (по центру самой длинной фразы)
@@ -2002,7 +2006,8 @@ function build(sv,Y,heads){const o={Y};
   // на широком экране у т.А: ругань — слева от героя, справа «зато я хороший человек» и над ним вывод — шкала святости
   o.say=el(sv,'g',{});o.sayR=el(sv,'g',{});o.SAY={};Object.entries(SAY).forEach(([k,ls])=>{const sd=Y.side&&k==='R',sl=Y.side&&(k==='top'||k==='ret');o.SAY[k]=ls.map((t,ti)=>{
     const HT={tc:'#2a2a35'},mA=!Y.side&&Y.H<=590&&k==='ask',  // низкий телефон: бабл выше, над лесенкой; на высоком места хватает и так
-    b=sl?(k==='ret'&&ti===2?bub(0,-8,t,V.col,[-18,-4],Y.bw,{rx:-28,tc:HT.tc}):bub(0,-8,t,V.col,[18,-4],Y.bw,{lx:28,tc:HT.tc})):bub(sd?-96:0,sd?-78:mA?-112:-50,GN(t).replace('{ОЙ}',V.g==='m'?'ой':'ая').replace('{ИМ}',V.g==='m'?'им':'ой'),k==='want'||k==='ask'?'#2a2a35':V.col,[sd?-18:0,sd?-24:-18],sd?170:Y.bw,HT);(sd?o.sayR:o.say).appendChild(b);return b})});
+    aB=!Y.side&&!mA&&k==='ask',  // высокий телефон: «давайте вы будете…» под Галиной — сверху лесенка ответов пятёрки
+    b=aB?bub(0,66,GN(t),'#2a2a35',[-18,6],Y.bw,{rx:34,tb:-40,...HT}):sl?(k==='ret'&&ti===2?bub(0,-8,t,V.col,[-18,-4],Y.bw,{rx:-28,tc:HT.tc}):bub(0,-8,t,V.col,[18,-4],Y.bw,{lx:28,tc:HT.tc})):bub(sd?-96:0,sd?-78:mA?-112:-50,GN(t).replace('{ОЙ}',V.g==='m'?'ой':'ая').replace('{ИМ}',V.g==='m'?'им':'ой'),k==='want'||k==='ask'?'#2a2a35':V.col,[sd?-18:0,sd?-24:-18],sd?170:Y.bw,HT);(sd?o.sayR:o.say).appendChild(b);return b})});
   // справа — оправдания: «я не так…», «я не буду себя плохо вести», «зато я хороший человек»; на телефоне — под шкалой
   o.say2=el(sv,'g',{});const rg=Y.side?o.say2:el(sv,'g',{});
   o.GOOD=RIGHT.map(t=>{t=t.replace('{ОЙ}',V.g==='m'?'ой':'ая').replace('{Л}',V.g==='m'?'л':'ла');const b=Y.side?bub(92,-8,t,V.col,[17,-12],130,{tc:'#2a2a35'}):bub(Y.rb[0],Y.rb[1],t,V.col,null,160,{tc:'#2a2a35'});rg.appendChild(b);return b});
