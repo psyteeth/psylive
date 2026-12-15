@@ -1881,10 +1881,10 @@ const GN=t=>t.replace(/\{([^|}]*)\|([^}]*)\}/g,(m,f,mm)=>V.g==='m'?mm:f);
 const OVR=['они тупые','они уроды','они козлы','они твари','они сволочи'].map(w=>('override: '+w).toUpperCase());
 const RIGHT=['я всё правильно сдела{Л}','я хороший человек','они поступили неправильно'];
 const LAY={
-  d:{x0:-220,W:960,H:590,bB:[400,10,250],lB:[650,140,'end',26],crowd:i=>[170+i*38,114],hx:[40,170,300],hx4:[-40,80,200,320],hy:462,lA:[452,478,'start',24],bA:[410,504,240],
+  d:{x0:-220,W:960,H:590,bB:[400,10,250],lB:[650,140,'end',26],crowd:i=>[170+i*38,114],hx:[40,170,300],hx4:[-40,80,200,320],hx5:[-150,-25,100,225,350],hy:462,lA:[452,478,'start',24],bA:[410,504,240],
      top:190,bot:455,sc:[.55,1.15],scA:[.6,1.1],td:[400,234],tr:[500,372],side:1,mp:q=>q,bw:220},
-  m:{x0:0,W:400,H:590,bB:[160,8,232],lB:[392,102,'end',24],crowd:i=>[24+i*32,130],hx:[65,200,335],hx4:[50,150,250,350],hy:404,lA:[12,562,'start',22],bA:[150,523,242],
-     top:232,bot:365,sc:[.7,.92],scA:[.5,1.1],td:[255,274],tr:[230,314],sv:[296,160],rb:[296,216],cbx:[46,50,116,128,178],cbc:[30,44,100,88,152],mp:([x,y])=>[15+(x+202)/917*370,232+(y-190)/265*133],bw:170}};
+  m:{x0:0,W:400,H:590,bB:[160,8,232],lB:[392,102,'end',24],crowd:i=>[24+i*32,130],hx:[65,200,335],hx4:[50,150,250,350],hx5:[40,120,200,280,360],hy:404,lA:[12,562,'start',22],bA:[150,523,242],
+     top:232,bot:365,sc:[.7,.92],scA:[.5,1.1],td:[255,274],tr:[230,314],sv:[296,160],rb:[296,216],cbx:[46,50,116,128,178],cbc:[18,44,112,88,152],mp:([x,y])=>[15+(x+202)/917*370,232+(y-190)/265*133],bw:170}};
 // мобильная сцена на низком экране: вместо узкой картинки с полями по бокам растягиваем по ширине
 // (размер шрифтов тот же, просто люди и точки раздвигаются)
 // на высоком экране (сцена во весь телефон) — наоборот, растягиваем по высоте: точки, головы и маршрут раздвигаются вниз
@@ -1892,7 +1892,7 @@ const fitM=r=>{const M=LAY.m,raw=590*r/400,f=Math.min(1.7,Math.max(1,raw)),g=raw
   const dW=400*(f-1),S=x=>x*f,k=Math.min((400*f*.62-30)/128,1+(f-1)*2.5),C=x=>30+(x-24)*k,E=590*(g-1),VP=[[0,0],[130,130+E*.1],[232,232+E*.2],[365,365+E*.62],[404,404+E*.74],[523,523+E],[590,590+E]],
     // лишняя высота не поровну: пятёрка остаётся наверху, голубая полоса и головы уезжают вниз к т.А — в середине место для баблов
     V=y=>{for(let i=1;i<VP.length;i++)if(y<=VP[i][0]||i===VP.length-1){const [a0,b0]=VP[i-1],[a1,b1]=VP[i];return b0+(y-a0)/(a1-a0)*(b1-b0)}return y},R=a=>[a[0]+dW,V(a[1]),...a.slice(2)];
-  return {...M,W:400*f,H:590*g,bB:R(M.bB),lB:R(M.lB),bA:R(M.bA),lA:[M.lA[0],V(M.lA[1]),...M.lA.slice(2)],sv:R(M.sv),rb:R(M.rb),crowd:i=>{const [x,y]=M.crowd(i);return [C(x),V(y)]},hx:M.hx.map(S),hx4:M.hx4.map(S),hy:V(M.hy),
+  return {...M,W:400*f,H:590*g,bB:R(M.bB),lB:R(M.lB),bA:R(M.bA),lA:[M.lA[0],V(M.lA[1]),...M.lA.slice(2)],sv:R(M.sv),rb:R(M.rb),crowd:i=>{const [x,y]=M.crowd(i);return [C(x),V(y)]},hx:M.hx.map(S),hx4:M.hx4.map(S),hx5:M.hx5.map(S),hy:V(M.hy),
     top:V(M.top),bot:V(M.bot),td:[S(M.td[0]),V(M.td[1])],tr:[S(M.tr[0]),V(M.tr[1])],cbx:M.cbx.map(C),cbc:M.cbc.map(C),mp:q=>{const [x,y]=M.mp(q);return [S(x),V(y)]}}};
 // отрезки с длительностями и группы подряд идущих одинаковых «что» (для прогресса внутри эпизода)
 const plan=Y=>{let p=Y.mp(RT.st),T=0;const S=RT.seg.map(([k,f,q])=>{const pause=typeof q==='number',to=pause?p:Y.mp(q);
@@ -1940,16 +1940,26 @@ function build(sv,Y,heads){const o={Y};
       if(!ok)el(g,'path',{d:'M-1 -6l2 4-2 3 1.5 4',fill:'none',stroke:c,'stroke-width':1.3,'stroke-linecap':'round','stroke-linejoin':'round',transform:`translate(${x1+12*k} ${.3*k}) scale(${.82*k})`});return g};
   fitBox(o.bB,+okTag(o.lB,true).querySelector('rect').getAttribute('x'));fitBox(o.bA,+okTag(o.lA,false).querySelector('rect').getAttribute('x'));
   // внизу до четырёх голов; при четырёх — своя раскладка, баблы под ними уже
-  const one=heads.length===1,HX=heads.length>3?Y.hx4:Y.hx,mw=one?2*(HX[1]-HX[0])-10:HX[1]-HX[0]-10,CL=()=>({cl:[Y.x0+4,Y.x0+Y.W-4]});
-  o.H=heads.map((c,i)=>{const x=one?HX[1]:HX[i],y=Y.hy,mom=c.g!=='m',g=el(sv,'g',{transform:`translate(${x} ${y})`,class:'uwfi'}),st={stroke:INK,'stroke-width':2.4,'stroke-linecap':'round',fill:'none'};
+  const one=heads.length===1,HX=heads.length>4?Y.hx5:heads.length>3?Y.hx4:Y.hx,Z5=!Y.side&&heads.length>4,mw=one||Z5?2*(HX[1]-HX[0])-10:HX[1]-HX[0]-10,CL=()=>({cl:[Y.x0+4,Y.x0+Y.W-4]});
+  const ZW=Z5&&Y.H<590*1.3,ZR=Z5&&!ZW;o.ZW=ZW;  // низкий телефон: два ряда не влезают — один ряд, головы говорят волнами (нечётные, потом чётные)
+  if(Z5)o.scA=[Y.scA[0],ZW?.8:.85];  // телефон, пять голов: т.А у самой Галины чуть меньше — над ней второй ряд баблов
+  o.H=heads.map((c,i)=>{const x=one?HX[1]:HX[i],y=ZR?Y.hy-14:Y.hy,mom=c.g!=='m',g=el(sv,'g',{transform:`translate(${x} ${y})`,class:'uwfi'}),st={stroke:INK,'stroke-width':2.4,'stroke-linecap':'round',fill:'none'};
     el(g,'circle',{r:22,fill:SK,stroke:mom?PK:BL,'stroke-width':5});const ey=[-8,8].map(ex=>{el(g,'circle',{cx:ex,cy:-2,r:6,fill:'#fff',stroke:INK,'stroke-width':1.4});return el(g,'circle',{cx:ex,cy:-2,r:3,fill:INK})});
     const br=[el(g,'line',{x1:-14,x2:-4,...st}),el(g,'line',{x1:4,x2:14,...st})],m=el(g,'path',st),tear=el(g,'path',{d:'M-15 4q-2 4 0 6q2 -2 0 -6',fill:'#7cc0f0',opacity:0});
     return {x,y,mom,ey,br,m,tear,g,f:c.tooth?String(c.tooth):'',K:c.kind?bub(x,y+36,c.kind,mom?PK:BL,[x,y+23],mw,CL()):null,S:(c.uw_scold||c.scold)?bub(x,y+36,c.uw_scold||c.scold,'#7a3b3b',[x,y+23],mw,CL()):null}});
+  // телефон, пять голов: баблы в два ряда — 1-я, 3-я, 5-я сразу под головой, 2-я и 4-я ниже них, ножка через просвет между баблами
+  // у каждого бабла свой коридор по ширине: верхний ряд не заходит за соседние нечётные головы (там идут их ножки), нижний ряд делит поле пополам
+  if(Z5){const L0=Y.x0+4,R0=Y.x0+Y.W-4,RG=[[L0,HX[1]-8],[L0,HX[2]-5],[HX[1]+8,HX[3]-8],[HX[2]+5,R0],[HX[3]+8,R0]];
+    ['K','S'].forEach(key=>{const mk=(h,i,y)=>{const c=heads[i],t=key==='K'?c.kind:c.uw_scold||c.scold;if(h[key])h[key].remove();
+        const [a,b]=RG[i];h[key]=bub(h.x,y,t,key==='K'?(h.mom?PK:BL):'#7a3b3b',[h.x,h.y+23],b-a,{cl:[a,b]})};
+      o.H.forEach((h,i)=>{if(i%2===0&&h[key])mk(h,i,h.y+34)});
+      const hm=Math.max(0,...o.H.filter((h,i)=>i%2===0&&h[key]).map(h=>+h[key].querySelector('rect').getAttribute('height')));
+      o.H.forEach((h,i)=>{if(i%2===1&&h[key])mk(h,i,ZW?h.y+34:h.y+34+hm+4)})})}
   const g=el(sv,'g',{class:'uwfi'}),st={stroke:INK,'stroke-width':2.6,'stroke-linecap':'round',fill:'none'};
   el(g,'line',{x1:0,y1:16,x2:0,y2:42,...st});el(g,'line',{x1:-12,y1:27,x2:12,y2:27,...st});el(g,'line',{x1:-9,y1:42,x2:9,y2:42,...st});
   el(g,'circle',{r:16,fill:SK,stroke:V.col,'stroke-width':2.5});o.face=el(g,'g',{});
   // подпись под ногами: героиня — Галина, герой — Борис
-  { const n=el(g,'text',{x:0,y:58,'text-anchor':'middle','font-size':Y.side?13:11,'font-weight':700,fill:INK});n.textContent=V.g==='m'?'Борис':'Галина' }
+  { const n=el(g,'text',{x:0,y:58,'text-anchor':'middle','font-size':Y.side?13:11,'font-weight':700,fill:INK});n.textContent=V.g==='m'?'Борис':'Галина';o.nm=n }
   // мигающие зубики — крупные, на своих местах: чёрный под т.Б, красный на спуске к т.А
   const bd=dark=>{const q=el(sv,'g',{opacity:0,transform:`translate(${(dark?Y.td:Y.tr).join(' ')}) scale(1.7)`});el(q,'circle',{r:10,fill:dark?'#1c1c1c':RD,stroke:dark?RD:'#111','stroke-width':2.4});el(q,'g',{}).innerHTML=TOOTH;return q};
   o.BD=bd(1);o.BR=bd(0);o.hero=g;
@@ -1986,7 +1996,7 @@ function build(sv,Y,heads){const o={Y};
       { const t2=o.ZB.t2,mw=OVR.reduce((m,w)=>(o.ZB.w.textContent=w.replace('OVERRIDE: ',''),Math.max(m,t2.getComputedTextLength())),0);o.ZB.w.textContent=OVR[0].replace('OVERRIDE: ','');
         t2.setAttribute('text-anchor','start');t2.setAttribute('x',(o.ZB.c1[0]-mw/2).toFixed(1)) } }
     const ab=V.g==='m'?'он может узнать правду о том, кто он на самом деле':'она может узнать правду о том, кто она на самом деле';
-    o.OH=bub(heads.length>3?(HX[1]+HX[2])/2:Y.hx[1],Y.hy-58,'о нет, '+ab,'#7a3b3b',null,Y.side?320:300);
+    o.OH=bub(heads.length>4?HX[2]:heads.length>3?(HX[1]+HX[2])/2:Y.hx[1],Y.hy-58,'о нет, '+ab,'#7a3b3b',null,Y.side?320:300);
     { const r=o.OH.querySelector('rect'),bb=r.getBBox(),yb=bb.y+bb.height;o.H.forEach(h=>{const tx=Math.max(bb.x+14,Math.min(bb.x+bb.width-14,h.x));
       o.OH.insertBefore(el(o.OH,'path',{d:`M${tx-6} ${yb}L${h.x} ${h.y-24}L${tx+6} ${yb}`,fill:'#fff',stroke:'#7a3b3b','stroke-width':1.5}),r);
       el(o.OH,'rect',{x:tx-5,y:yb-3,width:10,height:3.5,fill:'#fff'})}) } }
@@ -2015,7 +2025,7 @@ function build(sv,Y,heads){const o={Y};
     // ответы пятёрки — под головами, ножки вверх к своему; на компе веером вправо к героине,
     // на телефоне лесенкой: самый правый сверху, каждый бабл начинается под своим и тянется вправо — ножки не пересекаются
     o.REP=REPL.map((t,i)=>{const [cx,cy]=Y.crowd(i),ft=cy+46;t=GN(t);
-      if(Y.side){const P=[[150,184],[196,218],[268,252],[352,218],[440,184]];return bub(P[i][0],P[i][1],t,'#333',[cx,ft],200)}
+      if(Y.side){const P=[[150,184],[196,218],[268,252],[352,218],[412,184]];return bub(P[i][0],P[i][1],t,'#333',[cx,ft],200)}
       const lx=cx-9;return bub(0,ft+12+(4-i)*27,t,'#333',[cx,ft],180,{lx,tb:cx+3})});
     // подавленные мысли: обычный бабл, красная обводка, вместо ножки — кружочки к голове
     const thought=(x,y,t,mw,to,op={})=>{const b=bub(x,y,t,RD,null,mw,{tc:'#2a2a35',sw:1.8,...op}),r=b.querySelector('rect');
@@ -2036,12 +2046,16 @@ function build(sv,Y,heads){const o={Y};
     // отмахивается рукой
     o.ARM=el(o.hero,'g',{opacity:0});el(o.ARM,'line',{x1:3,y1:27,x2:24,y2:8,stroke:INK,'stroke-width':2.6,'stroke-linecap':'round'});
     el(o.ARM,'path',{d:'M30 -4q8 8 2 20M36 -8q11 12 3 27',fill:'none',stroke:'#999','stroke-width':1.6,'stroke-linecap':'round'}) }
-  if(Y.side){o.SV.setAttribute('transform','translate(92 -48)');o.say2.appendChild(o.SV)}return o}
+  if(Y.side){o.SV.setAttribute('transform','translate(92 -48)');o.say2.appendChild(o.SV)}
+  // правый край оправданий/святости относительно героя — чтобы у правого края поля сдвигать их влево, а не обрезать
+  o.s2R=Math.max(0,...[...o.say2.children].map(c=>{const b=c.getBBox(),t=c.transform.baseVal.consolidate();return b.x+b.width+(t?t.matrix.e:0)}));return o}
 const open=v=>{if(on)return;V=v||VAR.girl;if(focus)exitFocus();if(curScene)curScene.stop();clearTimeout(dirT);queue=[];scene=true;on=true;els=[];
   document.body.classList.add('uwon');stat.ev(V.ev);AW=A.clientWidth;AH=A.clientHeight;  // на телефоне площадка только что стала во весь экран
   if(AW<520)try{A.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}catch(e){}
   saved=[];leave();
   const W=new Set((DATA.people||[]).filter(p=>p.g===V.g).map(p=>p.n)),heads=(typeof CMPN!=='undefined'?CMPN:[]).filter(a=>W.has(a.who)).slice(0,4);
+  // у Галины ещё одна голова, своя для сцены (не участница): внизу хвалит, на подъёме ругает
+  if(V.g!=='m')heads.push({g:'f',kind:'какая ты молодец',scold:'ты плохая, нехорошая'});
   const L=ce('div','uwl');A.append(L);els.push(L);
   const bar=ce('div','uwbar');const x=ce('button','back','← все участники');x.type='button';x.onclick=close;bar.append(x);
   const Y=AW<520?fitM(AW/Math.max(1,AH-60)):LAY.d,sv=document.createElementNS(NS,'svg');sv.setAttribute('class','uwsv'+(AW<520?' m':''));sv.setAttribute('viewBox',`${Y.x0} 0 ${Y.W} ${Y.H}`);sv.setAttribute('aria-hidden','true');
@@ -2086,7 +2100,9 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   { const lap=Math.floor((t-3)/PL.T);if(OB&&o._chL!==lap&&o.H.length){o._chL=lap;o.chI=Math.floor(Math.random()*o.H.length)}
     const cp=OB&&o.H.length?ep/1.3:2;if(cp<=1){const h=o.H[o.chI],x=h.x+12+50*cp,y=h.y-14-40*cp+120*cp*cp;
       o.CHIP.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(600*cp).toFixed(0)}) scale(1.9)`);o.CHIP.setAttribute('opacity',cp<.75?1:((1-cp)/.25).toFixed(2))}else o.CHIP.setAttribute('opacity',0) }
-  o.say2.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);o.sayR.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);
+  o.say2.setAttribute('transform',`translate(${(a.x+Math.min(0,Y.x0+Y.W-4-a.x-o.s2R)).toFixed(1)} ${(hy-bob).toFixed(1)})`);
+  // имя под ногами не лезет на подпись «точка А»: на миг, пока проходит мимо, прячется
+  { const nb=o.nm.getBoundingClientRect(),lb=o.lA.getBoundingClientRect();o.nm.setAttribute('opacity',nb.right>lb.left&&nb.left<lb.right&&nb.bottom>lb.top&&nb.top<lb.bottom?0:1) }o.sayR.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);
   { const sx=Math.max(Y.x0+Y.bw/2,Math.min(Y.x0+Y.W-Y.bw/2,a.x)),tx=a.x-sx;o.say.setAttribute('transform',`translate(${sx.toFixed(1)} ${(hy-bob).toFixed(1)})`);
     // бабл у края сцены сдвинут, а ножка всё равно тянется к голове героя
     if(o.say._tx!==tx){o.say._tx=tx;[...o.say.children].forEach(b=>{const p=b.querySelector('path'),r=b.querySelector('rect');if(!p||!r)return;const m=p.getAttribute('d').match(/^M(-?[\d.]+) (-?[\d.]+)L(-?[\d.]+) (-?[\d.]+)/);if(!m)return;
@@ -2129,12 +2145,12 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
       else{h.br[0].setAttribute('y1',-18);h.br[0].setAttribute('y2',-5);h.br[1].setAttribute('y1',-5);h.br[1].setAttribute('y2',-18);
         h.m.setAttribute('d','M-9 7h18v8h-18zM-4.5 7v8M0 7v8M4.5 7v8');h.m.setAttribute('fill','#fff')}}
     const kind=(k==='Rs'&&a.x<h.x+260)||k==='Rp'||(k==='live'&&a.last&&a.p<.5),scold=upP>i*.2&&!(k==='go'&&a.gp>.3);
-    if(h.K)h.K.setAttribute('opacity',kind?1:0);if(h.S)h.S.setAttribute('opacity',scold&&!kind?1:0)});
+    const wv=!o.ZW||i%2===Math.floor(t/2.5)%2;if(h.K)h.K.setAttribute('opacity',kind&&wv?1:0);if(h.S)h.S.setAttribute('opacity',scold&&!kind&&wv?1:0)});
   { const tg=k==='Rs'||k==='Rp'?1:0,dt=Math.min(.1,t-(o.nT||t));o.nT=t;o.nI+=(tg-o.nI)*C(dt*(tg?2.5:.8));const I=o.nI;
     o.NP.forEach(q=>{if(I<.02){q.n.setAttribute('opacity',0);return}const f=(t*q.sp+q.ph)%1,y=hy-170+f*200,x=a.x+q.dx+Math.sin(t*1.3+q.ph*9)*10;
       q.n.setAttribute('x',x.toFixed(1));q.n.setAttribute('y',y.toFixed(1));q.n.style.fontSize=Lr(9,24,I).toFixed(1)+'px';q.n.setAttribute('opacity',(Lr(.15,.9,I)*Math.min(1,f*5,(1-f)*5)).toFixed(2))}) }
   // зеркало: к т.Б растёт её рамка, рамка т.А сжимается, и наоборот
-  const [lo,hi]=Y.sc,sz=(b,k)=>b.g.setAttribute('transform',`translate(${b.cx} ${b.cy}) scale(${k.toFixed(3)}) translate(${-b.cx} ${-b.cy})`);const kB=Lr(lo,hi,s);sz(o.bB,kB);const [loA,hiA]=Y.scA||Y.sc,kA=Lr(hiA,loA,s);sz(o.bA,kA);
+  const [lo,hi]=Y.sc,sz=(b,k)=>b.g.setAttribute('transform',`translate(${b.cx} ${b.cy}) scale(${k.toFixed(3)}) translate(${-b.cx} ${-b.cy})`);const kB=Lr(lo,hi,s);sz(o.bB,kB);const [loA,hiA]=o.scA||Y.scA||Y.sc,kA=Lr(hiA,loA,s);sz(o.bA,kA);
   raf=requestAnimationFrame(frame)};
 const close=()=>{if(!on)return;on=false;document.querySelectorAll('.tooth.uwpulse').forEach(e=>e.classList.remove('uwpulse'));document.querySelectorAll('.uwcrack').forEach(e=>e.remove());cancelAnimationFrame(raf);els.forEach(e=>e.remove());els=[];S=null;
   document.body.classList.remove('uwon');
