@@ -1943,6 +1943,11 @@ const DEAD={
  5:XX(-8,-6,5,3)+XX(9,-3,3)+`<path d="M-9 11q9-7 18 1" stroke="#2b2b33" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M1 8.500q-1 14 4 14.500t4-12z" ${TG}/><path d="M5 11v7" stroke="#b84a64" stroke-width="1.2"/>`,
  6:XX(-8,-4,4)+XX(8,-4,4)+`<path d="M-9 11q9-7 18 1" stroke="#2b2b33" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M1 8.500q-1 14 4 14.500t4-12z" ${TG}/><path d="M5 11v7" stroke="#b84a64" stroke-width="1.2"/><ellipse cx="0" cy="-30" rx="12" ry="3.500" fill="none" stroke="#e0b52e" stroke-width="2.600"/>`};
 const DEADN=+(location.search.match(/[?&]dead=([1-6])/)||[0,6])[1];
+// бабушка стыдит («shame» у случая в companions.json): седой пучок, злой прищур, грозит пальцем; зрачки (.gp) и палец (.gf) двигает frame
+const GRAN=(()=>{const t='stroke="#2b2b33" stroke-width="1.4" stroke-linejoin="round"',S='fill="none" stroke="#2b2b33" stroke-width="2.4" stroke-linecap="round"',w='fill="none" stroke="#2b2b33" stroke-width="1.1" stroke-linecap="round" opacity=".65"',HR='#c9c9d2';
+  const eye=x=>`<circle cx="${x}" cy="-2" r="6" fill="#fff" ${t}/><circle class="gp" cx="${x}" cy="-1" r="2.8" fill="#2b2b33"/><path d="M${x-4.9} -5.5A6 6 0 0 1 ${x+4.9} -5.5z" fill="${SK}" ${t}/>`;
+  return `<path d="M-23 -5Q-22 -25 0 -25T23 -5Q15 -17 0 -18T-23 -5z" fill="${HR}" ${t}/><circle cy="-30" r="9" fill="${HR}" ${t}/><path d="M-5 -31q5 -5 10 0M-4 -27q4 3 8 0" ${w}/>${eye(-8)}${eye(8)}<path d="M-15 -10L-4 -5M15 -10L4 -5M-8 12q8 -7 16 0" ${S}/><path d="M-18 5q2 1 3 3M18 5q-2 1 -3 3" ${w}/>`+
+    `<g class="gf"><rect x="-6" y="-17" width="5.4" height="15" rx="2.7" fill="${SK}" ${t}/><rect x="-6" y="-4" width="12" height="11.500" rx="4.500" fill="${SK}" ${t}/><path d="M-1 -2v4M2.500 -2v4" ${w}/></g>`})();
 function build(sv,Y,heads){const o={Y};
   const box=([x,y,w],ws,col)=>{const g=el(sv,'g',{class:'uwfi'}),r=el(g,'rect',{x,y,width:w,height:62,rx:9,fill:'#fff',stroke:'#333','stroke-width':1.4});
     const T=[[ws[1],.27,17],[ws[2],.73,17],[ws[3],.27,55],[ws[4],.73,55]].map(a=>{const e=el(g,'text',{x:x+w*a[1],y:y+a[2],'text-anchor':'middle',class:'w'});e.textContent=a[0];return [e,a[1]]});
@@ -1989,7 +1994,8 @@ function build(sv,Y,heads){const o={Y};
     const sk=el(g,'circle',{r:22,fill:SK,stroke:mom?PK:BL,'stroke-width':5}),lv=el(g,'g',{});const ey=[-8,8].map(ex=>{el(lv,'circle',{cx:ex,cy:-2,r:6,fill:'#fff',stroke:INK,'stroke-width':1.4});return el(lv,'circle',{cx:ex,cy:-2,r:3,fill:INK})});
     const br=[el(lv,'line',{x1:-14,x2:-4,...st}),el(lv,'line',{x1:4,x2:14,...st})],m=el(lv,'path',st),tear=el(lv,'path',{d:'M-15 4q-2 4 0 6q2 -2 0 -6',fill:'#7cc0f0',opacity:0});
     const dd=el(g,'g',{opacity:0});dd.innerHTML=DEAD[DEADN];
-    return {x,y,mom,ey,br,m,tear,g,sk,lv,dd,fs:c.cs.filter(q=>q.tooth).map(q=>String(q.tooth)),K:[],S:[]}});
+    const gr=c.cs.some(q=>q.shame)?el(g,'g',{opacity:0}):null;if(gr)gr.innerHTML=GRAN;
+    return {x,y,mom,ey,br,m,tear,g,sk,lv,dd,gr,sh:c.cs.map(q=>!!q.shame),fs:c.cs.filter(q=>q.tooth).map(q=>String(q.tooth)),K:[],S:[]}});
   // баблы голов: ряд на каждый круг — если у головы несколько случаев, её реплики сменяются от круга к кругу
   o.rows=Math.max(1,...heads.map(h=>h.cs.length));
   const GAP=8,LAN=(()=>{const L0=Y.x0+4,R0=Y.x0+Y.W-4;const q=ZW?30:0;return [[L0,HX[1]-8],[L0,HX[2]-5],[HX[1]+8,HX[3]-8-q],[HX[2]+5,R0],[HX[3]+8-q,R0]]})();
@@ -2254,6 +2260,10 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
       o.DIE[i].setAttribute('opacity',D&&w2(EP.top/2)&&(o.ZW||u>.4+i*.7)?1:0);
       o.HE[i].setAttribute('opacity',gd?1:0);if(gd){o.HE[i].setAttribute('x',h.x);o.HE[i].setAttribute('y',(h.y-30-(RM?0:Math.abs(Math.sin(t*5+i))*5)).toFixed(1))} }
     const kind=k==='Rs'&&a.x<h.x+260,scold=upP>i*.2&&!(k==='go'&&a.gp>.3);
+    // её лицо — всё время, пока головы стыдят (и только на том круге, где говорит этот случай)
+    if(h.gr){const G=scold&&!kind&&!D&&h.sh[rw%h.sh.length];if(h._g!==G){h._g=G;h.gr.setAttribute('opacity',G?1:0);h.lv.setAttribute('opacity',G||D?0:1)}
+      if(G){h.gr.querySelectorAll('.gp').forEach((p,j)=>{p.setAttribute('cx',((j?8:-8)+Math.cos(an)*2).toFixed(1));p.setAttribute('cy',(-1+Math.sin(an)*1.2).toFixed(1))});
+        h.gr.querySelector('.gf').setAttribute('transform',`translate(32 6) rotate(${(RM?8:8+Math.sin(t*9)*14).toFixed(1)} 0 6)`)} }
     const wv=!o.ZW||o.H.filter(q=>q.K.length).length<2||i%2===Math.floor(t/2.5)%2;h.K.forEach((b,j)=>b.setAttribute('opacity',kind&&wv&&j===rw?1:0));h.S.forEach((b,j)=>b.setAttribute('opacity',scold&&!kind&&wv&&j===rw?1:0))});
   { const tg=k==='Rs'||k==='Rp'?1:0,dt=Math.min(.1,t-(o.nT||t));o.nT=t;o.nI+=(tg-o.nI)*C(dt*(tg?2.5:.8));const I=o.nI;
     o.NP.forEach(q=>{if(I<.02){q.n.setAttribute('opacity',0);return}const f=(t*q.sp+q.ph)%1,y=hy-170+f*200,x=a.x+q.dx+Math.sin(t*1.3+q.ph*9)*10;
