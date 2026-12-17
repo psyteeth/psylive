@@ -2012,7 +2012,7 @@ function build(sv,Y,heads){const o={Y};
   // сердечки над головами, пока восхищаются
   o.HE=o.H.map((h,i)=>{const e=el(sv,'text',{'text-anchor':'middle',class:'em',opacity:0});e.textContent=i===3?'👏':'😍';e.style.fontSize='20px';return e});
   // «как жаль…» и «здесь могла быть ваша реклама»: вторая и четвёртая головы, у каждой своя половина поля
-  { const mid=HX[2],L0=Y.x0+4,R0=Y.side?HX[4]+20:Y.x0+Y.W-4;o.AD=ADS.map((t,j)=>{const h=o.H[j?3:1],cl=j?[mid+4,R0]:[Math.max(L0,h.x-120),mid-4];return bub(h.x,h.y+36,t,h.mom?PK:BL,[h.x,h.y+23],Math.min(200,cl[1]-cl[0]),{cl})}) }
+  { const mid=HX[2],L0=Y.x0+4,R0=Y.side?HX[4]+20:Y.x0+Y.W-4;o.AD=ADS.map((t,j)=>{const h=o.H[j?3:1],cl=j?[mid+4,R0]:[Math.max(L0,h.x-120),mid-4];return bub(h.x,h.y+36,t,GR,[h.x,h.y+23],Math.min(200,cl[1]-cl[0]),{cl,tc:'#2a2a35'})}) }
   const g=el(sv,'g',{class:'uwfi'}),st={stroke:INK,'stroke-width':2.6,'stroke-linecap':'round',fill:'none'};
   el(g,'line',{x1:0,y1:16,x2:0,y2:42,...st});el(g,'line',{x1:-12,y1:27,x2:0,y2:27,...st});o.ARM0=el(g,'line',{x1:0,y1:27,x2:12,y2:27,...st});el(g,'line',{x1:-9,y1:42,x2:9,y2:42,...st});
   el(g,'circle',{r:16,fill:SK,stroke:V.col,'stroke-width':2.5});o.face=el(g,'g',{});
