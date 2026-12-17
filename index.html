@@ -1895,6 +1895,8 @@ const RT={st:[-175,406],seg:[['live','res',[-202,340]],['live','flip',[-175,303]
 const NAR=['🌈','🦄','✨','👑','⭐','🏆','💎'];
 // реплики идут по своим секундам, а участок маршрута растягивается под их сумму (на компе и телефоне одинаково)
 const SAYT={ret:[2,2,2.4],dn:[4.8,4]},FIXD={ret:6.4,dn:8.8,R:13.1};
+// «моральная святость»: вся стоянка у т.А после «иди в жопу» — шкала растёт до конца, звук pride той же длины (6 с)
+const HOLY=6.4;
 const SPD={live:45,hes:34,go:40,ret:26,dn:20,R:16,sad:38,Rs:28}  // R:16 — спуск медленный: на каждом шажке своя подавленная мысль; ret:26 — «ой-ой-ой / плохо / дела-дела-дела» (отмазки), герой медленно отваливает; 
 const SAY={hi:[HI],want:['блин, как же хочется быть так{ИМ} же, как они'],top:['ой-ой-ой'],ret:['ой-ой-ой','плохо-плохо-плохо','дела-дела-дела'],dn:['с сепарацией — это я зря, конечно, надо быть бережнее к чувствам людей','я больше не буду, надо быть хорош{ей|им}'],ask:[ASK],
   Rs:['уиии, валидация!','я молодец','я хорош{ая|ий}','я правильно всё делаю','всё будет хорошо']};
@@ -1919,6 +1921,7 @@ const fitM=r=>{const M=LAY.m,raw=590*r/400,f=Math.min(1.7,Math.max(1,raw)),g=raw
 const plan=Y=>{let p=Y.mp(RT.st),T=0;const S=RT.seg.map(([k,f,q])=>{const pause=typeof q==='number',to=pause?p:Y.mp(q);
   const d=pause?q:Math.hypot(to[0]-p[0],to[1]-p[1])/(SPD[k]||40)*(!Y.side?2.3:1);const sg={k,f,a:p,b:to,d,pause};p=to;return sg});
   Object.entries(FIXD).forEach(([k,D])=>{const m=S.filter(q=>q.k===k&&!q.pause),sm=m.reduce((x,q)=>x+q.d,0);if(sm)m.forEach(q=>{q.d*=D/sm})});
+  { const z=S.filter(q=>q.k==='sad'),ps=z.find(q=>q.pause);ps.d=HOLY-z.filter(q=>!q.pause).reduce((m,q)=>m+q.d,0) }
   S.forEach(sg=>{sg.t0=T;T+=sg.d});
   S.forEach((sg,i)=>{let j=i;while(j>0&&S[j-1].k===sg.k)j--;let e=i;while(e<S.length-1&&S[e+1].k===sg.k)e++;sg.g0=S[j].t0;sg.gd=S[e].t0+S[e].d-S[j].t0});return {S,T,st:Y.mp(RT.st)}};
 const at=(t,PL)=>{t%=PL.T;for(const sg of PL.S)if(t<sg.t0+sg.d){const k=(t-sg.t0)/sg.d,e=sg.k==='Rs'||sg.k==='hes'?k:ez(k);
@@ -2112,7 +2115,7 @@ const headsOf=cases=>{const m=cases.filter(c=>c.g==='m'),f=cases.filter(c=>c.g!=
    Браузер разрешает звук только после касания: сцену открыли кликом — сразу, по ссылке — после первого касания. */
 const SND={ac:null,b:{},cur:null,off:false,
   init(){if(this.ac)return;const K=window.AudioContext||window.webkitAudioContext;if(!K)return;this.ac=new K();
-    ['pride','dead'].forEach(n=>fetch(`audio/${n}.m4a`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((y,x)=>this.ac.decodeAudioData(a,y,x))).then(b=>{this.b[n]=b}).catch(()=>{}))},
+    ['pride','dead'].forEach(n=>fetch(`audio/${n}.m4a?v=2`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((y,x)=>this.ac.decodeAudioData(a,y,x))).then(b=>{this.b[n]=b}).catch(()=>{}))},
   wake(){if(this.ac&&this.ac.state!=='running')this.ac.resume().catch(()=>{})},
   play(n){this.stop();if(this.off||document.hidden||!this.ac||this.ac.state!=='running'||!this.b[n])return;const q=this.ac.createBufferSource(),g=this.ac.createGain();g.gain.value=.7;q.buffer=this.b[n];q.connect(g);g.connect(this.ac.destination);q.start();this.cur=q},
   stop(){if(this.cur){try{this.cur.stop()}catch(e){}this.cur=null}}};
@@ -2201,9 +2204,9 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   const s=C((Y.bot-a.y)/(Y.bot-Y.top)),ph=RM||(t%.5)<.25?1:.2,bl=LO;
   // чёрный зубик — у т.Б; красный — на спуске к т.А, пока огрызается и грустно бредёт; «лошара» мигают с ним в такт, потом просто висят
   // вывод: на «я не так…» / «я выше этого» он грустнеет, справа — «зато я хороший человек», над ним шкала святости растёт с каждой вспышкой
-  { const on=LO&&!(inR&&(Y.side?ep>=0:true)),gi=  // на «зубиках», голосе и «иди в жопу» святость прячется — там её реплики; в гордости снова видна
-    k==='sad'?2:Math.min(2,Math.floor(lp/2.8));o.SV.setAttribute('opacity',on?1:0);o.GOOD.forEach((b,i)=>b.setAttribute('opacity',on&&i===gi&&(!Y.side||sh<14)?1:0));
-    if(on&&o._svL!==lap){o._svL=lap;SND.play('pride')}if(on)o.svF.setAttribute('width',(96*(k==='sad'?1:Math.min(1,Math.ceil(lp/8*7)/7))).toFixed(1)) }
+  { const on=k==='sad',gi=Math.min(2,Math.floor(u/(HOLY/3)));  // одним куском: шкала идёт от нуля до конца, три оправдания по очереди
+    o.SV.setAttribute('opacity',on?1:0);o.GOOD.forEach((b,i)=>b.setAttribute('opacity',on&&i===gi?1:0));
+    if(on){if(o._svL!==lap){o._svL=lap;SND.play('pride')}o.svF.setAttribute('width',(96*C(u/5.8)).toFixed(1))} }
   { if(o.rT==null){const q=PL.S.find(q=>q.k==='R'&&q.pause);o.rT=q.t0+E3}const tt=Math.max(0,t-3),hit=t>=3&&tt%PL.T>=o.rT;
     const L=hit?3:1,op=bl?(ph===1?1:.55):.45,ck=L+'|'+op;
     if(o.ck!==ck){o.ck=ck;o.H.forEach(h=>h.fs.forEach(f=>crack(f,L,op)))} }
