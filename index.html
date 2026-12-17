@@ -1408,8 +1408,9 @@ const exitFocus=()=>{if(!focus)return;if(curScene)curScene.stop();scene=false;qu
   act.forEach(o=>{if(!o.lock){o.next=0;target(o)}});kick(2500)};
 /* Спутник карточки (data/companions.json): {who, tooth, name, g, face}. Пока открыта карточка who (все зубы или зуб tooth),
    по полю вместе с героем ходит тот, кто его больше всего триггерит, и не сводит с него глаз. Молчит; в сценках его не видно. */
+// uw: true без face — случай только для сцен «универсальная женщина / мужчина», на карточке фигурки нет
 let CMPN=[],cmpn=[];
-fetch('data/companions.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(t=>{CMPN=Array.isArray(t)?t.filter(a=>a&&a.who&&a.face):[];cmpnSync()}).catch(()=>{});
+fetch('data/companions.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(t=>{CMPN=Array.isArray(t)?t.filter(a=>a&&a.who&&(a.face||a.uw)):[];cmpnSync()}).catch(()=>{});
 /* morph: [{name, face, say}] — спутник время от времени трясётся и превращается: база 15–20 с → облик 1 (~10 с, говорит say) → база → облик 2 → …
    face — код лица из FACE или эмодзи (🐲) вместо головы */
 const cmpnLook=(s,name,face)=>{s.el.querySelector('.nm').textContent=name;if(FACE[face])return setFace(s,face);const g=s.el.querySelector('.face');s.fc=face;if(g)g.innerHTML=`<text x="20" y="15" text-anchor="middle" dominant-baseline="central" style="font-size:30px">${face}</text>`};
@@ -1419,7 +1420,7 @@ const cmpnMorph=(s,a,i)=>{if(!a.morph||!a.morph.length)return;const base=i%2==0,
       if(base){cmpnLook(s,m.name||a.name||'',m.face);if(m.say&&!A.classList.contains('story-on'))say(s,m.say,7000)}else cmpnLook(s,a.name||'',a.face);
       cmpnMorph(s,a,i+1)},800)},base?15000+Math.random()*5000:10000)};
 const cmpnSync=()=>{cmpn.forEach(s=>{clearTimeout(s.mt);s.el.remove();if(P.includes(s))P.splice(P.indexOf(s),1)});cmpn=[];if(!focus)return;
-  CMPN.filter(a=>a.who===focus.name&&(!fT||!a.tooth||String(a.tooth)===fT)).forEach(a=>{
+  CMPN.filter(a=>a.face&&a.who===focus.name&&(!fT||!a.tooth||String(a.tooth)===fT)).forEach(a=>{
     const s=mk({n:a.name||'',g:a.g||'u',t:[]},'sad');s.sad=true;s.lock=false;s.gaze=focus;s.el.classList.add('cmpn');s.el.style.setProperty('--c',COL[a.g]||COL.u);
     s.el.removeAttribute('role');s.el.tabIndex=-1;if(a.g=='f')s.el.querySelector('.bd').setAttribute('d','M20 26V46M9 38H31M20 44L10 66H30ZM16 66V77M24 66V77M13 77H17M23 77H27'); // женщина: юбка
     setFace(s,a.face);s.x=s.tx=focus.x>.5?.12:.88;s.y=s.ty=typeof WAY!='undefined'&&WAY&&WAY.el.parentNode===A?.12:.6; /* с тропой — сверху, над ней */P.push(s);cmpn.push(s);place(s);target(s);cmpnMorph(s,a,0)})};
@@ -1991,7 +1992,7 @@ function build(sv,Y,heads){const o={Y};
     return {x,y,mom,ey,br,m,tear,g,sk,lv,dd,fs:c.cs.filter(q=>q.tooth).map(q=>String(q.tooth)),K:[],S:[]}});
   // баблы голов: ряд на каждый круг — если у головы несколько случаев, её реплики сменяются от круга к кругу
   o.rows=Math.max(1,...heads.map(h=>h.cs.length));
-  const GAP=8,LAN=(()=>{const L0=Y.x0+4,R0=Y.x0+Y.W-4;return [[L0,HX[1]-8],[L0,HX[2]-5],[HX[1]+8,HX[3]-8],[HX[2]+5,R0],[HX[3]+8,R0]]})();
+  const GAP=8,LAN=(()=>{const L0=Y.x0+4,R0=Y.x0+Y.W-4;const q=ZW?30:0;return [[L0,HX[1]-8],[L0,HX[2]-5],[HX[1]+8,HX[3]-8-q],[HX[2]+5,R0],[HX[3]+8-q,R0]]})();
   // ряд баблов под головами: tx — пять текстов ('' — молчит), col — цвет по голове
   const row=(tx,col)=>{const out=[],solo=tx.filter(Boolean).length===1,mk=(i,y,w,cl)=>out[i]=bub(o.H[i].x,y,GN(tx[i]),col(o.H[i]),[o.H[i].x,o.H[i].y+23],w,{cl}),num=(b,a)=>+b.querySelector('rect').getAttribute(a);
     // телефон: два ряда — 1-я, 3-я, 5-я сразу под головой, 2-я и 4-я ниже, ножка через просвет; у каждого бабла свой коридор.
