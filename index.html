@@ -1924,7 +1924,7 @@ const plan=Y=>{let p=Y.mp(RT.st),T=0;const S=RT.seg.map(([k,f,q])=>{const pause=
 const at=(t,PL)=>{t%=PL.T;for(const sg of PL.S)if(t<sg.t0+sg.d){const k=(t-sg.t0)/sg.d,e=sg.k==='Rs'||sg.k==='hes'?k:ez(k);
   return {x:Lr(sg.a[0],sg.b[0],e),y:Lr(sg.a[1],sg.b[1],e),f:sg.f,k:sg.k,p:k,gp:(t-sg.g0)/sg.gd,u:t-sg.g0,pause:sg.pause,last:sg===PL.S[PL.S.length-1]}}
   return {x:PL.st[0],y:PL.st[1],f:'flip',k:'live',p:0,gp:0}};
-// «мёртвое» лицо голов у самой т.Б (крестики вместо глаз, язык): пять набросков, выбранный — DEADN (посмотреть другой: ?dead=1…5)
+// «мёртвое» лицо голов у самой т.Б (крестики вместо глаз, язык): шесть набросков (6 — сборный: глаза 2, нимб 4, рот 5), выбранный — DEADN (посмотреть другой: ?dead=1…6)
 const XX=(x,y,r,w=2.6)=>`<path d="M${x-r} ${y-r}L${x+r} ${y+r}M${x+r} ${y-r}L${x-r} ${y+r}" stroke="#2b2b33" stroke-width="${w}" stroke-linecap="round"/>`,TG='fill="#f07a94" stroke="#2b2b33" stroke-width="1.4" stroke-linejoin="round"';
 const PX=(x,y)=>[[0,0],[2,0],[1,1],[0,2],[2,2]].map(([a,b])=>`<rect x="${x+a*3}" y="${y+b*3}" width="3.1" height="3.1" fill="#2b2b33"/>`).join('');
 const DEAD={
@@ -1932,8 +1932,9 @@ const DEAD={
  2:XX(-8,-4,4)+XX(8,-4,4)+`<path d="M3 8q0 9 4 9t4-9" ${TG}/><path d="M-10 8h20" stroke="#2b2b33" stroke-width="2.4" stroke-linecap="round"/><path d="M7 9v4" stroke="#b84a64" stroke-width="1.2"/>`,
  3:XX(-8,-5,4)+XX(8,-5,4)+`<ellipse cx="0" cy="9" rx="7" ry="6" fill="#2b2b33"/><path d="M-4 9q0 12 4 12t4-12q-4-3-8 0z" ${TG}/>`,
  4:XX(-8,-3,4.5,3)+XX(8,-3,4.5,3)+`<path d="M-10 10q3-4 6.5 0t6.5 0t6.5 0" stroke="#2b2b33" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M-9 10q-3 9 1 9.500t4-8.500z" ${TG}/><ellipse cx="0" cy="-30" rx="12" ry="3.500" fill="none" stroke="#e0b52e" stroke-width="2.600"/>`,
- 5:XX(-8,-6,5,3)+XX(9,-3,3)+`<path d="M-9 11q9-7 18 1" stroke="#2b2b33" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M1 8.500q-1 14 4 14.500t4-12z" ${TG}/><path d="M5 11v7" stroke="#b84a64" stroke-width="1.2"/>`};
-const DEADN=+(location.search.match(/[?&]dead=([1-5])/)||[0,1])[1];
+ 5:XX(-8,-6,5,3)+XX(9,-3,3)+`<path d="M-9 11q9-7 18 1" stroke="#2b2b33" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M1 8.500q-1 14 4 14.500t4-12z" ${TG}/><path d="M5 11v7" stroke="#b84a64" stroke-width="1.2"/>`,
+ 6:XX(-8,-4,4)+XX(8,-4,4)+`<path d="M-9 11q9-7 18 1" stroke="#2b2b33" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M1 8.500q-1 14 4 14.500t4-12z" ${TG}/><path d="M5 11v7" stroke="#b84a64" stroke-width="1.2"/><ellipse cx="0" cy="-30" rx="12" ry="3.500" fill="none" stroke="#e0b52e" stroke-width="2.600"/>`};
+const DEADN=+(location.search.match(/[?&]dead=([1-6])/)||[0,6])[1];
 function build(sv,Y,heads){const o={Y};
   const box=([x,y,w],ws,col)=>{const g=el(sv,'g',{class:'uwfi'}),r=el(g,'rect',{x,y,width:w,height:62,rx:9,fill:'#fff',stroke:'#333','stroke-width':1.4});
     const T=[[ws[1],.27,17],[ws[2],.73,17],[ws[3],.27,55],[ws[4],.73,55]].map(a=>{const e=el(g,'text',{x:x+w*a[1],y:y+a[2],'text-anchor':'middle',class:'w'});e.textContent=a[0];return [e,a[1]]});
