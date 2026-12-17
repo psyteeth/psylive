@@ -406,11 +406,13 @@ body.uwon .uwdot{display:none}body.uwon .cnt{display:none}body.uwon .arena>.p{op
 .uwsv .uwfi{opacity:0;transition:opacity 1s}.uwsv .uwfi.on{opacity:1}
 .uwbar{position:absolute;left:12px;top:12px;pointer-events:auto;z-index:2}
 .uwbar .back{min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
-.uwbar .snd{margin-left:8px;padding:0;width:40px}
+.uwbar .snd{margin-left:8px;padding:0;width:40px}.uwbar .pre{margin-left:8px;border-width:1.5px;font-weight:500}
+.uwbar{display:flex;white-space:nowrap}@media(max-width:389px){.uwbar .back:not(.snd){padding:0 9px;font-size:13px}.uwbar .snd,.uwbar .pre{margin-left:5px}}
 .uwbar .back:hover{background:var(--accs)}
 </style>
 <button class="uwdot" id="uwdot" type="button" aria-label="Универсальная женщина"></button><button class="uwdot m" id="uwdotm" type="button" aria-label="Универсальный мужчина"></button>
 <script src="portret.js"></script>
+<script src="predyst.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -2141,6 +2143,10 @@ const SND={ac:null,b:{},cur:null,off:false,
   play(n){this.stop();if(this.off||document.hidden||!this.ac||this.ac.state!=='running'||!this.b[n])return;const q=this.ac.createBufferSource(),g=this.ac.createGain();g.gain.value=.7;q.buffer=this.b[n];q.connect(g);g.connect(this.ac.destination);q.start();this.cur=q},
   stop(){if(this.cur){try{this.cur.stop()}catch(e){}this.cur=null}}};
 addEventListener('pointerdown',()=>{if(on)SND.wake()});document.addEventListener('visibilitychange',()=>{if(document.hidden)SND.stop()});
+// «Предыстория» (predyst.js): сцена стоит на паузе; закрыли — идёт дальше с того же места, досмотрели — начинается сначала
+let PQ=false;const prequel=btn=>{if(PQ||!on||!window.PREDYST)return;PQ=true;SND.stop();const p0=performance.now();
+  PREDYST.open({g:V.g,btn,hero:()=>S&&S.hero.querySelector('circle').getBoundingClientRect(),resume:()=>{PQ=false;t0+=performance.now()-p0},
+    restart:()=>{PQ=false;t0=performance.now();if(!S)return;if(S.BOLT){S.BOLT.remove();S.BOLT=null}S._chL=S._svL=S._lo0=null;S._mx=false;S.nT=0}})};
 const open=v=>{if(on)return;V=v||VAR.girl;SND.init();SND.wake();if(focus)exitFocus();if(curScene)curScene.stop();clearTimeout(dirT);queue=[];scene=true;on=true;els=[];
   document.body.classList.add('uwon');stat.ev(V.ev);AW=A.clientWidth;AH=A.clientHeight;  // на телефоне площадка только что стала во весь экран
   if(AW<520)try{A.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}catch(e){}
@@ -2151,7 +2157,8 @@ const open=v=>{if(on)return;V=v||VAR.girl;SND.init();SND.wake();if(focus)exitFoc
   const heads=headsOf(cases);
   const L=ce('div','uwl');A.append(L);els.push(L);
   const bar=ce('div','uwbar');const x=ce('button','back','← все участники');x.type='button';x.onclick=close;
-  const sn=ce('button','back snd'),snT=()=>{sn.textContent=SND.off?'🔇':'🔊';sn.setAttribute('aria-label',SND.off?'Включить звук':'Выключить звук')};sn.type='button';sn.onclick=()=>{SND.off=!SND.off;if(SND.off)SND.stop();snT()};snT();bar.append(x,sn);
+  const sn=ce('button','back snd'),snT=()=>{sn.textContent=SND.off?'🔇':'🔊';sn.setAttribute('aria-label',SND.off?'Включить звук':'Выключить звук')};sn.type='button';sn.onclick=()=>{SND.off=!SND.off;if(SND.off)SND.stop();snT()};snT();
+  const pb=ce('button','back pre','Предыстория');pb.type='button';pb.onclick=()=>prequel(pb);bar.append(x,sn,pb);
   const Y=AW<520?fitM(AW/Math.max(1,AH-60)):LAY.d,sv=document.createElementNS(NS,'svg');sv.setAttribute('class','uwsv'+(AW<520?' m':''));sv.setAttribute('viewBox',`${Y.x0} 0 ${Y.W} ${Y.H}`);sv.setAttribute('aria-hidden','true');
   L.append(sv,bar);S=build(sv,Y,heads);S.PL=plan(Y);
   // появление: героиня, формула, т.Б с пятёркой, т.А, головы
@@ -2178,7 +2185,7 @@ const boltTo=(from,fs)=>{const a=from.getBoundingClientRect(),sx=scrollX,sy=scro
     for(let q=0;q<=n;q++){const k=q/n,jx=q&&q<n?(q%2?1:-1)*(9+((j*7+q*13)%10)):0;P.push((Lr(x0,x1,k)+jx).toFixed(1)+' '+Lr(y0,y1,k).toFixed(1))}
     [['#2a2a35',6],['#ffd21f',3]].forEach(([c,w])=>el(v,'path',{d:'M'+P.join('L'),fill:'none',stroke:c,'stroke-width':w,'stroke-linejoin':'round','stroke-linecap':'round'}))});
   document.body.append(v);els.push(v);return v};
-const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
+const frame=n=>{if(!on)return;leave();if(PQ){raf=requestAnimationFrame(frame);return}const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   // первые 3 с стоит на старте, пока проявляется сцена; дальше идёт по кругу
   const a=t<3?{x:PL.st[0],y:PL.st[1],f:'flip',k:'pre',p:0,gp:0}:at(t-3,PL),k=a.k,hy=a.y-42,still=a.pause||k==='pre';
   // зубик симптомит на вершине, сразу после «ты гораздо больше, чем это»; с первым миганием — «ой-ой-ой» и испуг
@@ -2272,7 +2279,7 @@ const frame=n=>{if(!on)return;leave();const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   // зеркало: к т.Б растёт её рамка, рамка т.А сжимается, и наоборот
   const [lo,hi]=Y.sc,sz=(b,k)=>b.g.setAttribute('transform',`translate(${b.cx} ${b.cy}) scale(${k.toFixed(3)}) translate(${-b.cx} ${-b.cy})`);const kB=Lr(lo,hi,s);sz(o.bB,kB);const [loA,hiA]=o.scA||Y.scA||Y.sc,kA=Lr(hiA,loA,s);sz(o.bA,kA);
   raf=requestAnimationFrame(frame)};
-const close=()=>{if(!on)return;on=false;SND.stop();document.querySelectorAll('.tooth.uwpulse').forEach(e=>e.classList.remove('uwpulse'));document.querySelectorAll('.uwcrack').forEach(e=>e.remove());cancelAnimationFrame(raf);els.forEach(e=>e.remove());els=[];S=null;
+const close=()=>{if(!on)return;on=false;if(PQ){PQ=false;PREDYST.kill()}SND.stop();document.querySelectorAll('.tooth.uwpulse').forEach(e=>e.classList.remove('uwpulse'));document.querySelectorAll('.uwcrack').forEach(e=>e.remove());cancelAnimationFrame(raf);els.forEach(e=>e.remove());els=[];S=null;
   document.body.classList.remove('uwon');
   if(/^#(girl|boy)$/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   saved.forEach(({p,lock,sp})=>{delete p._uw;p.lock=lock;p.sp=sp;p.next=0;if(!lock){p.x=p.x<.5?-.05:1.05;target(p)}});saved=[];scene=false;kick(2500);V.dot.focus({preventScroll:true})};
