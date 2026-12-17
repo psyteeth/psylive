@@ -258,9 +258,9 @@ function cardsSheet_(pt) {
 function setupCards() { cardsSheet_(SpreadsheetApp.openById(CONFIG.PEOPLE_ID)); }
 
 // «Путь»: разговоры на эфирах для тропы в карточке. На сайт идут только строки с «на_сайт» = да. Одна строка — один эфир.
-var PATH_COLS = ['дата', 'ник_tg', 'реплика_участника', 'реплика_тренера', 'поняла', 'на_сайт', 'тренер'];
+var PATH_COLS = ['дата', 'ник_tg', 'реплика_участника', 'реплика_тренера', 'поняла', 'на_сайт', 'тренер', 'тема'];
 var PATH_HINTS = ['ДД.ММ.ГГГГ', '@ник как в «Участниках»', 'что сказал участник, до 90 знаков, без имён', 'что ответил тренер, до 90 знаков, без имён',
-  'суть одной фразой, до 90 знаков', 'да / нет; пусто = нет', 'имя тренера, как в сетке эфиров; пусто = по сетке'];
+  'суть одной фразой, до 90 знаков', 'да / нет; пусто = нет', 'имя тренера, как в сетке эфиров; пусто = по сетке', 'что разбирали: техника и зуб, до 90 знаков, без имён'];
 function pathSheet_(pt) {
   var sh = pt.getSheetByName('Путь');
   if (!sh) {
@@ -1190,7 +1190,7 @@ function buildLive_(inp, nowMs, salt, hash) {
 
   // путь: все прошедшие эфиры человека по дням и разговоры из листа «Путь».
   // path = { start: 'yyyy-mm-dd', rows: [номер, [день от start, …]] (два эфира в день — день дважды), talks: [номер, день, участник, тренер, суть] }
-  // rows[i][2] — тренеры эфиров (номер из TRAINERS) в том же порядке, что дни; talks[i][5] — тренер разговора
+  // rows[i][2] — тренеры эфиров (номер из TRAINERS) в том же порядке, что дни; talks[i][5] — тренер разговора, talks[i][6] — тема (подпись под тропой)
   var path = { start: '', rows: [], talks: [] }, pathOf = new Map(), trOf = new Map(), mskNow = new Date(nowMs + 3 * 3600000).toISOString();
   var today = mskNow.slice(0, 10), nowMin = +mskNow.slice(11, 13) * 60 + +mskNow.slice(14, 16);
   (function () {
@@ -1230,10 +1230,10 @@ function buildLive_(inp, nowMs, salt, hash) {
         // в один день у разных тренеров — разные разговоры (колонка «тренер»; пусто — тренер из сетки)
         var tr = trainerCode_(pc(r, 'тренер')), key = idx.get(p) + d + '|' + tr;
         if (!p || !idx.has(p) || !d || d > today || pc(r, 'на_сайт').toLowerCase() !== 'да' || seen[key]) return;
-        var said = ctxt(pc(r, 'реплика_участника'), 90), ans = ctxt(pc(r, 'реплика_тренера'), 90), got = ctxt(pc(r, 'поняла'), 90);
-        if (!said && !ans && !got) return;
+        var said = ctxt(pc(r, 'реплика_участника'), 90), ans = ctxt(pc(r, 'реплика_тренера'), 90), got = ctxt(pc(r, 'поняла'), 90), topic = ctxt(pc(r, 'тема'), 90);
+        if (!said && !ans && !got && !topic) return;
         seen[key] = 1;
-        talks.push([p, d, said, ans, got, tr]);
+        talks.push([p, d, said, ans, got, tr, topic]);
         if (!pathOf.has(p)) { pathOf.set(p, {}); trOf.set(p, {}); }
         var o = pathOf.get(p), t = trOf.get(p);
         // разговор был, а в сетке записи нет (у этого тренера в этот день)
@@ -1251,7 +1251,7 @@ function buildLive_(inp, nowMs, salt, hash) {
       var t = trOf.get(p) || {}, ks = Object.keys(o).sort(function (a, b) { return o[a] < o[b] ? -1 : o[a] > o[b] ? 1 : hmOf(a) - hmOf(b); });
       path.rows.push([idx.get(p), ks.map(function (k) { return day(o[k]); }), ks.map(function (k) { return t[k] || 0; })]);
     });
-    talks.forEach(function (t) { path.talks.push([idx.get(t[0]), day(t[1]), t[2], t[3], t[4], t[5]]); });
+    talks.forEach(function (t) { path.talks.push([idx.get(t[0]), day(t[1]), t[2], t[3], t[4], t[5], t[6]]); });
   })();
   stats.path = path.rows.length;
 

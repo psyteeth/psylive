@@ -228,7 +228,7 @@ def clean(raw, pools):
                            for c in x[1])):
             raise Bad(f"mins.rows[{i}]")
         out_mi.append([x[0], x[1]])
-    # путь: {start: "yyyy-mm-dd" | "", rows: [[номер, [день от start, …], [тренер 0–4, …]?]], talks: [[номер, день, участник, тренер, суть, тренер 0–4?]]}
+    # путь: {start: "yyyy-mm-dd" | "", rows: [[номер, [день от start, …], [тренер 0–4, …]?]], talks: [[номер, день, участник, тренер, суть, тренер 0–4?, тема?]]}
     # тренер — номер (1–4 по TRAINERS в live.gs, 0 — неизвестен): только цвет точки, имён нет
     path = raw.get("path") or {"start": "", "rows": [], "talks": []}
     if not isinstance(path, dict) or set(path) != {"start", "rows", "talks"}:
@@ -247,10 +247,11 @@ def clean(raw, pools):
         days_of[x[0]] = set(x[1])
     out_pt = []
     for i, x in enumerate(ptalks):
-        if (not isinstance(x, list) or len(x) not in (5, 6) or not whole(x[0], len(out_people) - 1) or not whole(x[1], 1500)
-                or x[1] not in days_of.get(x[0], ()) or (len(x) == 6 and not whole(x[5], TRAINERS))):
+        if (not isinstance(x, list) or len(x) not in (5, 6, 7) or not whole(x[0], len(out_people) - 1) or not whole(x[1], 1500)
+                or x[1] not in days_of.get(x[0], ()) or (len(x) > 5 and not whole(x[5], TRAINERS))):
             raise Bad(f"path.talks[{i}]")
-        out_pt.append([x[0], x[1], *["" if t == "" else text_ok(t, 90, f"path.talks[{i}]") for t in x[2:5]], *x[5:]])
+        out_pt.append([x[0], x[1], *["" if t == "" else text_ok(t, 90, f"path.talks[{i}]") for t in x[2:5]], *x[5:6],
+                       *("" if t == "" else text_ok(t, 90, f"path.talks[{i}]") for t in x[6:])])
     # исследованность зуба: [номер, зуб, диагностика 0–6, калибровок 0–49, в «Исцелении» 0/1] — только числа
     prog = raw.get("prog", [])
     if not isinstance(prog, list) or len(prog) > 400:

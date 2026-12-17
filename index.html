@@ -1284,7 +1284,7 @@ const wayOf=p=>{const H=DATA.path;if(!H||!H.start||p.bot)return null;const w=(DA
   // точки по дням — с декабря 2026 (D, счёт эфиров с 1 декабря); «весь путь» — с первого эфира (DA)
     // у каждого тренера свой цвет; в один день у разных тренеров — разные точки (r[2] — тренеры по эфирам, 0 — неизвестен)
   const t0=Date.parse(H.start),from=Math.ceil((WAY_FROM-t0)/864e5),off=r[1].filter(d=>d<from).length,D=[],TR=r[2]||[];if(!r[1].length)return null;r[1].forEach((d,i)=>{const l=D[D.length-1],tr=TR[i]||0;if(l&&l.d===d&&l.tr===tr){l.n++;l.k=i+1}else{const t=new Date(t0+d*864e5);D.push({d,tr,n:1,k:i+1,day:t.getUTCDate(),m:t.getUTCMonth(),y:t.getUTCFullYear(),t:null})}});
-  (H.talks||[]).forEach(x=>{if(x[0]!==w)return;const tr=x[5]||0,s=D.find(s=>s.d===x[1]&&!s.t&&(!tr||s.tr===tr))||D.find(s=>s.d===x[1]&&!s.t);if(s)s.t=x.slice(2,5)});
+  (H.talks||[]).forEach(x=>{if(x[0]!==w)return;const tr=x[5]||0,s=D.find(s=>s.d===x[1]&&!s.t&&(!tr||s.tr===tr))||D.find(s=>s.d===x[1]&&!s.t);if(s)s.t=[...x.slice(2,5),x[6]||'']});
   return{D:D.filter(s=>s.d>=from).map(s=>({...s,k:s.k-off})),N:r[1].length-off,DA:D,NA:r[1].length}};
 const wayStop=()=>{if(!WAY)return;cancelAnimationFrame(WAY.raf);WAY.ro.disconnect();WAY.el.remove();WAY=null;document.body.classList.remove('hasway')};
 const ruN=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
@@ -1320,8 +1320,8 @@ const wayAt=(x,done)=>{if(done&&typeof cmpn!='undefined')setTimeout(()=>{const W
 const wayMark=()=>{const W=WAY,s=W.D[W.i],e=W.el,f=W.p.g==='f',q=c=>e.querySelector(c);
   q('.wh b').textContent=`${s.day} ${WM[s.m]}`+(s.y!==W.D[W.D.length-1].y?' '+s.y:'');
   q('.wh span').textContent=(s.n>1?`эфиры ${s.k-s.n+1}–${s.k}`:`эфир ${s.k}`)+` из ${W.N}`;q('.wt').textContent='весь путь';
-  const g=q('.wg'),got=s.t&&s.t[2];g.classList.toggle('nv',!got);
-  g.textContent=got?(W.p.g==='m'?'Понял: ':f?'Поняла: ':'Вывод: ')+soft(got):(W.p.g==='m'?'был':f?'была':'эфир')+(W.p.g==='m'||f?(s.n>1?` на ${s.n} эфирах за день`:' на эфире'):'');
+  const g=q('.wg'),got=s.t&&s.t[2],th=s.t&&s.t[3];g.classList.toggle('nv',!got&&!th); // есть тема — подпись просто тема, иначе «Поняла: …»
+  g.textContent=th?soft(th):got?(W.p.g==='m'?'Понял: ':f?'Поняла: ':'Вывод: ')+soft(got):(W.p.g==='m'?'был':f?'была':'эфир')+(W.p.g==='m'||f?(s.n>1?` на ${s.n} эфирах за день`:' на эфире'):'');
   const[a,b]=e.querySelectorAll('.wa');a.hidden=b.hidden=false;a.disabled=!W.i;b.disabled=W.i===W.D.length-1;
   e.querySelectorAll('.st').forEach(n=>{const i=+n.dataset.i;n.classList.toggle('on',i===W.i);n.classList.toggle('nx',i>W.i)});
   const nx=q('.wl.nx'),pa=q('.wl:not(.nx)');pa.setAttribute('d',W.line(W.X[0],W.X[W.i]));nx.setAttribute('d',W.line(W.X[W.i],W.X[W.X.length-1]))};
