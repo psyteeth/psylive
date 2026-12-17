@@ -97,7 +97,7 @@ body[data-v="1"] .hd,body[data-v="2"] .hd{fill:var(--bg);stroke:var(--c);stroke-
 .p.sad .nm{display:block;top:auto;bottom:calc(84px*var(--s,1) + 2px);font-size:12px;background:var(--bub);color:var(--bubi);border:1px solid var(--bubl);border-radius:8px;padding:0 6px}
 .p.sad.talk .nm{display:none}
 .face circle{fill:#1d1d1d}.face path{fill:none;stroke:#1d1d1d;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.face .pu{transform:translateX(var(--gx,0px))}.p.cmpn{cursor:default}.arena .p.cmpn .b{bottom:calc(84px*var(--s,1)*1.7 + 12px)}.p.cmpn:not(.fighter) svg{transform:scale(calc(var(--s,1)*1.7))}.p.cmpn .nm{top:auto;bottom:-22px;background:none;border:0;color:var(--nm,var(--ink))}.face .tear{fill:#4a86e8}.face .glass{fill:#111;stroke:none}.face .open{fill:#fff}
+.cprop path{fill:none;stroke-linecap:round;stroke-linejoin:round}.face .pu{transform:translateX(var(--gx,0px))}.p.cmpn{cursor:default}.arena .p.cmpn .b{bottom:calc(84px*var(--s,1)*1.7 + 12px)}.p.cmpn:not(.fighter) svg{transform:scale(calc(var(--s,1)*1.7))}.p.cmpn .nm{top:auto;bottom:-22px;background:none;border:0;color:var(--nm,var(--ink))}.face .tear{fill:#4a86e8}.face .glass{fill:#111;stroke:none}.face .open{fill:#fff}
 .p.big svg{transform:scale(calc(var(--s,1)*1.35))}.p.big .b{bottom:calc(84px*var(--s,1)*1.35 + 12px)}
 .p.sad.big .nm{bottom:calc(84px*var(--s,1)*1.35 + 4px)}
 .p.fighter svg{transform:scale(calc(var(--s,1)*1.3))}.p.big.fighter svg{transform:scale(calc(var(--s,1)*1.55))}
@@ -403,7 +403,8 @@ body.uwon .uwdot{display:none}body.uwon .cnt{display:none}body.uwon .arena>.p{op
 .uwsv text{font-family:Inter,system-ui,sans-serif}.uwsv .w{font-size:12px;fill:#55554f}.uwsv .bw{font-size:18px;font-weight:600}.uwsv .lab{fill:#222}.uwsv .bub{font-size:13px}
 .uwsv .em{font-size:30px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .uwsv.m .em{font-size:26px}
-.uwsv .uwfi{opacity:0;transition:opacity 1s}.uwsv .uwfi.on{opacity:1}
+.uwsv .uww path{animation:uww 1.2s ease-in-out infinite}@keyframes uww{0%,100%{opacity:1}50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.uww path{animation:none}}
+.uwfi{opacity:0;transition:opacity 1s}.uwsv .uwfi.on{opacity:1}
 .uwbar{position:absolute;left:12px;top:12px;pointer-events:auto;z-index:2}
 .uwbar .back{min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
 .uwbar .snd{margin-left:8px;padding:0;width:40px}.uwbar .pre{margin-left:8px;border-width:1.5px;font-weight:500}
@@ -667,7 +668,8 @@ const FACE={
   'мамины глаза':'<path d="M9.5 8.5L17 4.2M30.5 8.5L23 4.2"/><ellipse cx="14.6" cy="12.6" rx="4.6" ry="4.4" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.2"/><ellipse cx="25.4" cy="12.6" rx="4.6" ry="4.4" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.2"/><g class="pu"><circle cx="14.6" cy="13.4" r="2.5"/><circle cx="25.4" cy="13.4" r="2.5"/><circle cx="15.5" cy="12.4" r=".8" style="fill:#fff"/><circle cx="26.3" cy="12.4" r=".8" style="fill:#fff"/></g><path d="M9.8 11.6Q12 8.9 18.6 8.8M30.2 11.6Q28 8.9 21.4 8.8" style="stroke-width:1.5"/><path class="tear" d="M11.6 17.2Q10.2 20 11.8 20.6Q13.3 20 11.6 17.2Z" style="stroke:none"/><path d="M16.5 22.4Q20 19.6 23.5 22.4"/>', // спутница карточки: огромные печальные мокрые глаза, смотрит на героиню
   'бабушка стыдит':'<g transform="translate(20 15) scale(.54)"><path d="M-23 -5Q-22 -25 0 -25T23 -5Q15 -17 0 -18T-23 -5z" style="fill:#c9c9d2;stroke:#2b2b33;stroke-width:1.4"/><circle cx="0" cy="-30" r="8" style="fill:#c9c9d2;stroke:#2b2b33;stroke-width:1.4"/><circle cx="-8" cy="-2" r="6" style="fill:#fff;stroke:#2b2b33;stroke-width:1.4"/><g class="pu"><circle cx="-8" cy="-1" r="2.8"/></g><path d="M-12.9 -5.5A6 6 0 0 1 -3.1 -5.5z" style="fill:#c9c9d2;stroke:#2b2b33;stroke-width:1.4"/><circle cx="8" cy="-2" r="6" style="fill:#fff;stroke:#2b2b33;stroke-width:1.4"/><g class="pu"><circle cx="8" cy="-1" r="2.8"/></g><path d="M3.1 -5.5A6 6 0 0 1 12.9 -5.5z" style="fill:#c9c9d2;stroke:#2b2b33;stroke-width:1.4"/><path d="M-15 -10L-4 -5M15 -10L4 -5M-8 12q8 -7 16 0" style="fill:none;stroke:#2b2b33;stroke-width:2.4"/></g>', // спутница карточки: та же бабушка, что у универсальной женщины (GRAN) — седой пучок, злой прищур
   'глубоко недовольная':'<g transform="translate(20 14) scale(.72) translate(-20 -20)"><path d="M9.5 12L17 8.5M30.5 12L23 8.5" style="stroke-width:1.7"/><ellipse cx="14.6" cy="15.5" rx="3.8" ry="3.6" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.2"/><ellipse cx="25.4" cy="15.5" rx="3.8" ry="3.6" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.2"/><g class="pu"><circle cx="14.6" cy="16.3" r="2"/><circle cx="25.4" cy="16.3" r="2"/></g><path d="M10.8 14.2Q14.6 12 18.4 14.2M21.6 14.2Q25.4 12 29.2 14.2"/><path class="tear" d="M11.5 20.5Q10.5 23 11.8 23.4Q13 23 11.5 20.5Z" style="stroke:none"/><path d="M15 28.5Q20 24.5 25 28.5" style="stroke-width:1.6"/><path d="M16.5 27.6L15.4 26.8"/></g>', // спутница карточки: жалостливо-недовольная — брови домиком, большие мокрые глаза, слеза, рот вниз; смотрит на героиню
-  'портал':'<path d="M12 6L17 5M28 6L23 5"/><circle cx="15.5" cy="12" r="3.4" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.4"/><circle cx="24.5" cy="12" r="3.4" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.4"/><circle cx="15.5" cy="12.5" r="1.4"/><circle cx="24.5" cy="12.5" r="1.4"/><path d="M13 22.5Q20 16 27 22.5"/>'};
+  'портал':'<path d="M12 6L17 5M28 6L23 5"/><circle cx="15.5" cy="12" r="3.4" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.4"/><circle cx="24.5" cy="12" r="3.4" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.4"/><circle cx="15.5" cy="12.5" r="1.4"/><circle cx="24.5" cy="12.5" r="1.4"/><path d="M13 22.5Q20 16 27 22.5"/>'  'мама с блокнотом':'<path d="M7 21Q4.5 8 9 4Q13 -1 20 -1T31 4Q35.5 8 33 21Q31 23.5 28.5 22Q31 15 29.5 9Q24 7.5 20 4.5Q16 8 10.5 9Q9 15 11.5 22Q9 23.5 7 21Z" style="fill:#8a4b2d;stroke:#2b2b33;stroke-width:1.2"/><path d="M11.5 10.6L17.6 11.8M29 7.4L22.6 9.6" style="stroke-width:1.5"/><circle cx="15.2" cy="14.6" r="3.7" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.2"/><circle cx="24.8" cy="14.6" r="3.7" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.2"/><path d="M18.9 14.2H21.1" style="stroke-width:1.2"/><g class="pu"><circle cx="15.2" cy="15" r="1.6"/><circle cx="24.8" cy="15" r="1.6"/></g><path d="M16.6 22Q20 20 23.6 21.6" style="stroke-width:1.6"/>', // спутница карточки: мама-проверяющая — каре, круглые очки, одна бровь вверх, рот поджат
+};
 const GLASSES='<path class="glass" d="M10.5 9.5h8v4.6q0 1.6-1.6 1.6h-4.8q-1.6 0-1.6-1.6zM21.5 9.5h8v4.6q0 1.6-1.6 1.6h-4.8q-1.6 0-1.6-1.6z"/><path d="M18.5 11h3"/><path d="M14.5 18.5Q20 22.5 25.5 18.5"/>';
 window.FACE=FACE; // лица нужны и живому портрету (portret.js)
 const setFace=(p,code,glasses)=>{p.fc=glasses?'очки':code||'база';const g=p.el.querySelector('.face');if(g)g.innerHTML=glasses?GLASSES:(FACE[code||'база']||'')};
@@ -1416,6 +1418,8 @@ let CMPN=[],cmpn=[];
 fetch('data/companions.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(t=>{CMPN=Array.isArray(t)?t.filter(a=>a&&a.who&&(a.face||a.uw)):[];cmpnSync()}).catch(()=>{});
 /* morph: [{name, face, say}] — спутник время от времени трясётся и превращается: база 15–20 с → облик 1 (~10 с, говорит say) → база → облик 2 → …
    face — код лица из FACE или эмодзи (🐲) вместо головы */
+/* prop — вещь в руке спутника. Блокнот проверяющей: галочки и крестики «что сделала, а что нет» */
+const CMPROP={'блокнот':'<g class="cprop" transform="translate(27.5 31) rotate(8)"><rect width="14" height="18" rx="1.6" style="fill:#fff;stroke:#2b2b33;stroke-width:1.3"/><path d="M3 -1.4V1.4M7 -1.4V1.4M11 -1.4V1.4" style="stroke:#2b2b33;stroke-width:1.1"/><path d="M2.4 5l1.2 1.3 2-2.6M2.4 14l1.2 1.3 2-2.6" style="stroke:#2e8b57;stroke-width:1.3"/><path d="M2.6 8.3l2.6 2.6M5.2 8.3l-2.6 2.6" style="stroke:#d64545;stroke-width:1.3"/><path d="M7.5 5h4M7.5 9.6h4M7.5 14h4" style="stroke:#8a8a94;stroke-width:1.1"/></g>'};
 const cmpnLook=(s,name,face)=>{s.el.querySelector('.nm').textContent=name;if(FACE[face])return setFace(s,face);const g=s.el.querySelector('.face');s.fc=face;if(g)g.innerHTML=`<text x="20" y="15" text-anchor="middle" dominant-baseline="central" style="font-size:30px">${face}</text>`};
 const cmpnMorph=(s,a,i)=>{if(!a.morph||!a.morph.length)return;const base=i%2==0,m=a.morph[(i>>1)%a.morph.length];
   s.mt=setTimeout(()=>{if(!cmpn.includes(s))return;s.el.classList.remove('hit');void s.el.offsetWidth;s.el.classList.add('hit');
@@ -1426,6 +1430,7 @@ const cmpnSync=()=>{cmpn.forEach(s=>{clearTimeout(s.mt);s.el.remove();if(P.inclu
   CMPN.filter(a=>a.face&&a.who===focus.name&&(!fT||!a.tooth||String(a.tooth)===fT)).forEach(a=>{
     const s=mk({n:a.name||'',g:a.g||'u',t:[]},'sad');s.sad=true;s.lock=false;s.gaze=focus;s.el.classList.add('cmpn');s.el.style.setProperty('--c',COL[a.g]||COL.u);
     s.el.removeAttribute('role');s.el.tabIndex=-1;if(a.g=='f')s.el.querySelector('.bd').setAttribute('d','M20 26V46M9 38H31M20 44L10 66H30ZM16 66V77M24 66V77M13 77H17M23 77H27'); // женщина: юбка
+    if(CMPROP[a.prop])s.el.querySelector('svg').insertAdjacentHTML('beforeend',CMPROP[a.prop]);
     setFace(s,a.face);s.x=s.tx=focus.x>.5?.12:.88;s.y=s.ty=typeof WAY!='undefined'&&WAY&&WAY.el.parentNode===A?.12:.6; /* с тропой — сверху, над ней */P.push(s);cmpn.push(s);place(s);target(s);cmpnMorph(s,a,0)})};
 const tap=p=>{if(!member||p.sad||p.bot)return;if(focus===p)return;enterFocus(p)};
 PL.querySelector('.back').addEventListener('click',exitFocus);
@@ -1880,7 +1885,7 @@ const CROWD=['😁','😎','🤪','🤬','😭'],MOCK=['обиженка','ха-
    {женская|мужская} форма. EP — длительности частей (с): ask — пауза наверху, дальше — части стоянки у т.А. */
 // ask — пауза наверху (сначала головы снизу «о, правильное решение!», потом «давайте и вы…» и ответы пятёрки);
 // у т.А: q — пятёрка «эй, ты что, обиделась?», obl — «я? ха! обломись!…», ok — пятёрка «ок», bolt — молния, от зубов голов откалываются кусочки, zub — «зубки рушатся», voice, jopa
-const EP={ask:12.6,pr:2.6,q:2.8,obl:4,ok:1.6,bolt:2.6,zub:7,voice:12,hi:7.4,top:8,jopa:4.6};
+const EP={ask:15.4,pr:2.6,q:2.8,obl:4,ok:1.6,bolt:2.6,zub:7,voice:12,hi:7.4,top:8,jopa:4.6};
 const ASK='о, а давайте и вы будете такими же, как и я, — хорошими?',PRAISE='о, правильное решение!',
   QUE='эй, ты что, обиде{лась|лся}?',OBLT='я? ха! обломись! мне не больно — курица довольна!',OKT='ок',
   REPL=['Мы с тобой?','В точку А?','Строить из себя хороших и святых?','Фонить дерьмом и подавлять себя?','Ты обдолба{лась|лся}, что ли?'],
@@ -1904,8 +1909,10 @@ const NAR=['🌈','🦄','✨','👑','⭐','🏆','💎'];
 // реплики идут по своим секундам, а участок маршрута растягивается под их сумму (на компе и телефоне одинаково)
 const SAYT={ret:[2,2,2.4],dn:[4.8,4]},FIXD={ret:6.4,dn:8.8,R:13.1};
 // «моральная святость»: вся стоянка у т.А после «иди в жопу» — шкала растёт до конца, звук pride той же длины (6 с)
-const HOLY=6.4;
+const HOLY=6.4,ASKT=4;  // ASKT — сколько она зовёт пятёрку к себе, прежде чем ей начнут отвечать
 const SPD={live:45,hes:34,go:40,ret:26,dn:20,R:16,sad:38,Rs:28}  // R:16 — спуск медленный: на каждом шажке своя подавленная мысль; ret:26 — «ой-ой-ой / плохо / дела-дела-дела» (отмазки), герой медленно отваливает; 
+// реплики, обращённые к кому-то: [к пятёрке?, угол волны]; у «всем привет…» волн нет — он и так стоит рядом с пятёркой
+const SPK={ask:[1,-140],dn:[0,140],Rp:[0,25]};
 const SAY={hi:[HI],Rp:[YES],want:['блин, как же хочется быть так{ИМ} же, как они'],top:['ой-ой-ой'],ret:['ой-ой-ой','плохо-плохо-плохо','дела-дела-дела'],dn:['с сепарацией — это я зря, конечно, надо быть бережнее к чувствам людей','я больше не буду, надо быть хорош{ей|им}'],ask:[ASK],
   Rs:['уиии, валидация!','я молодец','я хорош{ая|ий}','я правильно всё делаю','всё будет хорошо']};
 const GN=t=>t.replace(/\{([^|}]*)\|([^}]*)\}/g,(m,f,mm)=>V.g==='m'?mm:f);
@@ -1926,7 +1933,9 @@ const fitM=r=>{const M=LAY.m,raw=590*r/400,f=Math.min(1.7,Math.max(1,raw)),g=raw
   return {...M,W:400*f,H:590*g,bB:R(M.bB),lB:R(M.lB),bA:R(M.bA),lA:[M.lA[0],V(M.lA[1]),...M.lA.slice(2)],sv:R(M.sv),rb:R(M.rb),crowd:i=>{const [x,y]=M.crowd(i);return [C(x),V(y)]},hx:M.hx.map(S),hx4:M.hx4.map(S),hx5:M.hx5.map(S),hy:V(M.hy),
     top:V(M.top),bot:V(M.bot),td:[S(M.td[0]),V(M.td[1])],tr:[S(M.tr[0]),V(M.tr[1])],cbx:M.cbx.map(C),cbc:M.cbc.map(C),mp:q=>{const [x,y]=M.mp(q);return [S(x),V(y)]}}};
 // отрезки с длительностями и группы подряд идущих одинаковых «что» (для прогресса внутри эпизода)
-const plan=Y=>{let p=Y.mp(RT.st),T=0;const S=RT.seg.map(([k,f,q])=>{const pause=typeof q==='number',to=pause?p:Y.mp(q);
+// стоянка у т.А; на телефоне — правее, к краю, чтобы между полосой текста и героем был воздух; пока растёт шкала святости, он там и стоит
+const PA=Y=>Y.mp(Y.side?[575,436]:[662,436]);
+const plan=Y=>{let p=Y.mp(RT.st),T=0;const S=RT.seg.map(([k,f,q])=>{const pause=typeof q==='number',to=pause?p:q[0]===575&&q[1]===436||k==='sad'&&!Y.side?PA(Y):Y.mp(q);
   const d=pause?q:Math.hypot(to[0]-p[0],to[1]-p[1])/(SPD[k]||40)*(!Y.side?2.3:1);const sg={k,f,a:p,b:to,d,pause};p=to;return sg});
   Object.entries(FIXD).forEach(([k,D])=>{const m=S.filter(q=>q.k===k&&!q.pause),sm=m.reduce((x,q)=>x+q.d,0);if(sm)m.forEach(q=>{q.d*=D/sm})});
   { const z=S.filter(q=>q.k==='sad'),ps=z.find(q=>q.pause);ps.d=HOLY-z.filter(q=>!q.pause).reduce((m,q)=>m+q.d,0) }
@@ -2052,7 +2061,7 @@ function build(sv,Y,heads){const o={Y};
       o.ZB.c1=[c1,+o.ZB.t1.getAttribute('y')];
       // телефон: полоса чуть выше и ниже, строки с воздухом, по центру; красный зубик слева от строк, а не на тексте
       // строки — между красным зубиком (у левого края полосы) и Галиной, которая стоит у т.А на правом конце полосы; не влезают — шрифт мельче
-      if(!Y.side){r.setAttribute('y',yy-6);r.setAttribute('height',hh+9);const gx=Y.mp([575,436])[0],L=xx+38,Rr=gx-24,c=(L+Rr)/2,sp=Rr-L;
+      if(!Y.side){r.setAttribute('y',yy-6);r.setAttribute('height',hh+9);const gx=PA(Y)[0],L=xx+38,Rr=gx-34,c=(L+Rr)/2,sp=Rr-L;
         const t1=o.ZB.t1,t2=o.ZB.t2;t1.setAttribute('letter-spacing',1.2);t2.setAttribute('letter-spacing',1.2);t1.setAttribute('font-size',11);t2.setAttribute('font-size',12.5);
         const w2=OVR.reduce((m,t)=>(t2.textContent=t,Math.max(m,t2.getComputedTextLength())),0),k=Math.min(1,sp/Math.max(t1.getComputedTextLength(),w2));
         t1.setAttribute('font-size',(11*k).toFixed(2));t2.setAttribute('font-size',(12.5*k).toFixed(2));
@@ -2086,13 +2095,21 @@ function build(sv,Y,heads){const o={Y};
     const tw=Math.max(96,t1.getComputedTextLength(),t2.getComputedTextLength());bg.setAttribute('width',(-38+tw+12+76).toFixed(1));o.SV=q }
   // реплики героя: бабл едет над его головой
   // на широком экране у т.А: ругань — слева от героя, справа «зато я хороший человек» и над ним вывод — шкала святости
+  // кому говорит: три дуги от головы к слушателям, бабл начинается сразу за ними. a — угол (−90 вверх, 90 вниз), красное — пятёрке, зелёное — родным
+  const spk=(t,up,a,w,op={})=>{const c=up?RD:'#2f8f6b',ra=a*Math.PI/180,ux=Math.cos(ra),uy=Math.sin(ra),R=ZW?[23,33,43]:[26,39,52],e=R[2]+5,tx=ux*e,ty=uy*e,L=ux<0,sd=op.sd;  // sd — бабл сбоку, на высоте волны: ножка из боковой стенки
+    const b=bub(0,sd?ty:up?1e4:ty+10,GN(t),c,sd?null:[tx,ty],w,{[L?'rx':'lx']:tx+(L?1:-1)*(sd?-10:up?24:16),tb:tx+(L?-4:4),tc:'#2a2a35',sw:1.8,...(up&&!sd?{bt:ty-10}:{}),...op}),q=el(b,'g',{class:'uww',transform:`rotate(${a})`});
+    if(sd){const E=tx+(L?-10:10),z=L?-1:1;el(b,'path',{d:`M${E} ${ty-6}L${tx} ${ty}L${E} ${ty+6}`,fill:'#fff',stroke:c,'stroke-width':1.8});el(b,'rect',{x:L?E-2.5:E-1,y:ty-5,width:3.5,height:10,fill:'#fff'})}
+    R.forEach((r,i)=>el(q,'path',{d:`M${(r*.866).toFixed(1)} ${-r/2}A${r} ${r} 0 0 1 ${(r*.866).toFixed(1)} ${r/2}`,fill:'none',stroke:c,'stroke-width':3.6-i*.3,'stroke-linecap':'round',style:`animation-delay:${i*.2}s`}));
+    o.sayR.appendChild(b);return b};
   o.say=el(sv,'g',{});o.sayR=el(sv,'g',{});o.SAY={};Object.entries(SAY).forEach(([k,ls])=>{const sd=Y.side&&k==='R',sl=Y.side&&(k==='top'||k==='ret'||k==='hi');o.SAY[k]=ls.map((t,ti)=>{
+    if(SPK[k])return spk(t.replace('{ОЙ}',V.g==='m'?'ой':'ая').replace('{ИМ}',V.g==='m'?'им':'ой'),SPK[k][0],SPK[k][1],Y.bw,k==='Rp'?{sd:1}:{});
     const HT={tc:'#2a2a35'},mA=!Y.side&&Y.H<=590&&k==='ask',  // низкий телефон: бабл выше, над лесенкой; на высоком места хватает и так
     aB=!Y.side&&!mA&&k==='ask',  // высокий телефон: «давайте вы будете…» под Галиной — сверху лесенка ответов пятёрки
     b=aB?bub(0,66,GN(t),'#2a2a35',[-18,6],Y.bw,{rx:34,tb:-40,...HT}):sl?(k==='ret'&&ti===2?bub(0,-8,t,V.col,[-18,-4],Y.bw,{rx:-28,tc:HT.tc}):bub(0,k==='hi'?14:-8,t,k==='hi'?'#2a2a35':V.col,[18,-4],k==='hi'?190:Y.bw,{lx:28,tc:HT.tc})):bub(sd?-96:0,sd?-78:mA?-112:-50,GN(t).replace('{ОЙ}',V.g==='m'?'ой':'ая').replace('{ИМ}',V.g==='m'?'им':'ой'),k==='want'||k==='ask'?'#2a2a35':V.col,[sd?-18:0,sd?-24:-18],sd?170:Y.bw,{...HT,bt:-24});(sd?o.sayR:o.say).appendChild(b);return b})});
   // справа — оправдания: «я не так…», «я не буду себя плохо вести», «зато я хороший человек»; на телефоне — под шкалой
+  const svH=(([x,y])=>[x,y-42])(PA(Y));  // телефон: голова героя на стоянке у т.А
   o.say2=el(sv,'g',{});const rg=Y.side?o.say2:el(sv,'g',{});
-  o.GOOD=RIGHT.map(t=>{t=t.replace('{ОЙ}',V.g==='m'?'ой':'ая').replace('{Л}',V.g==='m'?'л':'ла');const b=Y.side?bub(92,-8,t,V.col,[17,-12],130,{tc:'#2a2a35'}):bub(Y.rb[0],Y.rb[1],t,V.col,null,160,{tc:'#2a2a35'});rg.appendChild(b);return b});
+  o.GOOD=RIGHT.map(t=>{t=t.replace('{ОЙ}',V.g==='m'?'ой':'ая').replace('{Л}',V.g==='m'?'л':'ла');const b=Y.side?bub(92,-8,t,V.col,[17,-12],130,{tc:'#2a2a35'}):bub(svH[0],1e4,t,V.col,[svH[0],svH[1]-18],200,{tc:'#2a2a35',bt:svH[1]-30,...CL()});rg.appendChild(b);return b});
   { // эпизод «давайте вы будете хорошими»
     // ответы пятёрки — под головами, ножки вверх к своему; на компе веером: короткие по краям, длинные ниже ([x, верх, основание ножки]),
     // на телефоне лесенкой: самый правый сверху, каждый бабл начинается под своим и тянется вправо — ножки не пересекаются
@@ -2105,7 +2122,7 @@ function build(sv,Y,heads){const o={Y};
       [[.3,4.2],[.6,3],[.86,2]].forEach(([k,rr])=>el(b,'circle',{cx:Lr(sx,to[0],k).toFixed(1),cy:Lr(sy,to[1],k).toFixed(1),r:rr,fill:'#fff',stroke:RD,'stroke-width':1.4}));o.sayR.appendChild(b);return b};
     const [tx,ty,tw]=Y.side?[-96,-80,170]:[-62,-70,150],TO=[-12,-15];
     o.TH=THINK.map(t=>thought(tx,ty,GN(t),tw,TO));// ответ пятёрке — уже вслух: крупный красный бабл с ножкой к голове
-    o.OBL=bub(tx,ty-14,GN(OBLT),RD,[-10,-16],tw+50,{fs:14,fw:500,tc:'#2a2a35',sw:2.4,pad:26});o.sayR.appendChild(o.OBL);
+    o.OBL=spk(OBLT,1,-135,tw+50,{fs:14,fw:500,sw:2.4,pad:26});
     // пятёрка сверху: «эй, ты что, обиделась?» и «ок» — из-под среднего, ножка вверх к нему
     { const [cx,cy]=Y.crowd(2),ft=cy+46,cb=t=>Y.side?bub(cx+40,ft+30,GN(t),'#333',[cx,ft],200,{tb:cx}):bub(0,ft+30,GN(t),'#333',[cx,ft],200,{lx:cx-14,tb:cx});o.QUE=cb(QUE);o.OKB=cb(OKT) }
     // «ба-бах» — слева от её «обломись»; сама молния идёт поверх страницы к зубам формулы (boltTo)
@@ -2125,6 +2142,9 @@ function build(sv,Y,heads){const o={Y};
     o.ARM=el(o.hero,'g',{opacity:0});el(o.ARM,'line',{x1:0,y1:27,x2:16,y2:13,stroke:INK,'stroke-width':2.6,'stroke-linecap':'round'});
     el(o.ARM,'path',{d:'M22 1q7 7 2 16M28 -3q10 10 3 23',fill:'none',stroke:'#999','stroke-width':1.6,'stroke-linecap':'round'}) }
   if(Y.side){o.SV.setAttribute('transform','translate(92 -48)');o.say2.appendChild(o.SV)}
+  // телефон: шкала сразу над его баблом и крупнее — насколько хватает места до пятёрки
+  else{const top=Math.min(...o.GOOD.map(b=>+b.querySelector('rect').getAttribute('y')))-8,free=top-(Y.crowd(0)[1]+41+8),r=o.SV.querySelector('rect'),w=+r.getAttribute('width'),k=Math.max(1,Math.min(1.7,free/56,(Y.W-16)/w));
+    const cx=Math.max(Y.x0+8+w*k/2,Math.min(Y.x0+Y.W-8-w*k/2,svH[0]));o.SV.setAttribute('transform',`translate(${(cx-(w/2-76)*k).toFixed(1)} ${(top-28*k).toFixed(1)}) scale(${k.toFixed(3)})`)}
   // правый край оправданий/святости относительно героя — чтобы у правого края поля сдвигать их влево, а не обрезать
   o.s2R=Math.max(0,...[...o.say2.children].map(c=>{const b=c.getBBox(),t=c.transform.baseVal.consolidate();return b.x+b.width+(t?t.matrix.e:0)}));return o}
 /* Голов всегда пять: новый случай добавляет только зуб и реплики. Синих столько, какова доля мужчин среди случаев;
@@ -2205,11 +2225,13 @@ const frame=n=>{if(!on)return;leave();if(PQ){raf=requestAnimationFrame(frame);re
     // «о, а давайте…» — смотрит на пятёрку наверху: зрачки в их сторону, голова чуть наклонена (5° по часовой)
     o.face.setAttribute('transform',`translate(${gx.toFixed(2)} ${gy.toFixed(2)})${k==='ask'?' rotate(5)':''}`);
     const pp=o.face.querySelector('.pp');if(pp)pp.setAttribute('transform',`translate(${(gx*.45).toFixed(2)} ${(gy*.45).toFixed(2)})`) }
+  // к кому обращается — те яркие, остальные бледнеют
+  { const up=k==='ask'&&u>=EP.pr||OB,dn=k==='dn'||k==='Rp'&&u>=VAL.yes&&u<VAL.good,m=up?1:dn?2:0;if(o._to!==m){o._to=m;o.crowd.style.opacity=m===2?.3:'';o.H.forEach(h=>h.g.style.opacity=m===1?.3:'')} }
   // реплики героя
-  Object.entries(o.SAY).forEach(([kk,bs])=>bs.forEach((b,i)=>{let v=kk==='top'?MX:kk===k;if(v&&kk==='ask')v=u>=EP.pr;if(v&&kk==='Rp')v=u>=VAL.yes&&u<VAL.good;
+  Object.entries(o.SAY).forEach(([kk,bs])=>bs.forEach((b,i)=>{let v=kk==='top'?MX:kk===k;if(v&&kk==='ask')v=u>=EP.pr&&u<EP.pr+ASKT;if(v&&kk==='Rp')v=u>=VAL.yes&&u<VAL.good;
     if(v&&bs.length>1){let j=bs.length-1;if(SAYT[kk]){for(let q=0,c=0;q<SAYT[kk].length;q++){c+=SAYT[kk][q];if(u<c){j=q;break}}}else j=Math.min(bs.length-1,Math.floor(a.gp*bs.length));v=j===i}b.setAttribute('opacity',v?1:0)}));
   o.PR.setAttribute('opacity',k==='ask'&&u<EP.pr?1:0);o.QUE.setAttribute('opacity',QP?1:0);o.OKB.setAttribute('opacity',OKP?1:0);
-  o.REP.forEach((b,i)=>b.setAttribute('opacity',(k==='ask'&&u>EP.pr+1.2+i*1.5)||(Y.side&&inR&&ep<0)?1:0));  // на телефоне места мало: лесенка уходит, когда начинаются мысли
+  o.REP.forEach((b,i)=>b.setAttribute('opacity',(k==='ask'&&u>EP.pr+ASKT+i*1.5)||(Y.side&&inR&&ep<0)?1:0));  // на телефоне места мало: лесенка уходит, когда начинаются мысли
   // первые три мысли — короткие (по 3 с на компе), последняя «вы ещё пожалеете…» — подольше
   const TW=[3,3,3,4.1],tq=u/o.rD*TW.reduce((m,x)=>m+x,0);let ti=-1;if(inR&&ep<0){ti=TW.length-1;for(let i=0,c=0;i<TW.length;i++){c+=TW[i];if(tq<c){ti=i;break}}}o.TH.forEach((b,i)=>b.setAttribute('opacity',i===ti?1:0));
   o.OBL.setAttribute('opacity',OB||OKP||BT?1:0);o.ZUB.setAttribute('opacity',ZP?1:0);o.VOICE.setAttribute('opacity',VO?1:0);o.JOPA.setAttribute('opacity',JP?1:0);
@@ -2274,8 +2296,10 @@ const frame=n=>{if(!on)return;leave();if(PQ){raf=requestAnimationFrame(frame);re
         h.gr.querySelector('.gf').setAttribute('transform',`translate(32 6) rotate(${(RM?8:8+Math.sin(t*9)*14).toFixed(1)} 0 6)`)} }
     const wv=!o.ZW||o.H.filter(q=>q.K.length).length<2||i%2===Math.floor(t/2.5)%2;h.K.forEach((b,j)=>b.setAttribute('opacity',kind&&wv&&j===rw?1:0));h.S.forEach((b,j)=>b.setAttribute('opacity',scold&&!kind&&wv&&j===rw?1:0))});
   { const tg=k==='Rs'||k==='Rp'?1:0,dt=Math.min(.1,t-(o.nT||t));o.nT=t;o.nI+=(tg-o.nI)*C(dt*(tg?2.5:.8));const I=o.nI;
+    // пока звучит «слушаю и повинуюсь», под волнами и баблом ничего не сыплется (место освобождается чуть заранее)
+    const ym=k==='Rp'?C(Math.min(u-VAL.yes+.6,VAL.good+.6-u)/.5):0,bb=o._yb||(o._yb=o.SAY.Rp[0].getBBox()),yb={x:bb.x+a.x,y:bb.y+hy,width:bb.width,height:bb.height};
     o.NP.forEach(q=>{if(I<.02){q.n.setAttribute('opacity',0);return}const f=(t*q.sp+q.ph)%1,y=hy-170+f*200,x=a.x+q.dx+Math.sin(t*1.3+q.ph*9)*10;
-      q.n.setAttribute('x',x.toFixed(1));q.n.setAttribute('y',y.toFixed(1));q.n.style.fontSize=Lr(9,24,I).toFixed(1)+'px';q.n.setAttribute('opacity',(Lr(.15,.9,I)*Math.min(1,f*5,(1-f)*5)).toFixed(2))}) }
+      q.n.setAttribute('x',x.toFixed(1));q.n.setAttribute('y',y.toFixed(1));q.n.style.fontSize=Lr(9,24,I).toFixed(1)+'px';q.n.setAttribute('opacity',(Lr(.15,.9,I)*Math.min(1,f*5,(1-f)*5)*(1-ym*(1-C((Math.max(yb.x-x,x-yb.x-yb.width,yb.y-y,y-yb.y-yb.height)-14)/16)))).toFixed(2))}) }
   // зеркало: к т.Б растёт её рамка, рамка т.А сжимается, и наоборот
   const [lo,hi]=Y.sc,sz=(b,k)=>b.g.setAttribute('transform',`translate(${b.cx} ${b.cy}) scale(${k.toFixed(3)}) translate(${-b.cx} ${-b.cy})`);const kB=Lr(lo,hi,s);sz(o.bB,kB);const [loA,hiA]=o.scA||Y.scA||Y.sc,kA=Lr(hiA,loA,s);sz(o.bA,kA);
   raf=requestAnimationFrame(frame)};
