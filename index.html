@@ -393,7 +393,7 @@ body.focus .allw{display:none}
 <style>
 .tooth.uwpulse path{fill:#e8432f}
 .tooth .uwcrack path{fill:none!important;stroke:#2a2a35;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}.tooth .uwcrack path.chip{fill:var(--bg)!important;stroke:none}
-.uwdot{position:absolute;left:9%;top:92px;z-index:3;width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer}
+.uwdot{position:absolute;left:9%;top:92px;z-index:250;width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer}
 .uwdot::before{content:'';position:absolute;left:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#e46aa2;opacity:.18;transition:opacity .3s}
 .uwdot.m{left:auto;right:9%}.uwdot.m::before{background:#4a86e8}.uwdot:hover::before,.uwdot:focus-visible::before{opacity:.7}
 body.uwon .uwdot{display:none}body.uwon .cnt{display:none}body.uwon .arena>.p{opacity:0!important;pointer-events:none;transition:opacity 1.2s} /* в сцене героя — никаких участников, даже пришедших во время показа */
@@ -497,7 +497,7 @@ const activeTeeth=d=>{const w=(DATA.people||[]).indexOf(d),c=[...new Set((DATA.c
 const mk=(d,kind)=>{const bot=kind===true,sad=kind=='sad';
   const old=!!d.old;
   const p={name:d.n,g:d.g,teeth:activeTeeth(d),q:d.q||[],pb:d.b||[],c:bot?COL.bot:sad?COL.sad:COL[d.g]||COL.u,old,bot,
-    x:old?((oldSide^=1)?.06:.56)+Math.random()*.38:.04+Math.random()*.92,y:old?Math.random()*.06:.25+Math.random()*.72,sp:.00005+Math.random()*.00005,walk:0,next:0,lock:old,hi:false};
+    x:old?((oldSide^=1)?.2:.56)+Math.random()*.24:.04+Math.random()*.92,y:old?Math.random()*.06:.25+Math.random()*.72,sp:.00005+Math.random()*.00005,walk:0,next:0,lock:old,hi:false};
   if(bot){p.x=1.12;p.y=.65;p.lock=true;p.sp=.00008}
   if(sad)p.lock=true;
   p.tx=p.x;p.ty=p.y;
