@@ -2257,7 +2257,7 @@ const frame=n=>{if(!on)return;leave();if(PQ){raf=requestAnimationFrame(frame);re
     if(o.BOLT){if(bp>=0&&bp<1.5)o.BOLT.style.opacity=RM||Math.floor(bp*12)%3?1:.15;else{o.BOLT.remove();o.BOLT=null}}
     o.BAH.setAttribute('opacity',bp>=0&&bp<1.8?1:0);if(bp>=0)o.BAH.setAttribute('transform',`rotate(${(RM?0:Math.sin(t*40)*4).toFixed(1)} ${o.BAH.getAttribute('x')} ${o.BAH.getAttribute('y')})`);
     const hp=k==='hi'?u:-1;o.MORE.setAttribute('opacity',hp>3.6?1:0);
-    o.AD.forEach((b,i)=>b.setAttribute('opacity',ZP&&ep-E4>1.2+i*2?1:0)) }
+    o.AD.forEach((b,i)=>b.setAttribute('opacity',ZP&&ep-E4>1.2+i*.8?1:0)) /* реклама — 5 с, до конца «зубки рушатся» */ }
   const sh=Math.max(0,a.x+o.s2R-(Y.x0+Y.W-4));o.say2.setAttribute('transform',`translate(${(a.x-sh).toFixed(1)} ${(hy-bob).toFixed(1)})`);
   // имя под ногами не лезет на подпись «точка А»: на миг, пока проходит мимо, прячется
   { const nb=o.nm.getBoundingClientRect(),lb=o.lA.getBoundingClientRect();o.nm.setAttribute('opacity',nb.right>lb.left&&nb.left<lb.right&&nb.bottom>lb.top&&nb.top<lb.bottom?0:1) }o.sayR.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);
