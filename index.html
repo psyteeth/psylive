@@ -192,7 +192,7 @@ body.newb .tooth.off{opacity:1}
 .nbs .nbbox{position:absolute;box-sizing:border-box;display:grid;place-items:center;padding:10px 14px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:700 20px/1.25 Inter,system-ui,sans-serif;text-align:center}
 .nbs.nbtb .nbbox{left:auto!important;right:8px;width:min(46%,190px)!important;min-height:84px!important;font-size:15px}.nbs.nbtb .nbB{top:8px!important}.nbs.nbtb .nbA{top:auto!important;bottom:8px}
 .nbs .nbseg{fill:none;stroke:none}
-.nbs .nbd{fill:none;stroke:#1d1d1d;stroke-width:4;stroke-linecap:round}.nbs .nbe{font-size:36px;text-anchor:middle;dominant-baseline:central}.nbs .nbl{font:600 26px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central}
+.nbs .nbd{fill:none;stroke:#1d1d1d;stroke-width:4;stroke-linecap:round}.nbs .nbe{font-size:36px;text-anchor:middle;dominant-baseline:central}.nbs .nbn{font:700 16px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fbf9f3;stroke-width:4px}.nbs .nbl{font:600 26px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central}
 .nbs .nbbub{opacity:0;transition:opacity .35s}.nbs .nbbub.on{opacity:1}.nbs .nbbub path{fill:#fff;stroke:#1d1d1d;stroke-width:2;stroke-linejoin:round}
 .nbs .nbbub text{font:500 14px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central}
 @media(prefers-reduced-motion:reduce){.nbs .nbseg,.nbs .nbbub{transition:none}}.nbs.nbstill .nbseg,.nbs.nbstill .nbbub{transition:none}
@@ -1243,7 +1243,7 @@ const newbScene=(p,f,tooth)=>{if(NB&&NB.p===p.name)return;newbStop();document.bo
   const say1=nbWrap('Какой хороший денёк, сейчас постараюсь и '+nbGoal(tB),15);
   el.innerHTML=`<svg preserveAspectRatio="xMidYMid meet" viewBox="0 0 ${G.w} ${G.h}">`+
     G.S.map(d=>`<path class="nbseg" d="${d}"/>`).join('')+
-    G.C.map((c,i)=>`<g class="nbcw">${nbMan('nbc',CF0[i])}${nR?`<text class="nbl" y="26">${rel[i].w}</text>`:''}</g>`).join('')+`<g class="nbmw">${nbMan('nbm','😀')}</g>`+
+    G.C.map((c,i)=>`<g class="nbcw">${nbMan('nbc',CF0[i])}${nR?`<text class="nbl" y="26">${rel[i].w}</text>`:''}</g>`).join('')+`<g class="nbmw">${nbMan('nbm','😀')}<text class="nbn" y="18">${String(p.name||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</text></g>`+
     nbBubble('nbq1',G.c1,say1)+nbBubble('nbq2',G.c2,['Так будет','спокойнее'])+nbBubble('nbq3',[0,0,128,72],['Не тут-то','было!'],true)+
     rel.map((r,i)=>r.s?nbBubble('nbr nbr'+i,RB[i],nbCut(r.s,16,3)):'').join('')+(trg?nbBubble('nbg',NG,trg):'')+
     `</svg><div class="nbbox nbB"></div><div class="nbbox nbA"></div>`;
