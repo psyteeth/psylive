@@ -410,6 +410,15 @@ body.uwon .uwdot{display:none}body.uwon .cnt{display:none}body.uwon .arena>.p{op
 .uwbar .snd{margin-left:8px;padding:0;width:40px}.uwbar .pre{margin-left:8px;border-width:1.5px;font-weight:500}
 .uwbar{display:flex;white-space:nowrap}@media(max-width:389px){.uwbar .back:not(.snd){padding:0 9px;font-size:13px}.uwbar .snd,.uwbar .pre{margin-left:5px}}
 .uwbar .back:hover{background:var(--accs)}
+.uwsv .uwdz{pointer-events:auto;cursor:pointer}.uwsv .uwdz:hover rect{stroke-width:2.2}
+.dz{position:fixed;inset:0;z-index:600;display:flex;align-items:center;justify-content:center;padding:16px;background:#2b2b3359;opacity:0;transition:opacity .25s}.dz.on{opacity:1}
+.dz .card{position:relative;width:min(100%,420px);max-height:calc(100% - 24px);overflow:auto;background:#fff;border:3px solid var(--ink);border-radius:26px;padding:14px 18px 20px;font-family:Inter,system-ui,sans-serif;color:var(--ink);transform:translateY(10px) scale(.97);transition:transform .25s}.dz.on .card{transform:none}
+.dz .x{position:absolute;right:10px;top:10px;width:34px;height:34px;border:1.5px solid var(--ink);border-radius:50%;background:#fff;font:700 18px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.dz .hd{display:flex;justify-content:center;gap:4px;margin:4px 40px 0}.dz .hd svg{width:100%;max-width:300px;height:auto}
+.dz .st{border:2px solid #333;border-radius:14px;padding:6px 12px;display:grid;grid-template-columns:1fr auto;row-gap:0;margin-top:-2px}
+.dz .st span{font-size:14px;color:#55554f}.dz .st .r{text-align:right}.dz .st b{grid-column:1/-1;text-align:center;font-size:25px;font-weight:800;line-height:1.15}
+.dz h3{margin:16px 0 8px;font-size:17px;font-weight:600;text-align:center}
+.dz .tx p{margin:0 0 10px;font-size:15px;line-height:1.45}.dz .tx h4{margin:14px 0 6px;font-size:15px}.dz .tx .em0{color:#8a8a84;text-align:center}
 </style>
 <button class="uwdot" id="uwdot" type="button" aria-label="Универсальная женщина"></button><button class="uwdot m" id="uwdotm" type="button" aria-label="Универсальный мужчина"></button>
 <script src="portret.js"></script>
@@ -2012,6 +2021,7 @@ function build(sv,Y,heads){const o={Y};
       g.insertBefore(el(g,'rect',{x:x1,y:-h/2,width:w,height:h,rx:h/2,fill:bg,stroke:c,'stroke-width':1.2}),t);
       el(g,'path',{d:TP,fill:ok?'#fff':'#fff',stroke:c,'stroke-width':1.3,'stroke-linejoin':'round',transform:`translate(${x1+12*k} ${.3*k}) scale(${.82*k})`});
       if(!ok)el(g,'path',{d:'M-1 -6l2 4-2 3 1.5 4',fill:'none',stroke:c,'stroke-width':1.3,'stroke-linecap':'round','stroke-linejoin':'round',transform:`translate(${x1+12*k} ${.3*k}) scale(${.82*k})`});return g};
+  [[o.bB,1],[o.bA,0]].forEach(([b,top])=>{b.g.classList.add('uwdz');b.g.addEventListener('click',()=>dossier(top))});  // плашки кликаются: досье
   fitBox(o.bB,+okTag(o.lB,true).querySelector('rect').getAttribute('x'));fitBox(o.bA,+okTag(o.lA,false).querySelector('rect').getAttribute('x'));
   // внизу всегда пять голов
   const HX=Y.hx5,Z5=!Y.side,mw=HX[1]-HX[0]-10,CL=()=>({cl:[Y.x0+4,Y.x0+Y.W-4]});
@@ -2178,6 +2188,25 @@ const SND={ac:null,b:{},cur:null,off:false,
   play(n){this.stop();if(this.off||document.hidden||!this.ac||this.ac.state!=='running'||!this.b[n])return;const q=this.ac.createBufferSource(),g=this.ac.createGain();g.gain.value=.7;q.buffer=this.b[n];q.connect(g);g.connect(this.ac.destination);q.start();this.cur=q},
   stop(){if(this.cur){try{this.cur.stop()}catch(e){}this.cur=null}}};
 addEventListener('pointerdown',()=>{if(on)SND.wake()});document.addEventListener('visibilitychange',()=>{if(document.hidden)SND.stop()});
+/* Досье (data/dossier.json): нажали плашку т.Б — попап про верхних человечков (спарринг-партнёры: угроза герою в т.А),
+   плашку т.А — про нижние головы (альфа-жертвы: угроза в т.Б). items — абзацы: строка или {h: подзаголовок, t: текст}.
+   Пока открыт — сцена на паузе, как с «Предысторией». */
+let DOS={};fetch('data/dossier.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(d=>{DOS=d||{}}).catch(()=>{});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const dossier=top=>{if(PQ||!on||!S)return;PQ=true;SND.stop();const p0=performance.now(),o=S,ws=top?V.B:V.A,col=top?'#1D9E75':'#d2452f';
+  // головы — как в сцене сейчас: сверху пятёрка с эмодзи, снизу пять голов (живые, без бабушки)
+  let hd;if(top)hd=`<svg viewBox="-20 -24 210 52">${CROWD.map((e,i)=>`<g transform="translate(${i*42} 0)"><text y="1" text-anchor="middle" dominant-baseline="central" font-size="34" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${e}</text><path d="M0 20v8" stroke="${INK}" stroke-width="2.2"/></g>`).join('')}</svg>`;
+  else{hd=document.createElementNS(NS,'svg');hd.setAttribute('viewBox','-30 -30 316 62');o.H.forEach((h,i)=>{const g=h.g.cloneNode(true);g.removeAttribute('class');g.style.opacity='';g.setAttribute('transform',`translate(${i*64} 0)`);
+    const [lv,dd]=[g.children[1],g.children[2]];if(lv)lv.setAttribute('opacity',1);if(dd)dd.setAttribute('opacity',0);g.querySelectorAll('circle[r="22"]').forEach(c=>c.setAttribute('fill',SK));[...g.children].slice(3).forEach(c=>c.setAttribute('opacity',0));hd.appendChild(g)});hd=hd.outerHTML}
+  const d=(DOS[top?'top':'bottom']||{}),it=Array.isArray(d.items)?d.items:[];
+  const tx=it.length?it.map(q=>typeof q==='string'?`<p>${esc(q)}</p>`:(q.h?`<h4>${esc(q.h)}</h4>`:'')+(q.t?`<p>${esc(q.t)}</p>`:'')).join(''):'<p class="em0">досье пополняется</p>';
+  const w=ce('div','dz');w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',(top?'Верхние':'Нижние')+': досье');
+  w.innerHTML=`<div class="card"><button class="x" type="button" aria-label="Закрыть">×</button><div class="hd">${hd}</div>
+    <div class="st"><span>${ws[1]}</span><span class="r">${ws[2]}</span><b style="color:${col}">${ws[0]}</b><span>${ws[3]}</span><span class="r">${ws[4]}</span></div>
+    <h3>Создают угрозу ${V.g==='m'?'герою':'героине'} в точке ${top?'А':'Б'}</h3><div class="tx">${tx}</div></div>`;
+  const cls=()=>{if(!w.isConnected)return;w.remove();removeEventListener('keydown',kd);PQ=false;t0+=performance.now()-p0},kd=e=>{if(e.key==='Escape')cls()};
+  w.addEventListener('click',e=>{if(e.target===w||e.target.closest('.x'))cls()});addEventListener('keydown',kd);
+  document.body.append(w);els.push(w);void w.offsetWidth;w.classList.add('on');w.querySelector('.x').focus({preventScroll:true})};
 // «Предыстория» (predyst.js): сцена стоит на паузе; закрыли — идёт дальше с того же места, досмотрели — начинается сначала
 let PQ=false;const prequel=btn=>{if(PQ||!on||!window.PREDYST)return;PQ=true;SND.stop();const p0=performance.now();
   PREDYST.open({g:V.g,btn,hero:()=>S&&S.hero.querySelector('circle').getBoundingClientRect(),resume:()=>{PQ=false;t0+=performance.now()-p0},
@@ -2199,6 +2228,7 @@ const open=v=>{if(on)return;V=v||VAR.girl;SND.init();SND.wake();if(focus)exitFoc
   // появление: героиня, формула, т.Б с пятёркой, т.А, головы
   const order=[S.hero,S.lB,S.crowd,S.bB.g,S.lA,S.bA.g,...S.H.map(h=>h.g)];
   order.forEach((e,i)=>setTimeout(()=>on&&e.classList.add('on'),i?1200+i*350:400));
+  { const q=location.search.match(/[?&]dz=(top|bottom)/);if(q)setTimeout(()=>dossier(q[1]==='top'),50) }  // ?dz=top|bottom — сразу открыть досье (для проверки)
   V.dot.blur();x.focus({preventScroll:true});t0=performance.now();raf=requestAnimationFrame(frame)};
 // трещины на зубах формулы за головами: за 3 круга зуб разрушается всё сильнее (трещина → две → скол), потом заново
 const crackD=(L,w)=>{const c=`M${w*.55} ${H}L${w*.47} ${H-18}L${w*.6} ${H-31}L${w*.5} ${H-46}`;
