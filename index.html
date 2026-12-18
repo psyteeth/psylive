@@ -1343,7 +1343,7 @@ const wayMark=()=>{const W=WAY,s=W.D[W.i],e=W.el,f=W.p.g==='f',q=c=>e.querySelec
   q('.wh b').textContent=`${s.day} ${WM[s.m]}`+(s.y!==W.D[W.D.length-1].y?' '+s.y:'');
   q('.wh span').textContent=(s.n>1?`эфиры ${s.k-s.n+1}–${s.k}`:`эфир ${s.k}`)+` из ${W.N}`;q('.wt').textContent='весь путь';
   const g=q('.wg'),th=s.t&&s.t[3];g.classList.toggle('nv',!th);
-  g.textContent=th?'Тема: '+soft(th):(W.p.g==='m'?'был':f?'была':'эфир')+(W.p.g==='m'||f?(s.n>1?` на ${s.n} эфирах за день`:' на эфире'):'');
+  g.textContent=th?(/^\s*эфир[:\s]/i.test(th)?'':'Тема: ')+soft(th):(W.p.g==='m'?'был':f?'была':'эфир')+(W.p.g==='m'||f?(s.n>1?` на ${s.n} эфирах за день`:' на эфире'):'');
   const[a,b]=e.querySelectorAll('.wa');a.hidden=b.hidden=false;a.disabled=!W.i;b.disabled=W.i===W.D.length-1;
   e.querySelectorAll('.st').forEach(n=>{const i=+n.dataset.i;n.classList.toggle('on',i===W.i);n.classList.toggle('nx',i>W.i)});
   const nx=q('.wl.nx'),pa=q('.wl:not(.nx)');pa.setAttribute('d',W.line(W.X[0],W.X[W.i]));nx.setAttribute('d',W.line(W.X[W.i],W.X[W.X.length-1]))};
