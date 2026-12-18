@@ -192,7 +192,7 @@ body.newb .tooth.off{opacity:1}
 .nbs .nbbox{position:absolute;box-sizing:border-box;display:grid;place-items:center;padding:10px 14px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:700 20px/1.25 Inter,system-ui,sans-serif;text-align:center}
 .nbs.nbtb .nbbox{left:auto!important;right:8px;width:min(46%,190px)!important;min-height:84px!important;font-size:15px}.nbs.nbtb .nbB{top:8px!important}.nbs.nbtb .nbA{top:auto!important;bottom:8px}
 .nbs .nbseg{fill:none;stroke:none}
-.nbs .nbd{fill:none;stroke:#1d1d1d;stroke-width:2.5;stroke-linecap:round}.nbs .nbe{font-size:36px;text-anchor:middle;dominant-baseline:central}.nbs .nbn{font:700 16px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fbf9f3;stroke-width:4px}.nbs .nbl{font:600 26px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central}
+.nbs .nbh{fill:#141414}.nbs .nbh.kid{fill:#f4d77e;stroke:#9a7420;stroke-width:1.2px;stroke-linejoin:round}.nbs .nbd{fill:none;stroke:#1d1d1d;stroke-width:2;stroke-linecap:round}.nbs .nbe{font-size:36px;text-anchor:middle;dominant-baseline:central}.nbs .nbn{font:700 16px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fbf9f3;stroke-width:4px}.nbs .nbl{font:600 26px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central}
 .nbs .nbbub{opacity:0;transition:opacity .35s}.nbs .nbbub.on{opacity:1}.nbs .nbbub path{fill:#fff;stroke:#1d1d1d;stroke-width:2;stroke-linejoin:round}
 .nbs .nbbub text{font:500 14px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central}
 @media(prefers-reduced-motion:reduce){.nbs .nbseg,.nbs .nbbub{transition:none}}.nbs.nbstill .nbseg,.nbs.nbstill .nbbub{transition:none}
@@ -1212,7 +1212,16 @@ const nbBubble=(cls,[cx,cy,w,h],lines,spiky)=>{const rx=w/2,ry=h/2,N=spiky?18:11
   return `<g class="nbbub ${cls}"><path class="nbtail"/><path d="${d}Z"/>`+lines.map((l,i)=>`<text x="${cx}" y="${(y0+i*lh).toFixed(1)}">${l.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</text>`).join('')+'</g>'};
 const nbTail=(g,[cx,cy,w,h],[tx,ty])=>{const a=Math.atan2(ty-cy,tx-cx),bx=cx+Math.cos(a)*w*.3,by=cy+Math.sin(a)*h*.3,px=-Math.sin(a)*9,py=Math.cos(a)*9;
   g.querySelector('.nbtail').setAttribute('d',`M${(bx+px).toFixed(1)} ${(by+py).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}L${(bx-px).toFixed(1)} ${(by-py).toFixed(1)}Z`)};
-const nbMan=(cls,face)=>`<g class="${cls}"><path class="nbd" d="M0 -34V0M-12 -28H12M-8 0H8"/><text class="nbe" y="-52">${face}</text></g>`;
+// палочки от руки, как на рисунке владельца: у каждого чуть своя; голова прямо на палочке.
+// Лицо — эмодзи (меняется настроение), поверх — причёска: женщине длинные волосы, мужчине короткие.
+const NBSTK=['M0 -40C1 -28 -1 -12 0 0M-9 -25L9 -23M-8 0L9 1','M0 -40C-1 -26 2 -14 1 0M-8 -23L9 -25M-9 1L8 -1','M0 -40C0 -28 -2 -12 -1 0M-9 -24L8 -24M-9 0L8 0',
+  'M0 -40C2 -26 0 -14 -2 0M-8 -26L9 -22M-10 1L6 -1','M0 -40C-1 -28 1 -14 0 0M-9 -23L9 -24M-8 0L9 0'];
+const NBHAIR={f:['M-19 -50C-24 -70 -11 -77 0 -77C11 -77 24 -70 19 -50C21 -40 23 -30 20 -20C16 -24 15 -34 14 -42C10 -38 -10 -38 -14 -42C-15 -34 -16 -24 -20 -20C-23 -30 -21 -40 -19 -50Z','M-17 -61C-12 -74 12 -74 17 -61C9 -67 -2 -66 -17 -61Z'],
+  m:['','M-17 -60C-17 -74 17 -74 17 -60C14 -64 11 -66 7 -64C2 -68 -6 -67 -10 -64C-12 -66 -15 -64 -17 -60Z']};
+// дети (герой, сын, дочь) — светлые волосы, взрослые — чёрные
+const NBFEM=/^(мама|бабушка|жена|сестра|дочь|подруга|свекровь|тёща)$/;
+const nbMan=(cls,face,v=0,g='m',kid=false)=>{const h=NBHAIR[g==='f'?'f':'m'],hc=kid?'nbh kid':'nbh';return `<g class="${cls}"><path class="nbd" d="${NBSTK[v%NBSTK.length]}"/><g transform="translate(0 7)">`+
+  (h[0]?`<path class="${hc}" d="${h[0]}"/>`:'')+`<text class="nbe" y="-54">${face}</text><path class="${hc}" d="${h[1]}"/></g></g>`};
 // «буду свободной»: прилагательное из т. Б в творительный падеж; иначе — «дойду до точки Б»
 const nbGoal=b=>{const w=b.trim();if(!/^[а-яё-]+$/i.test(w))return 'дойду до точки Б';
   const r=[[/ая$/,'ой'],[/яя$/,'ей'],[/ый$/,'ым'],[/ой$/,'ым'],[/ий$/,'им']].find(([re])=>re.test(w));return r?'буду '+w.replace(r[0],r[1]):'дойду до точки Б'};
@@ -1243,7 +1252,7 @@ const newbScene=(p,f,tooth)=>{if(NB&&NB.p===p.name)return;newbStop();document.bo
   const say1=nbWrap('Какой хороший денёк, сейчас постараюсь и '+nbGoal(tB),15);
   el.innerHTML=`<svg preserveAspectRatio="xMidYMid meet" viewBox="0 0 ${G.w} ${G.h}">`+
     G.S.map(d=>`<path class="nbseg" d="${d}"/>`).join('')+
-    G.C.map((c,i)=>`<g class="nbcw">${nbMan('nbc',CF0[i])}${nR?`<text class="nbl" y="26">${rel[i].w}</text>`:''}</g>`).join('')+`<g class="nbmw">${nbMan('nbm','😀')}<text class="nbn" y="18">${String(p.name||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</text></g>`+
+    G.C.map((c,i)=>`<g class="nbcw">${nbMan('nbc',CF0[i],i+1,nR?(NBFEM.test(rel[i].w)?'f':'m'):['f','m','f'][i],nR&&/^(сын|дочь)$/.test(rel[i].w))}${nR?`<text class="nbl" y="26">${rel[i].w}</text>`:''}</g>`).join('')+`<g class="nbmw">${nbMan('nbm','😀',0,p.g==='f'?'f':'m',true)}<text class="nbn" y="18">${String(p.name||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</text></g>`+
     nbBubble('nbq1',G.c1,say1)+nbBubble('nbq2',G.c2,['Так будет','спокойнее'])+nbBubble('nbq3',[0,0,128,72],['Не тут-то','было!'],true)+
     rel.map((r,i)=>r.s?nbBubble('nbr nbr'+i,RB[i],nbCut(r.s,16,3)):'').join('')+(trg?nbBubble('nbg',NG,trg):'')+
     `</svg><div class="nbbox nbB"></div><div class="nbbox nbA"></div>`;
@@ -1259,7 +1268,7 @@ const newbScene=(p,f,tooth)=>{if(NB&&NB.p===p.name)return;newbStop();document.bo
   nbTail(q1,G.c1,[G.P[0]+6,G.P[1]-80]);nbTail(q2,G.c2,[G.A[0]+4,G.A[1]-80]);
   const gc=G.C.reduce((a,c)=>[a[0]+c[0]/G.C.length,a[1]+c[1]/G.C.length],[0,0]);
   const rbs=rel.map((r,i)=>{const g=el.querySelector('.nbr'+i);if(g)nbTail(g,RB[i],[G.C[i][0]-8,G.C[i][1]-34]);return g}),qg=el.querySelector('.nbg');
-  if(qg){const [x,y]=G.C[symI],k=NBX*.5;nbTail(qg,NG,[gc[0]+(x-gc[0])*NBX+12,gc[1]+(y-gc[1])*NBX-52*k])}
+  if(qg){const [x,y]=G.C[symI],k=NBX*.5;nbTail(qg,NG,[gc[0]+(x-gc[0])*NBX+12,gc[1]+(y-gc[1])*NBX-47*k])}
   const crowd=s=>cws.forEach((g,i)=>{const [x,y]=G.C[i],px=gc[0]+(x-gc[0])*s,py=gc[1]+(y-gc[1])*s;g.setAttribute('transform',`translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${(.5*s).toFixed(3)})`)});
   const at=(i,x)=>{const q=segs[i].getPointAtLength(x*lens[i]);mw.setAttribute('transform',`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})`)};
   const show=(i)=>segs.forEach((s,j)=>s.classList.toggle('on',j===i));
@@ -1273,7 +1282,7 @@ const newbScene=(p,f,tooth)=>{if(NB&&NB.p===p.name)return;newbStop();document.bo
   if(RM)return;
   const QS=['1','2','4','3'],eio=x=>x<.5?2*x*x:1-(-2*x+2)**2/2,sm=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
   const symptom=now=>{const i=nR?symI:NB.k++%cws.length,g=cws[i];NB.sym=i;NB.symT=now;g.querySelector('.nbe').textContent=nR?'😵‍💫':'😱';
-    const [x,y]=G.C[i],px=gc[0]+(x-gc[0])*NBX,hy=gc[1]+(y-gc[1])*NBX-52*.5*NBX,bx=Math.min(G.w-68,Math.max(68,px+(i?92:-92))),box=[bx,hy-34,128,72];
+    const [x,y]=G.C[i],px=gc[0]+(x-gc[0])*NBX,hy=gc[1]+(y-gc[1])*NBX-47*.5*NBX,bx=Math.min(G.w-68,Math.max(68,px+(i?92:-92))),box=[bx,hy-34,128,72];
     q3.setAttribute('transform',`translate(${box[0]} ${box[1]})`);nbTail(q3,[0,0,128,72],[px-box[0]+(i?14:-14),hy-box[1]]);if(!nR)q3.classList.add('on');
     // мигает зуб новичка; зуб «все» — по очереди четверти формулы
     if(/^[1-4][1-8]$/.test(tooth||''))flashTooth(tooth);else{const qd=QS[NB.q++%4];document.querySelectorAll('.tooth').forEach(t=>{if(t.dataset.f[0]===qd)flashTooth(t.dataset.f)})}};
