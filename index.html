@@ -2003,6 +2003,13 @@ function build(sv,Y,heads){const o={Y};
     el(g,'rect',{x:x-w/2,y:top,width:w,height:h,rx:12,fill:bg,stroke:col,'stroke-width':sw});
     if(tail)el(g,'rect',{x:tb-5,y:down?top-.5:top+h-3,width:10,height:3.5,fill:bg});
     lines.forEach((l,i)=>{const e=el(g,'text',{x,y:top+6+lh*.82+i*lh,'text-anchor':'middle',class:'bub',fill:op.tc||col});if(op.fs)e.style.fontSize=op.fs+'px';if(op.fw)e.style.fontWeight=op.fw;e.textContent=l});return g};
+  // общий бабл всей пятёрки: во всю ширину над головами, текст крупный (заполняет бабл, до 2 строк), под каждой головой короткий хвостик прямо вниз
+  const wideB=(txt,col)=>{const xs=o.H.map(h=>h.x),x0=Math.min(...xs)-34,x1=Math.max(...xs)+34,W=x1-x0,hy=Math.min(...o.H.map(h=>h.y)),yb=hy-36;let g,fs=Y.side?30:22;
+    for(;fs>11;fs-=.5){g=bub((x0+x1)/2,0,txt,col,null,W,{fs,pad:24});if(g.querySelectorAll('text').length<=2&&g.querySelector('rect').getBBox().width<=W)break;g.remove()}
+    { const n=g.querySelectorAll('text').length;for(let m=W-8;m>W*.4;m-=8){const t=bub(0,0,txt,col,null,m,{fs,pad:24});if(t.querySelectorAll('text').length>n){t.remove();break}g.remove();g=t} }  // строки ровные, без висячего «деле»
+    const r=g.querySelector('rect'),h=+r.getAttribute('height'),top=yb-h;r.setAttribute('x',x0);r.setAttribute('width',W);r.setAttribute('y',top);r.setAttribute('stroke-width',2);
+    g.querySelectorAll('text').forEach(t=>{t.setAttribute('y',+t.getAttribute('y')+top+h/2);t.setAttribute('x',x0+W/2)});
+    o.H.forEach(h=>{g.insertBefore(el(g,'path',{d:`M${h.x-8} ${yb}L${h.x} ${h.y-25}L${h.x+8} ${yb}`,fill:'#fff',stroke:col,'stroke-width':2,'stroke-linejoin':'round'}),r);el(g,'rect',{x:h.x-7,y:yb-3,width:14,height:4,fill:'#fff'})});return g};
   o.bB=box(Y.bB,V.B,'#1D9E75');if(!Y.side){o.bB.T.forEach(([e])=>e.style.fontWeight=600);o.bB.c.style.fontWeight=800}  // телефон: т.Б крупнее и жирнее
   // подписи прицеплены к своим плашкам: «точка Б» — под нижним правым углом, «точка А» — над верхним правым; растут и сжимаются вместе с ними
   o.lB=el(o.bB.g,'text',{x:Y.bB[0]+Y.bB[2]-4,y:Y.bB[1]+62+Y.lB[3]*.95,'text-anchor':'end',class:'lab','font-size':Y.lB[3]});o.lB.textContent='точка Б';
@@ -2098,14 +2105,9 @@ function build(sv,Y,heads){const o={Y};
       { const t2=o.ZB.t2,mw=OVR.reduce((m,w)=>(o.ZB.w.textContent=w.replace('OVERRIDE: ',''),Math.max(m,t2.getComputedTextLength())),0);o.ZB.w.textContent=OVR[0].replace('OVERRIDE: ','');
         t2.setAttribute('text-anchor','start');t2.setAttribute('x',(o.ZB.c1[0]-mw/2).toFixed(1)) } }
     const ab=V.g==='m'?'он может узнать правду о том, кто он на самом деле':'она может узнать правду о том, кто она на самом деле';
-    o.OH=bub(HX[2],Y.hy-58,'о нет, '+ab,'#7a3b3b',null,Y.side?320:300);
-    { const r=o.OH.querySelector('rect'),bb=r.getBBox(),yb=bb.y+bb.height;o.H.forEach(h=>{const tx=Math.max(bb.x+14,Math.min(bb.x+bb.width-14,h.x));
-      o.OH.insertBefore(el(o.OH,'path',{d:`M${tx-6} ${yb}L${h.x} ${h.y-24}L${tx+6} ${yb}`,fill:'#fff',stroke:'#7a3b3b','stroke-width':1.5}),r);
-      el(o.OH,'rect',{x:tx-5,y:yb-3,width:10,height:3.5,fill:'#fff'})}) } }
+    o.OH=wideB('о нет, '+ab,'#7a3b3b') }
   // головы снизу: «о, правильное решение!» — один бабл, ножки к каждой
-  { const HX0=o.H.map(h=>h.x),cxp=(Math.min(...HX0)+Math.max(...HX0))/2;o.PR=bub(cxp,o.H[0].y-58,PRAISE,PK,null,300);
-    const r=o.PR.querySelector('rect'),bb=r.getBBox(),yb=bb.y+bb.height;o.H.forEach(h=>{const tx=Math.max(bb.x+14,Math.min(bb.x+bb.width-14,h.x));
-      o.PR.insertBefore(el(o.PR,'path',{d:`M${tx-6} ${yb}L${h.x} ${h.y-24}L${tx+6} ${yb}`,fill:'#fff',stroke:PK,'stroke-width':1.5}),r);el(o.PR,'rect',{x:tx-5,y:yb-3,width:10,height:3.5,fill:'#fff'})}) }
+  o.PR=wideB(PRAISE,PK);
   // нарциссический снег: пока хвалят — сыплются радуги, единороги, короны; потом мельчают, бледнеют и тают
   o.nar=el(sv,'g',{'data-nar':1});o.NP=Array.from({length:16},(_,i)=>({e:NAR[i%NAR.length],dx:(i*53%300)-150,ph:i*.137%1,sp:.16+(i*29%10)/60,
     n:el(o.nar,'text',{'text-anchor':'middle','dominant-baseline':'central',class:'em',opacity:0})}));o.NP.forEach(q=>q.n.textContent=q.e);o.nI=0;o.nT=0;
