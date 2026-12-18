@@ -1,7 +1,10 @@
 /* «Предыстория» Галины и Бориса: комикс в тетради поверх сцены (кнопка рядом со звуком).
-   Девять кадров листаются стрелками, свайпом или касанием. После «произошло расщепление» финал идёт сам:
+   Всё сидит на треке audio/predyst.m4a (32,5 с): кадры листаются сами на сильных долях (AT), финал кончается с музыкой.
+   Стрелки, свайп и касание — по желанию: вперёд — музыка не прыгает, автолистание ждёт, пока она догонит;
+   назад — музыка затихает и ждёт, пока человек снова долистает до того места, где она остановилась.
+   Звук выключен на сцене — листается так же, только молча. После «произошло расщепление» финал идёт сам:
    круг поворачивается по часовой, растёт, ангел уменьшается и встаёт на место героя — и сцена начинается сначала.
-   PREDYST.open({g:'m'|'f', hero:()=>DOMRect головы героя, restart(), resume()}); PREDYST.kill() — убрать молча. */
+   PREDYST.open({g:'m'|'f', ac:AudioContext|null, mute:bool, hero:()=>DOMRect головы героя, restart(), resume()}); PREDYST.kill() — убрать молча. */
 window.PREDYST=(()=>{
 const NS='http://www.w3.org/2000/svg',I='#2b2b33',MU='#6b6b78',BAD=['😁','😎','🤪','🤬','😭'],P='🧑🏼',M='👩🏻',K='😇';
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,C=x=>Math.max(0,Math.min(1,x)),L=(a,b,k)=>a+(b-a)*k,E=x=>{x=C(x);return x*x*(3-2*x)};
@@ -56,7 +59,17 @@ const TXT=m=>{const g=(a,b)=>m?b:a,N=g('Галина','Борис'),G=g('Гал�
  [`Так ${N} ${g('узнала','узнал')}, что такое хорошо|и что бывает с теми, кто делает плохо`,`Так ${N} ${g('узнала','узнал')},|что такое хорошо и что бывает|с теми, кто делает плохо`],
  s(`Так ${N} ${g('узнала, какой','узнал, каким')} нужно быть,|чтобы ${g('её','его')} любили`),s(`В итоге с ${T}|произошло расщепление`),
  s(`У ${G} появились части,|которые ${g('она начала','он начал')} отвергать`),s(`Так ${N} ${g('выросла и|вышла','вырос и|вышел')} во взрослую жизнь`)]};
-const LAST=8,TR=.6,FIN={cap:.6,rot:[.9,3.1],cap2:4.4,zoom:[8,10],fly:[10,11.2],end:11.6};
+const LAST=8,TR=.6,FIN={cap:.35,rot:[.3,2.2],cap2:2.55,zoom:[4.15,5.11],fly:[5.11,6.11],end:7};
+// начала кадров и финала на треке, с: смены — на сильных долях (темп ~188, «но в реальности» — на ударе 10,2 с, финал — до конца трека)
+const AT=[0,2.57,4.49,6.9,10.25,12.81,15.37,19.33,22.59],FIN0=25.29,TRACK='audio/predyst.m4a?v=1';
+// звук: свой источник на AudioContext сцены; позиция трека считается по часам страницы
+const snd={buf:null,src:null,g:null,
+  play(q,at){this.stop(0);if(!q.o.ac||q.o.mute||!this.buf||at>=this.buf.duration-.05)return;const ac=q.o.ac,g=ac.createGain(),s=ac.createBufferSource();s.buffer=this.buf;s.connect(g);g.connect(ac.destination);
+    g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.8,ac.currentTime+(at>.1?.6:.05));s.start(0,at);this.src=s;this.g=g},
+  stop(f){const s=this.src,g=this.g;if(!s)return;this.src=null;const ac=g.context;try{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setValueAtTime(g.gain.value,ac.currentTime);g.gain.linearRampToValueAtTime(0,ac.currentTime+f);s.stop(ac.currentTime+f+.05)}catch(e){}}};
+const clk=q=>q.run?q.p0+(now()-q.c0):q.p0;
+const play=(q,p)=>{q.p0=p;q.c0=now();q.run=true;q.auto=true;snd.play(q,p)};
+const hush=q=>{if(!q.run)return;q.p0=clk(q);q.run=false;q.auto=false;snd.stop(1.2)};
 let Q=null;
 const el=(p,t,a={},h)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;p.append(e);return e};
 const now=()=>performance.now()/1000;
@@ -74,9 +87,13 @@ const angel=(q,x,y,s,op)=>{q.an.setAttribute('opacity',op.toFixed(3));if(op>0)q.
 const withTwo=(q,a)=>{const p=turn(q,a),v=q.D.two.v;angel(q,v[0]+p[0]*v[2]/100,v[1]+p[1]*v[2]/100,p[2]*v[2]/100,v[3])};
 const go=(q,i)=>{if(i<0)return;q.i=i;q.t=now();q.from={};for(const k in q.D)q.from[k]=q.D[k].v||[0,0,0,0];q.fin=i>LAST?q.t:null;q.nB=0;
   q.dots.forEach((d,j)=>d.classList.toggle('on',j===Math.min(i,LAST)));q.prev.disabled=i===0;q.live.textContent=q.say[Math.min(i,LAST+1)]};
-const next=()=>{const q=Q;if(!q)return;if(q.fin==null)return go(q,q.i+1);const u=now()-q.fin;if(u<FIN.cap2)q.fin-=FIN.cap2-u;else if(u<FIN.zoom[0])q.fin-=FIN.zoom[0]-u};
-const back=()=>{const q=Q;if(!q)return;if(q.fin==null)return go(q,q.i-1);if(now()-q.fin<FIN.zoom[0])go(q,LAST)};
-const draw=q=>{const k=RM?1:E((now()-q.t)/TR),F=q.Y.F[Math.min(q.i,LAST)];
+const next=()=>{const q=Q;if(!q)return;if(q.fin==null){go(q,q.i+1);if(!q.run&&q.i>=frameAt(q.p0))play(q,Math.max(q.p0,AT[Math.min(q.i,LAST)]));return}const u=now()-q.fin;if(u<FIN.cap2)q.fin-=FIN.cap2-u;else if(u<FIN.zoom[0])q.fin-=FIN.zoom[0]-u};
+const back=()=>{const q=Q;if(!q||q.i===0)return;hush(q);if(q.fin==null)return go(q,q.i-1);if(now()-q.fin<FIN.zoom[0])go(q,LAST)};
+const frameAt=p=>{let i=0;while(i<LAST&&AT[i+1]<=p)i++;return i};
+const draw=q=>{
+  // само: музыка дошла до следующего кадра — листаем (если человек не убежал вперёд); дошла до финала — финал в такт
+  if(q.auto&&q.fin==null){const p=clk(q),f=frameAt(p);if(p>=FIN0&&q.i>=LAST){go(q,LAST+1);q.fin=now()-(p-FIN0)}else if(f>q.i)go(q,f)}
+  const k=RM?1:E((now()-q.t)/TR),F=q.Y.F[Math.min(q.i,LAST)];
   if(q.fin!=null)return finale(q);
   for(const id in q.D){const to=F[0].find(a=>a[0]===id),f=q.from[id];
     if(to){const n=f[3]>0?f:[to[1],to[2],to[3]*.55,0];put(q.D[id],L(n[0],to[1],k),L(n[1],to[2],k),L(n[2],to[3],k),L(n[3],1,k))}
@@ -97,14 +114,14 @@ const finale=q=>{const u=now()-q.fin,[mx,my,mr]=q.Y.mid,k=RM?1:E(u/FIN.rot[0]),f
   if(u>=FIN.fly[0]&&q.nB<2){q.nB=2;q.done=true;q.o.restart()}
   let X=mx,Y=ay,S=ak;if(q.nB===2){const b=q.o.hero();if(b&&b.width){X=L(mx,(b.left+b.width/2-cm.e)/cm.a,fl);Y=L(ay,(b.top+b.height/2-cm.f)/cm.d,fl);S=L(ak,b.width/cm.a/34,fl)}}
   angel(q,X,Y,S,RM?1-out:1-C((u-FIN.fly[1])/(FIN.end-FIN.fly[1])));
-  if(u>=FIN.end)kill()};
+  if(u>=FIN.end-1.2&&!q.fo){q.fo=1;snd.stop(1.2)}if(u>=FIN.end)kill()};
 const loop=()=>{const q=Q;if(!q)return;draw(q);if(Q)q.raf=requestAnimationFrame(loop)};
 const key=e=>{const q=Q;if(!q)return;const k=e.key;
   if(k==='Escape'){e.preventDefault();close()}else if(k==='ArrowRight'){e.preventDefault();next()}else if(k==='ArrowLeft'){e.preventDefault();back()}
   else if(k==='Tab'){const b=[q.x,q.prev,q.nx].filter(n=>!n.disabled),i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus()}else if(k!=='Enter'&&k!==' ')return;
   e.stopPropagation()};
 const size=()=>{const q=Q;if(!q||q.fin!=null)return;build(q);q.from={};for(const k in q.D)q.from[k]=[0,0,0,0];q.t=-9};
-const kill=()=>{const q=Q;if(!q)return;Q=null;removeEventListener('keydown',key,true);removeEventListener('resize',size);q.box.remove();if(q.o.btn)q.o.btn.focus({preventScroll:true})};
+const kill=()=>{const q=Q;if(!q)return;Q=null;snd.stop(.4);removeEventListener('keydown',key,true);removeEventListener('resize',size);q.box.remove();if(q.o.btn)q.o.btn.focus({preventScroll:true})};
 const close=()=>{const q=Q;if(!q)return;const d=q.done;kill();if(!d)q.o.resume()};
 const open=o=>{if(Q)return;if(!document.getElementById('pqcss')){const s=document.createElement('style');s.id='pqcss';s.textContent=css;document.head.append(s)}
   const box=document.createElement('div');box.className='pq';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Предыстория');
@@ -113,5 +130,10 @@ const open=o=>{if(Q)return;if(!document.getElementById('pqcss')){const s=documen
   const $=s=>box.querySelector(s),q=Q={o,box,sv:$('.st'),bg:$('.bg'),live:$('.sr'),x:$('.x'),nav:$('nav'),prev:$('.pv'),nx:$('.nx'),dots:[...box.querySelectorAll('.dots i')],fin:null};
   document.body.append(box);build(q);go(q,0);q.x.onclick=close;q.prev.onclick=back;q.nx.onclick=next;
   let x0=null;box.onpointerdown=e=>{x0=e.target.closest('button')?null:e.clientX};box.onpointerup=e=>{if(x0==null)return;const d=e.clientX-x0;x0=null;if(d<-40)next();else if(d>40)back();else if(Math.abs(d)<8&&q.fin==null)next()};
-  addEventListener('keydown',key,true);addEventListener('resize',size);q.nx.focus({preventScroll:true});loop()};
+  addEventListener('keydown',key,true);addEventListener('resize',size);q.nx.focus({preventScroll:true});
+  // трек грузится только тут; не успел за 1,5 с — листаем по часам, музыка вступит с нужного места
+  q.p0=0;q.run=false;let st=false;const start=()=>{if(st||Q!==q)return;st=true;play(q,0)};setTimeout(start,1500);
+  if(o.ac&&!o.mute)(snd.buf?Promise.resolve(snd.buf):fetch(TRACK).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((y,n)=>o.ac.decodeAudioData(a,y,n))).then(b=>snd.buf=b))
+    .then(()=>{if(Q!==q)return;if(!st)start();else if(q.run)snd.play(q,clk(q))}).catch(()=>{});else start();
+  loop()};
 return {open,kill}})();

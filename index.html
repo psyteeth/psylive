@@ -2209,8 +2209,8 @@ const dossier=top=>{if(PQ||!on||!S)return;PQ=true;SND.stop();const p0=performanc
   w.addEventListener('click',e=>{if(e.target===w||e.target.closest('.x'))cls()});addEventListener('keydown',kd);
   document.body.append(w);els.push(w);void w.offsetWidth;w.classList.add('on');w.querySelector('.x').focus({preventScroll:true})};
 // «Предыстория» (predyst.js): сцена стоит на паузе; закрыли — идёт дальше с того же места, досмотрели — начинается сначала
-let PQ=false;const prequel=btn=>{if(PQ||!on||!window.PREDYST)return;PQ=true;SND.stop();const p0=performance.now();
-  PREDYST.open({g:V.g,btn,hero:()=>S&&S.hero.querySelector('circle').getBoundingClientRect(),resume:()=>{PQ=false;t0+=performance.now()-p0},
+let PQ=false;const prequel=btn=>{if(PQ||!on||!window.PREDYST)return;PQ=true;SND.stop();SND.init();SND.wake();const p0=performance.now();
+  PREDYST.open({g:V.g,ac:SND.ac,mute:SND.off,btn,hero:()=>S&&S.hero.querySelector('circle').getBoundingClientRect(),resume:()=>{PQ=false;t0+=performance.now()-p0},
     restart:()=>{PQ=false;t0=performance.now();if(!S)return;if(S.BOLT){S.BOLT.remove();S.BOLT=null}S._chL=S._svL=S._lo0=null;S._mx=false;S.nT=0}})};
 const open=v=>{if(on)return;V=v||VAR.girl;SND.init();SND.wake();if(focus)exitFocus();if(curScene)curScene.stop();clearTimeout(dirT);queue=[];scene=true;on=true;els=[];
   document.body.classList.add('uwon');stat.ev(V.ev);AW=A.clientWidth;AH=A.clientHeight;  // на телефоне площадка только что стала во весь экран
