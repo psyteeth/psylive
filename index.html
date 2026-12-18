@@ -1231,7 +1231,7 @@ const nbRel=x=>nbParen(x).split(/[,;]\s*(?=[а-яё]+\s*[-–—:])/i).map(s=>{c
   return w?{w,s:nbFirst(m[2])}:null}).filter(Boolean);
 const nbWho=x=>{const w=nbParen(x).split(/[\s,;:–—-]+/).map(z=>NBREL[z.toLowerCase()]).find(Boolean);return w||''};
 const nbCut=(t,n,k)=>{const L=nbWrap(t,n);return L.length>k?L.slice(0,k-1).concat([L[k-1].replace(/[,.;:]?$/,'…')]):L};
-const newbScene=(p,f)=>{if(NB&&NB.p===p.name)return;newbStop();document.body.classList.add('newb');
+const newbScene=(p,f,tooth)=>{if(NB&&NB.p===p.name)return;newbStop();document.body.classList.add('newb');
   const el=document.createElement('div');el.className='nbs';el.setAttribute('aria-hidden','true');A.append(el);
   const narrow=A.clientWidth<600,G=NBG(narrow),short=x=>x&&!/^уточн/i.test(x)?soft(x).replace(/\s*\(.*$/,'').trim():'—';
   const tB=short(f[2]),tA=short(f[1]);
@@ -1275,7 +1275,8 @@ const newbScene=(p,f)=>{if(NB&&NB.p===p.name)return;newbStop();document.body.cla
   const symptom=now=>{const i=nR?symI:NB.k++%cws.length,g=cws[i];NB.sym=i;NB.symT=now;g.querySelector('.nbe').textContent=nR?'😵‍💫':'😱';
     const [x,y]=G.C[i],px=gc[0]+(x-gc[0])*NBX,hy=gc[1]+(y-gc[1])*NBX-62*.5*NBX,bx=Math.min(G.w-68,Math.max(68,px+(i?92:-92))),box=[bx,hy-34,128,72];
     q3.setAttribute('transform',`translate(${box[0]} ${box[1]})`);nbTail(q3,[0,0,128,72],[px-box[0]+(i?14:-14),hy-box[1]]);if(!nR)q3.classList.add('on');
-    const qd=QS[NB.q++%4];document.querySelectorAll('.tooth').forEach(t=>{if(t.dataset.f[0]===qd)flashTooth(t.dataset.f)})};
+    // мигает зуб новичка; зуб «все» — по очереди четверти формулы
+    if(/^[1-4][1-8]$/.test(tooth||''))flashTooth(tooth);else{const qd=QS[NB.q++%4];document.querySelectorAll('.tooth').forEach(t=>{if(t.dataset.f[0]===qd)flashTooth(t.dataset.f)})}};
   const PH=[['wake',2600],['up',nR&&trg?4200:2800],['turn',500],['down',2200],['a',nR?5200:2800],['back',5200]];
   const relA=x=>{rbs.forEach((g,i)=>{const on=x>.3+.18*i&&x<.97;if(g)g.classList.toggle('on',on);cws[i].querySelector('.nbe').textContent=on?'😊':CF0[i]})};let ph=0,t0=performance.now();
   const tick=now=>{const [n,dur]=PH[ph],x=Math.min(1,(now-t0)/dur);
@@ -1299,7 +1300,7 @@ const newbRender=(p,box,kt,[,t,dg,cl])=>{const w=(DATA.people||[]).findIndex(x=>
   box.append(d);
   const keys=INVQ==='all'?Object.keys(INV):[INV[INVQ]?INVQ:INVN];
   keys.forEach(k=>{const b=document.createElement('div');b.className='inv';if(INVQ==='all')b.append(pp('invh',`Вариант ${k} · ${INV[k][0]}`));INV[k][1](b,t);box.append(b)});
-  newbScene(p,kt[t]||[])};
+  newbScene(p,kt[t]||[],t)};
 const intenRender=(p,box)=>{const I=DATA.inten;if(!I||!I.m||!I.m.length)return;
   const w=(DATA.people||[]).findIndex(x=>x.n===p.name),row=(I.rows||[]).find(r=>r[0]===w),v=row?row[1]:I.m.map(()=>0);
   const pc=I.m.map((_,i)=>Math.round(100*v[i]/I.max[i])),L=pc.length-1,N=I.now;
