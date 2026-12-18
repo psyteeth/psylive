@@ -192,9 +192,9 @@ body.newb .tooth.off{opacity:1}
 .nbs .nbbox{position:absolute;box-sizing:border-box;display:grid;place-items:center;padding:10px 14px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:700 20px/1.25 Inter,system-ui,sans-serif;text-align:center}
 .nbs.nbtb .nbbox{left:auto!important;right:8px;width:min(46%,190px)!important;min-height:84px!important;font-size:15px}.nbs.nbtb .nbB{top:8px!important}.nbs.nbtb .nbA{top:auto!important;bottom:8px}
 .nbs .nbseg{fill:none;stroke:none}
-.nbs .nbh{fill:#141414}.nbs .nbh.kid{fill:#f4d77e;stroke:#9a7420;stroke-width:1.2px;stroke-linejoin:round}.nbs .nbd{fill:none;stroke:#1d1d1d;stroke-width:2;stroke-linecap:round}.nbs .nbe{font-size:36px;text-anchor:middle;dominant-baseline:central}.nbs .nbn{font:700 16px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fbf9f3;stroke-width:4px}.nbs .nbl{font:600 26px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central}
-.nbs .nbbub{opacity:0;transition:opacity .35s}.nbs .nbbub.on{opacity:1}.nbs .nbbub path{fill:#fff;stroke:#1d1d1d;stroke-width:2;stroke-linejoin:round}
-.nbs .nbbub text{font:500 14px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central}
+.nbs .nbh{fill:#141414}.nbs .nbh.kid{fill:#f4d77e;stroke:#9a7420;stroke-width:1.2px;stroke-linejoin:round}.nbs .nbd{fill:none;stroke:#1d1d1d;stroke-width:2;stroke-linecap:round}.nbs .nbe{font-size:36px;text-anchor:middle;dominant-baseline:central}.nbs .nbn{font:600 14px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fbf9f3;stroke-width:4px}.nbs .nbl{font:600 26px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central}
+.nbs .nbbub{opacity:0;transition:opacity .35s}.nbs .nbbub.on{opacity:1}.nbs .nbbub path,.nbs .nbbub ellipse{fill:#d6e4f8;stroke:#7f8ca6;stroke-width:1.3;stroke-linejoin:round}.nbs .nbtooth{display:none}.nbs .tooth-on .nbtooth{display:inline}.nbs .tooth-on .nbhd{display:none}.nbs .nbtooth circle{fill:#d4473b}.nbs .nbte{font-size:22px}.nbs .nbbig{font:500 46px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle}.nbs .nbsub{font:400 20px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle}.nbs .nbsm{font:400 15px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle}
+.nbs .nbbub text{font:500 18px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central}
 @media(prefers-reduced-motion:reduce){.nbs .nbseg,.nbs .nbbub{transition:none}}.nbs.nbstill .nbseg,.nbs.nbstill .nbbub{transition:none}
 .pl .back,.pl .more{min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;cursor:pointer;justify-self:start}
 .pl .pltabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}/* два кружка без подписей: чёрный — сцены, белый — атаки; у выбранного — кольцо */.pl .pltabs button{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;border-radius:50%;cursor:pointer}.pl .pltabs button::before{content:'';box-sizing:border-box;width:24px;height:24px;border:2px solid var(--ink);border-radius:50%;background:var(--bg)}.pl .pltabs button[data-t=life]::before{background:var(--ink)}.pl .pltabs button[aria-selected=true]::before{outline:2px solid var(--ink);outline-offset:3px}
@@ -1187,115 +1187,92 @@ const pp=(c,s)=>{const e=document.createElement('p');if(c)e.className=c;e.textCo
 const btn=s=>Object.assign(document.createElement('a'),{className:'pbtn',href:HEAL_URL,target:'_blank',rel:'noopener',textContent:s});
 const INVQ=(location.search.match(/[?&]inv=(\w+)/)||[])[1];
 let INVN=6; // выбранный владельцем вариант блока приглашения
-/* Площадка новичка — по кадрам владельца. Справа плашки «т. Б» (вверху) и «т. А» (внизу), в центре маленькие
-   человечки-близкие (сколько их в диагностике; пока 3). Цикл:
-   1) новый день: наш у старта, «Какой хороший денёк, сейчас постараюсь и буду свободной» (путь не рисуется);
-   2) идёт к т. Б; чем ближе — тем крупнее близкие; почти у т. Б один из них симптомит («Не тут-то было!»), вместе с ним
-      мигает одна четверть зубной формулы, лицо нашего меняется;
-   3) дугой уходит в т. А, близкие снова уменьшаются; «Так будет спокойнее», грустный;
-   4) медленно понизу возвращается к старту — и всё заново. Каждый раз симптомит другой и мигает другая четверть. */
-let NB=null;const NBX=1.7,NBTQ=(location.search.match(/[?&]nbt=(\d+)/)||[])[1]; // во сколько раз вырастают близкие у т. Б
-const newbStop=()=>{if(!NB)return;cancelAnimationFrame(NB.raf);NB.ro.disconnect();NB.el.remove();NB=null;document.body.classList.remove('newb')};
-// геометрия: старт P, поворот T (не доходя до т. Б), т. А; три отрезка пути; плашки [x,y,w,h]; близкие C; пузыри
-const NBG=narrow=>narrow
-  ?{w:400,h:520,P:[80,300],T:[210,170],A:[330,420],S:['M80 300C120 262 165 210 210 170','M210 170C268 120 352 140 356 225C360 300 345 370 330 420','M330 420C270 455 190 470 140 452C88 434 62 370 80 300'],
-    C:[[180,378],[215,362],[250,380]],c1:[112,138,196,108],c2:[318,288,150,64]}
-  :{w:640,h:480,P:[130,300],T:[320,178],A:[520,362],S:['M130 300C180 268 260 220 320 178','M320 178C390 128 500 138 522 215C538 270 530 330 520 362','M520 362C465 420 350 458 250 442C170 430 118 372 130 300'],
-    C:[[290,334],[330,318],[370,336]],c1:[122,140,196,108],c2:[545,226,150,64],BB:[430,14,200,70],BA:[430,396,200,70]};
+let NB=null;const NBTQ=(location.search.match(/[?&]nbt=(\d+)/)||[])[1];
+/* Площадка новичка — по рисунку владельца (18.12). Путь не рисуется, человечек просто ходит:
+   1) у старта слева: «Так хочется быть классным и офигенным» (слова из т. Б);
+   2) дугой вверх к классным людям т. Б («реальность», справа вверху); на вершине близкий в центре
+      (мама из скобок т. Б, иначе зуб) кричит «Не тут-то было!», голова у него становится зубом, мигает зуб формулы;
+   3) вниз к т. А: наш «Здесь спокойнее», близкий «Здесь я чувствую себя нужной и важной» (из скобок т. А);
+   4) понизу, уменьшаясь вдали, обратно к старту — и всё заново. */
+const newbStop=()=>{if(!NB)return;cancelAnimationFrame(NB.raf);NB.el.remove();NB=null;document.body.classList.remove('newb')};
+const NBG={w:600,h:560,P:[90,340],T:[300,200],A:[440,300],M:[262,372],K:1.5,
+  S:['M90 340C170 330 220 205 300 200','M300 200C380 195 435 230 440 300','M440 300C450 420 390 525 300 530C200 535 100 460 90 340']};
 const nbWrap=(t,n)=>{const out=[];let cur='';t.split(' ').forEach(w=>{if(cur&&(cur+' '+w).length>n){out.push(cur);cur=w}else cur=cur?cur+' '+w:w});if(cur)out.push(cur);return out};
-// пузырь: облако (мысль) или звезда (крик); хвостик к голове [tx,ty]
-const nbBubble=(cls,[cx,cy,w,h],lines,spiky)=>{const rx=w/2,ry=h/2,N=spiky?18:11,pts=[];
-  for(let i=0;i<N*(spiky?2:1);i++){const a=i/(N*(spiky?2:1))*Math.PI*2,r=spiky&&i%2?.8:1;pts.push([cx+Math.cos(a)*rx*r,cy+Math.sin(a)*ry*r])}
-  const f=v=>v.toFixed(1);let d=`M${f(pts[0][0])} ${f(pts[0][1])}`;
-  pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];if(spiky)d+=`L${f(q[0])} ${f(q[1])}`;else{const r=Math.hypot(q[0]-p[0],q[1]-p[1])/2;d+=`A${f(r)} ${f(r)} 0 0 1 ${f(q[0])} ${f(q[1])}`}});
-  const lh=17,y0=cy-(lines.length-1)*lh/2;
-  return `<g class="nbbub ${cls}"><path class="nbtail"/><path d="${d}Z"/>`+lines.map((l,i)=>`<text x="${cx}" y="${(y0+i*lh).toFixed(1)}">${l.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</text>`).join('')+'</g>'};
-const nbTail=(g,[cx,cy,w,h],[tx,ty])=>{const a=Math.atan2(ty-cy,tx-cx),bx=cx+Math.cos(a)*w*.3,by=cy+Math.sin(a)*h*.3,px=-Math.sin(a)*9,py=Math.cos(a)*9;
-  g.querySelector('.nbtail').setAttribute('d',`M${(bx+px).toFixed(1)} ${(by+py).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}L${(bx-px).toFixed(1)} ${(by-py).toFixed(1)}Z`)};
-// палочки от руки, как на рисунке владельца: у каждого чуть своя; голова прямо на палочке.
-// Лицо — эмодзи (меняется настроение), поверх — причёска: женщине длинные волосы, мужчине короткие.
+const nbEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// пузырь-овал, как на рисунке; хвостик к точке [tx,ty]
+const nbBubble=(cls,[cx,cy,w,h],lines,[tx,ty])=>{const a=Math.atan2(ty-cy,tx-cx),bx=cx+Math.cos(a)*w*.3,by=cy+Math.sin(a)*h*.3,px=-Math.sin(a)*10,py=Math.cos(a)*10,lh=22,y0=cy-(lines.length-1)*lh/2;
+  return `<g class="nbbub ${cls}"><path d="M${(bx+px).toFixed(1)} ${(by+py).toFixed(1)}L${tx} ${ty}L${(bx-px).toFixed(1)} ${(by-py).toFixed(1)}Z"/><ellipse cx="${cx}" cy="${cy}" rx="${w/2}" ry="${h/2}"/>`+
+    lines.map((l,i)=>`<text x="${cx}" y="${(y0+i*lh).toFixed(1)}">${nbEsc(l)}</text>`).join('')+'</g>'};
+// палочки от руки; голова — эмодзи прямо на палочке; женщине — длинные чёрные волосы, мужчине — короткие
 const NBSTK=['M0 -40C1 -28 -1 -12 0 0M-9 -25L9 -23M-8 0L9 1','M0 -40C-1 -26 2 -14 1 0M-8 -23L9 -25M-9 1L8 -1','M0 -40C0 -28 -2 -12 -1 0M-9 -24L8 -24M-9 0L8 0',
   'M0 -40C2 -26 0 -14 -2 0M-8 -26L9 -22M-10 1L6 -1','M0 -40C-1 -28 1 -14 0 0M-9 -23L9 -24M-8 0L9 0'];
 const NBHAIR={f:['M-19 -50C-24 -70 -11 -77 0 -77C11 -77 24 -70 19 -50C21 -40 23 -30 20 -20C16 -24 15 -34 14 -42C10 -38 -10 -38 -14 -42C-15 -34 -16 -24 -20 -20C-23 -30 -21 -40 -19 -50Z','M-17 -61C-12 -74 12 -74 17 -61C9 -67 -2 -66 -17 -61Z'],
-  m:['','M-17 -60C-17 -74 17 -74 17 -60C14 -64 11 -66 7 -64C2 -68 -6 -67 -10 -64C-12 -66 -15 -64 -17 -60Z']};
-// герой — круглая голова без волос; сын, дочь — светлые волосы; взрослые — чёрные
+  m:['','M-17 -60C-17 -74 17 -74 17 -60C14 -64 11 -66 7 -64C2 -68 -6 -67 -10 -64C-12 -66 -15 -64 -17 -60Z'],n:['','']};
 const NBFEM=/^(мама|бабушка|жена|сестра|дочь|подруга|свекровь|тёща)$/;
-const nbMan=(cls,face,v=0,g='m',kid=false)=>{const h=g==='n'?['','']:NBHAIR[g==='f'?'f':'m'],hc=kid?'nbh kid':'nbh';return `<g class="${cls}"><path class="nbd" d="${NBSTK[v%NBSTK.length]}"/><g transform="translate(0 7)">`+
-  (h[0]?`<path class="${hc}" d="${h[0]}"/>`:'')+`<text class="nbe" y="-54">${face}</text>${h[1]?`<path class="${hc}" d="${h[1]}"/>`:''}</g></g>`};
-// «буду свободной»: прилагательное из т. Б в творительный падеж; иначе — «дойду до точки Б»
-const nbGoal=b=>{const w=b.trim();if(!/^[а-яё-]+$/i.test(w))return 'дойду до точки Б';
-  const r=[[/ая$/,'ой'],[/яя$/,'ей'],[/ый$/,'ым'],[/ой$/,'ым'],[/ий$/,'им']].find(([re])=>re.test(w));return r?'буду '+w.replace(r[0],r[1]):'дойду до точки Б'};
-// близкие из скобок карточки: т. А «жалкий (папа - молодец, мама - чувствует себя нужной и важной)» → кто и что говорит у т. А;
-// т. Б «успешный (маму переворачивает)» → кто симптомит у т. Б. Триггер (если заполнен) — что этот близкий твердит по дороге к т. Б.
-const NBREL={мама:'мама',маму:'мама',мамы:'мама',папа:'папа',папу:'папа',папы:'папа',отец:'папа',отца:'папа',мать:'мама',бабушка:'бабушка',бабушку:'бабушка',
+const nbMan=(cls,face,v=0,g='n')=>{const h=NBHAIR[g]||NBHAIR.n;return `<g class="${cls}"><path class="nbd" d="${NBSTK[v%NBSTK.length]}"/><g class="nbhd" transform="translate(0 7)">`+
+  (h[0]?`<path class="nbh" d="${h[0]}"/>`:'')+`<text class="nbe" y="-54">${face}</text>${h[1]?`<path class="nbh" d="${h[1]}"/>`:''}</g>`+
+  `<g class="nbtooth" transform="translate(0 -47)"><circle r="19"/><text class="nbe nbte">🦷</text></g></g>`};
+// близкие из скобок карточки: т. А «жалкий (папа - молодец, мама - чувствует себя нужной и важной)», т. Б «успешный (маму переворачивает)»
+const NBREL={мама:'мама',маму:'мама',мамы:'мама',мать:'мама',папа:'папа',папу:'папа',папы:'папа',отец:'папа',отца:'папа',бабушка:'бабушка',бабушку:'бабушка',
   дедушка:'дедушка',дедушку:'дедушка',муж:'муж',мужа:'муж',жена:'жена',жену:'жена',сестра:'сестра',сестру:'сестра',брат:'брат',брата:'брат',
   сын:'сын',сына:'сын',дочь:'дочь',дочка:'дочь',дочку:'дочь',начальник:'начальник',начальника:'начальник',подруга:'подруга',подругу:'подруга',друг:'друг',друга:'друг',
   партнёр:'партнёр',партнёра:'партнёр',партнер:'партнёр',партнера:'партнёр',свекровь:'свекровь',тёща:'тёща',тёщу:'тёща'};
 const nbParen=x=>((x||'').match(/\(([^)]*)\)/)||[])[1]||'';
-// «чувствует себя нужной» → «Я чувствую себя нужной»; «молодец» → «Молодец!»
+// «чувствует себя нужной» → «я чувствую себя нужной»
 const nbFirst=s=>{const w=s.split(' '),v=w[0].toLowerCase();
   const r=[[/ается$/,'аюсь'],[/уется$/,'уюсь'],[/ется$/,'юсь'],[/ится$/,'юсь'],[/ует$/,'ую'],[/ает$/,'аю'],[/яет$/,'яю'],[/ит$/,'ю'],[/ет$/,'ю']].find(([re])=>re.test(v));
-  if(r){w[0]=v.replace(r[0],r[1]);return 'Я '+w.join(' ')}return s.charAt(0).toUpperCase()+s.slice(1)+(/[.!?…]$/.test(s)?'':'!')};
+  if(r){w[0]=v.replace(r[0],r[1]);return 'я '+w.join(' ')}return s};
 const nbRel=x=>nbParen(x).split(/[,;]\s*(?=[а-яё]+\s*[-–—:])/i).map(s=>{const m=s.match(/^\s*([а-яё]+)\s*[-–—:]\s*(.+?)\s*$/i),w=m&&NBREL[m[1].toLowerCase()];
   return w?{w,s:nbFirst(m[2])}:null}).filter(Boolean);
-const nbWho=x=>{const w=nbParen(x).split(/[\s,;:–—-]+/).map(z=>NBREL[z.toLowerCase()]).find(Boolean);return w||''};
-const nbCut=(t,n,k)=>{const L=nbWrap(t,n);return L.length>k?L.slice(0,k-1).concat([L[k-1].replace(/[,.;:]?$/,'…')]):L};
+const nbWho=x=>nbParen(x).split(/[\s,;:–—-]+/).map(z=>NBREL[z.toLowerCase()]).find(Boolean)||'';
+// прилагательные т. Б: «классный успешный» → «классные успешные» (люди т. Б) и «классным и офигенным» (мечта героя)
+const nbAdj=t=>soft(t||'').replace(/\s*\(.*$/,'').split(/[\s,]+/).filter(w=>/^[а-яё-]+$/i.test(w)&&/(ый|ий|ой|ая|яя)$/i.test(w)).map(w=>w.toLowerCase());
+const nbPl=w=>w.replace(/(ый|ой|ая)$/,'ые').replace(/(ий|яя)$/,'ие');
+const nbIns=(w,f)=>f?w.replace(/(ый|ой|ая)$/,'ой').replace(/(ий|яя)$/,'ей'):w.replace(/(ый|ой|ая)$/,'ым').replace(/(ий|яя)$/,'им');
 const newbScene=(p,f,tooth)=>{if(NB&&NB.p===p.name)return;newbStop();document.body.classList.add('newb');
-  const el=document.createElement('div');el.className='nbs';el.setAttribute('aria-hidden','true');A.append(el);
-  const narrow=A.clientWidth<600,G=NBG(narrow),short=x=>x&&!/^уточн/i.test(x)?soft(x).replace(/\s*\(.*$/,'').trim():'—';
-  const tB=short(f[2]),tA=short(f[1]);
-  const rel=nbRel(f[1]),symW=nbWho(f[2]);if(symW&&!rel.some(r=>r.w===symW))rel.push({w:symW,s:''});rel.splice(3);
-  const nR=rel.length,CF0=nR?rel.map(()=>'🙂'):['😎','😒','🙂'],symI=nR?Math.max(0,rel.findIndex(r=>r.w===symW)):-1;
-  if(nR)G.C=nR===1?[G.C[1]]:nR===2?[G.C[0],G.C[2]]:G.C;
-  const trg=nR&&f[0]&&!/^уточн/i.test(f[0])?nbCut(soft(f[0]).replace(/\s*\(.*$/,'').replace(/^\s*[а-яё]+\s*[:–—-]\s*/i,m=>NBREL[m.replace(/[\s:–—-]/g,'').toLowerCase()]?'':m).trim().replace(/^./,c=>c.toUpperCase()),18,4):null;
-  const RB=(narrow?[[[160,280]],[[100,290],[170,212]],[[90,300],[170,212],[90,140]]]:[[[330,230]],[[225,242],[395,165]],[[170,250],[330,150],[170,170]]])[Math.max(0,nR-1)].map(([x,y])=>[x,y,narrow?150:160,narrow?64:70]),NG=narrow?[300,300,180,92]:[485,262,190,96];
-  const say1=nbWrap('Какой хороший денёк, сейчас постараюсь и '+nbGoal(tB),15);
-  el.innerHTML=`<svg preserveAspectRatio="xMidYMid meet" viewBox="0 0 ${G.w} ${G.h}">`+
-    G.S.map(d=>`<path class="nbseg" d="${d}"/>`).join('')+
-    G.C.map((c,i)=>`<g class="nbcw">${nbMan('nbc',CF0[i],i+1,nR?(NBFEM.test(rel[i].w)?'f':'m'):['f','m','f'][i],nR&&/^(сын|дочь)$/.test(rel[i].w))}${nR?`<text class="nbl" y="26">${rel[i].w}</text>`:''}</g>`).join('')+`<g class="nbmw">${nbMan('nbm','😀',0,'n')}<text class="nbn" y="18">${String(p.name||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</text></g>`+
-    nbBubble('nbq1',G.c1,say1)+nbBubble('nbq2',G.c2,['Так будет','спокойнее'])+nbBubble('nbq3',[0,0,128,72],['Не тут-то','было!'],true)+
-    rel.map((r,i)=>r.s?nbBubble('nbr nbr'+i,RB[i],nbCut(r.s,16,3)):'').join('')+(trg?nbBubble('nbg',NG,trg):'')+
-    `</svg><div class="nbbox nbB"></div><div class="nbbox nbA"></div>`;
-  const svg=el.querySelector('svg'),lB=el.querySelector('.nbB'),lA=el.querySelector('.nbA');lB.textContent='т. Б: '+tB;lA.textContent='т. А: '+tA;
-  // плашки: на широкой — по геометрии справа; на узкой — сверху и снизу во всю ширину, сцена между ними
-  const place=()=>{const W=el.clientWidth;el.classList.toggle('nbtb',narrow);
-    if(narrow)return;const H=el.clientHeight,k=Math.min(W/G.w,H/G.h),ox=(W-G.w*k)/2,oy=(H-G.h*k)/2;
-    [[lB,G.BB,0],[lA,G.BA,1]].forEach(([l,[x,y,w,h],bot])=>{l.style.left=(ox+x*k)+'px';l.style.width=(w*k)+'px';l.style.minHeight=(h*k)+'px';
-      l.style.top=(bot?oy+(y+h)*k-l.offsetHeight:oy+y*k)+'px'})};
-  const ro=new ResizeObserver(place);ro.observe(el);place();
+  const el=document.createElement('div');el.className='nbs';el.setAttribute('aria-hidden','true');A.append(el);const G=NBG;
+  const fem=p.g==='f',adj=nbAdj(f[2]),relA=nbRel(f[1]),who=nbWho(f[2])||(relA[0]||{}).w||'',sayA=(relA.find(r=>r.w===who)||{}).s||'';
+  const dream=adj.length?'Так хочется быть '+(adj.length>1?nbIns(adj[0],fem)+' и '+nbIns(adj[adj.length-1],fem):nbIns(adj[0],fem)):'Так хочется в точку Б';
+  const bPeople=adj.length?nbWrap(adj.map(nbPl).join(' '),22):nbWrap((f[2]&&!/^уточн/i.test(f[2])?soft(f[2]).replace(/\s*\(.*$/,''):'').trim(),22);
+  const tA=f[1]&&!/^уточн/i.test(f[1])?soft(f[1]).replace(/\s*\(.*$/,'').trim():'';
+  const hx=G.P[0],[mx,my]=G.M;
+  el.innerHTML=`<svg preserveAspectRatio="xMidYMid meet" viewBox="0 0 ${G.w} ${G.h}">`+G.S.map(d=>`<path class="nbseg" d="${d}"/>`).join('')+
+    // т. Б: классные люди, подпись, «точка Б», «реальность»
+    `<g class="nbpt">`+['😎','🤩','😁','🥳'].map((e,i)=>`<g transform="translate(${420+i*40} 58) scale(.62)">${nbMan('',e,i+1)}</g>`).join('')+
+      bPeople.slice(0,2).map((l,i)=>`<text class="nbsm" x="480" y="${78+i*18}">${nbEsc(l)}</text>`).join('')+
+      `<text class="nbbig" x="480" y="${bPeople.length>1?134:118}">точка Б</text><text class="nbsub" x="480" y="${bPeople.length>1?158:142}">реальность</text></g>`+
+    // т. А
+    `<g class="nbpt"><text class="nbbig" x="490" y="412">точка А</text>`+nbWrap(tA,22).slice(0,2).map((l,i)=>`<text class="nbsub" x="490" y="${440+i*24}">${nbEsc(l)}</text>`).join('')+`</g>`+
+    `<g class="nbrw" transform="translate(${mx} ${my}) scale(${G.K})">${nbMan('nbr','🙂',2,who?(NBFEM.test(who)?'f':'m'):'n')}</g>`+
+    `<g class="nbmw">${nbMan('nbm','🙂',0,'n')}<text class="nbn" y="16">${nbEsc(p.name||'')}</text></g>`+
+    nbBubble('nbq1',[195,158,250,72],nbWrap(dream,24),[hx+12,G.P[1]-112])+
+    nbBubble('nbq3',[140,96,190,58],['Не тут-то было!'],[mx-10,my-112])+
+    nbBubble('nbq2',[536,214,124,58],['Здесь','спокойнее'],[G.A[0]+22,G.A[1]-104])+
+    (sayA?nbBubble('nbq4',[215,470,260,78],nbWrap('Здесь '+sayA,22).slice(0,3),[mx-4,my+6]):'')+`</svg>`;
   const segs=[...el.querySelectorAll('.nbseg')],lens=segs.map(s=>s.getTotalLength()),mw=el.querySelector('.nbmw'),face=mw.querySelector('.nbe');
-  const cws=[...el.querySelectorAll('.nbcw')],q1=el.querySelector('.nbq1'),q2=el.querySelector('.nbq2'),q3=el.querySelector('.nbq3');
-  nbTail(q1,G.c1,[G.P[0]+6,G.P[1]-80]);nbTail(q2,G.c2,[G.A[0]+4,G.A[1]-80]);
-  const gc=G.C.reduce((a,c)=>[a[0]+c[0]/G.C.length,a[1]+c[1]/G.C.length],[0,0]);
-  const rbs=rel.map((r,i)=>{const g=el.querySelector('.nbr'+i);if(g)nbTail(g,RB[i],[G.C[i][0]-8,G.C[i][1]-34]);return g}),qg=el.querySelector('.nbg');
-  if(qg){const [x,y]=G.C[symI],k=NBX*.5;nbTail(qg,NG,[gc[0]+(x-gc[0])*NBX+12,gc[1]+(y-gc[1])*NBX-47*k])}
-  const crowd=s=>cws.forEach((g,i)=>{const [x,y]=G.C[i],px=gc[0]+(x-gc[0])*s,py=gc[1]+(y-gc[1])*s;g.setAttribute('transform',`translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${(.5*s).toFixed(3)})`)});
-  const at=(i,x)=>{const q=segs[i].getPointAtLength(x*lens[i]);mw.setAttribute('transform',`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})`)};
-  const show=(i)=>segs.forEach((s,j)=>s.classList.toggle('on',j===i));
+  const rw=el.querySelector('.nbr'),rface=rw.querySelector('.nbhd .nbe'),q=n=>el.querySelector('.nbq'+n);
+  // нет близкого в скобках — в центре сразу зуб
+  if(!who)rw.classList.add('tooth-on');
+  const at=(i,x,s=1)=>{const r=segs[i].getPointAtLength(x*lens[i]);mw.setAttribute('transform',`translate(${r.x.toFixed(1)} ${r.y.toFixed(1)}) scale(${(s*G.K).toFixed(3)})`)};
   const mood=m=>{if(NB.m!==m){NB.m=m;face.textContent=m}};
-  NB={el,p:p.name,raf:0,ro,m:'',k:0,q:0,sym:-1};
-  const reset=()=>{cws.forEach((g,i)=>{g.querySelector('.nbe').textContent=CF0[i];g.querySelector('.nbc').removeAttribute('transform')});q3.classList.remove('on');NB.sym=-1};
-  // симптом из карточки: лицо кружится, человечка трясёт и переворачивает (детерминированно по времени — для кадров ?nbt)
-  const flip=now=>{if(!nR||NB.sym<0)return;const d=now-NB.symT,g=cws[NB.sym].querySelector('.nbc');if(d>2600){g.removeAttribute('transform');return}
-    const a=d<1800?720*eio(Math.min(1,d/1800)):0,sx=Math.sin(d/28)*6*(d<2600?1:0);g.setAttribute('transform',`translate(${sx.toFixed(1)} 0) rotate(${a.toFixed(1)} 0 -30)`)};
-  crowd(1);at(0,0);mood('😀');q1.classList.add('on');show(0);
+  const on=(n,v)=>{const g=q(n);if(g)g.classList.toggle('on',!!v)};
+  NB={el,p:p.name,raf:0,m:'',symT:-1,q:0};
+  at(0,0);mood('🙂');on(1,1);
   if(RM)return;
-  const QS=['1','2','4','3'],eio=x=>x<.5?2*x*x:1-(-2*x+2)**2/2,sm=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
-  const symptom=now=>{const i=nR?symI:NB.k++%cws.length,g=cws[i];NB.sym=i;NB.symT=now;g.querySelector('.nbe').textContent=nR?'😵‍💫':'😱';
-    const [x,y]=G.C[i],px=gc[0]+(x-gc[0])*NBX,hy=gc[1]+(y-gc[1])*NBX-47*.5*NBX,bx=Math.min(G.w-68,Math.max(68,px+(i?92:-92))),box=[bx,hy-34,128,72];
-    q3.setAttribute('transform',`translate(${box[0]} ${box[1]})`);nbTail(q3,[0,0,128,72],[px-box[0]+(i?14:-14),hy-box[1]]);if(!nR)q3.classList.add('on');
-    // мигает зуб новичка; зуб «все» — по очереди четверти формулы
-    if(/^[1-4][1-8]$/.test(tooth||''))flashTooth(tooth);else{const qd=QS[NB.q++%4];document.querySelectorAll('.tooth').forEach(t=>{if(t.dataset.f[0]===qd)flashTooth(t.dataset.f)})}};
-  const PH=[['wake',2600],['up',nR&&trg?4200:2800],['turn',500],['down',2200],['a',nR?5200:2800],['back',5200]];
-  const relA=x=>{rbs.forEach((g,i)=>{const on=x>.3+.18*i&&x<.97;if(g)g.classList.toggle('on',on);cws[i].querySelector('.nbe').textContent=on?'😊':CF0[i]})};let ph=0,t0=performance.now();
+  const QS=['1','2','4','3'],eio=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
+  const toothHead=v=>{if(who)rw.classList.toggle('tooth-on',v)};
+  const flash=()=>{if(/^[1-4][1-8]$/.test(tooth||''))flashTooth(tooth);else{const qd=QS[NB.q++%4];document.querySelectorAll('.tooth').forEach(t=>{if(t.dataset.f[0]===qd)flashTooth(t.dataset.f)})}};
+  // голова близкого: обычная ↔ зуб; при «Не тут-то было!» — зуб, его трясёт
+  const shake=now=>{const d=NB.symT>=0?now-NB.symT:-1,g=rw;/* rw — внутри масштабированной группы */if(d<0||d>1600){g.removeAttribute('transform');return}
+    g.setAttribute('transform',`translate(${(Math.sin(d/30)*4).toFixed(1)} 0) rotate(${(Math.sin(d/60)*8).toFixed(1)} 0 -20)`)};
+  const PH=[['wake',3000],['up',3200],['down',2600],['a',3600],['back',5400]];let ph=0,t0=performance.now();
   const tick=now=>{const [n,dur]=PH[ph],x=Math.min(1,(now-t0)/dur);
-    if(n==='wake'){at(0,0);mood('😀');q1.classList.toggle('on',x>.05);show(x>.35?0:-1);crowd(1)}
-    else if(n==='up'){q1.classList.remove('on');show(0);at(0,eio(x));crowd(1+(NBX-1)*eio(sm(x,.45,1)));if(qg)qg.classList.toggle('on',x>.12&&x<.78);if(x>=.8&&NB.sym<0)symptom(now);mood(x<.9?'😀':'😟')}
-    else if(n==='turn'){at(0,1);show(1);mood('😟');crowd(NBX)}
-    else if(n==='down'){show(1);at(1,eio(x));mood('😟');if(x>.45)q3.classList.remove('on');crowd(NBX-(NBX-1)*eio(sm(x,.5,1)));if(x>.7&&NB.sym>=0)reset()}
-    else if(n==='a'){show(-1);at(1,1);mood('😟');crowd(1);q2.classList.toggle('on',x>.1);if(nR)relA(x)}
-    else{q2.classList.remove('on');if(nR)relA(0);show(2);at(2,eio(x));mood(x<.85?'😕':'🙂')}
-    flip(now);if(x>=1){ph=(ph+1)%PH.length;t0=now}};
+    if(n==='wake'){at(0,0);mood('🙂');on(1,x>.05&&x<.95);on(2,0);on(3,0);on(4,0);toothHead(false);rface.textContent='🙂'}
+    else if(n==='up'){on(1,0);at(0,eio(x));mood(x<.85?'😀':'😟');if(x>=.82&&NB.symT<0){NB.symT=now;toothHead(true);flash()}on(3,x>=.82)}
+    else if(n==='down'){at(1,eio(x));mood('😟');on(3,x<.45);if(x>.55){toothHead(false);rface.textContent='😊'}}
+    else if(n==='a'){at(1,1);mood('😌');on(2,x>.05);on(4,x>.35)}
+    else{on(2,0);on(4,0);rface.textContent='🙂';NB.symT=-1;const s=1-.28*Math.sin(Math.PI*x);at(2,eio(x),s);mood(x<.85?'😇':'🙂')}
+    shake(now);if(x>=1){ph=(ph+1)%PH.length;t0=now}};
   // ?nbt=мс — неподвижный кадр через столько-то мс от начала цикла (для скриншотов)
   if(NBTQ!=null){el.classList.add('nbstill');const s0=t0;for(let t=0;t<=+NBTQ;t+=40)tick(s0+t);
     const dt=NB.symT>=0?s0+ +NBTQ-NB.symT:-1,red=dt>=0&&dt<2000&&Math.floor(dt/500)%2===0;document.body.classList.add('nbstillf');
