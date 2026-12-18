@@ -88,7 +88,7 @@ body[data-v="1"] .hd,body[data-v="2"] .hd{fill:var(--bg);stroke:var(--c);stroke-
 .p:hover .nm,.p.hi .nm,.p:focus-visible .nm{display:block}
 .p.hi svg{filter:drop-shadow(0 0 5px var(--acc)) drop-shadow(0 0 2px var(--acc))}
 .p.old{opacity:var(--op,.3);filter:grayscale(1);pointer-events:none}
-.p.dim{opacity:.13}
+.p.dim{opacity:0;pointer-events:none} /* выбран зуб — остальные уходят с площадки */
 .b{display:none;position:absolute;left:50%;bottom:calc(84px*var(--s,1) + 12px);transform:translateX(-24px);width:max-content;max-width:200px;padding:7px 11px;background:var(--bub);color:var(--bubi);border:2px solid var(--bubl);border-radius:16px;font-size:14px;line-height:1.25;z-index:2}
 .b::after{content:"";position:absolute;left:14px;bottom:-8px;width:12px;height:12px;background:var(--bub);border-right:2px solid var(--bubl);border-bottom:2px solid var(--bubl);transform:rotate(45deg)}
 .r .b{transform:translateX(calc(-100% + 24px))}.b{translate:var(--bx,0px) 0}.b::after{translate:calc(-1*var(--bx,0px)) 0} /* --bx: бабл сдвинут внутрь площадки, хвостик остаётся над головой */.r .b::after{left:auto;right:14px}
@@ -383,7 +383,7 @@ body.focus .allw{display:none}
   <p class="info" id="info" aria-live="polite"></p>
   <div class="stage">
     <div class="tw" id="tw"><button class="tzoom" id="tzoom" type="button" aria-pressed="false">⤢ крупнее</button><svg class="teeth" id="teeth" role="group" aria-label="Зубная формула, 32 зуба"></svg><svg class="teeth teethM" id="teethM" role="group" aria-label="Зубная формула, 32 зуба"></svg></div>
-    <div class="allw"><button id="all" class="allb" type="button" hidden>показать всех</button></div>
+    <div class="allw"><button id="all" class="allb" type="button" hidden>← обратно</button></div>
     <div class="tsum" id="tsum" aria-live="polite" hidden></div>
     <section class="pl" id="pl" hidden aria-live="polite"><div class="plh"><button class="back" type="button">← все участники</button></div><div class="cardx"></div><div class="pltabs" role="tablist" aria-label="Что смотреть"><button type="button" role="tab" data-t="life"></button><button type="button" role="tab" data-t="atk"></button></div><h3 hidden></h3><p class="empty"></p><ol></ol><button class="more" type="button" hidden></button></section>
     <div class="arena" id="arena"><div class="card" id="card" hidden></div></div>
@@ -537,7 +537,7 @@ const nearTrig=(x,y,p)=>TRIG().some(s=>s.look!==p&&!s.el.classList.contains('att
 const ATKR=()=>P.filter(o=>o.el.classList.contains('attacker'));
 const fearPx=(x,y,p)=>{let m=1e9;for(const s of ATKR())if(s.look!==p)m=Math.min(m,Math.hypot((s.x-x)*AW,(s.y-y)*AH),segPx(x,y,s));return m};
 const candidate=p=>{
-  let x=.04+Math.random()*.92,y=sel?(p.hi?.72+Math.random()*.26:.22+Math.random()*.3):.25+Math.random()*.72;
+  let x=.04+Math.random()*.92,y=.25+Math.random()*.72;
   if(zone){ // остаёмся со своей стороны зоны, чтобы не идти сквозь неё
     const roomL=zone.l-.04,roomR=.96-zone.r,leftSide=p.x<(zone.l+zone.r)/2;
     if(leftSide&&roomL>.06||!leftSide&&roomR<=.06&&roomL>.06)x=.04+Math.random()*roomL;
@@ -618,7 +618,7 @@ const play=(lines,start,mode)=>{let t=start;
   return t};
 /* толпа изредка отзывается: не больше двух реплик за сценку, и только в паузе между репликами */
 const cheerAt=(crowd,times)=>{const R=DATA.react||[];if(!R.length)return;
-  times.forEach(t=>setTimeout(()=>{const w=crowd.filter(p=>!p.lock&&!p.el.classList.contains('talk')&&!zoneHit(p)&&(!sel||p.hi));if(w.length)say(rnd(w),rnd(R),3000,'react')},t))};
+  times.forEach(t=>setTimeout(()=>{const w=crowd.filter(p=>!p.lock&&!p.el.classList.contains('talk')&&!zoneHit(p)&&(!sel||p.hi));if(w.length&&!sel)say(rnd(w),rnd(R),3000,'react')},t))};
 const spot=()=>({cx:.3+Math.random()*.4,cy:.42+Math.random()*.12});
 
 const fightScene=done=>{const f=rnd(DATA.fights);
@@ -1671,7 +1671,7 @@ const topicOk=(x,y,o)=>!(zone&&x>zone.l&&x<zone.r&&y<zone.b)&&!nearTrig(x,y,o);
    сбоку и чуть впереди, с той стороны, куда облачко не раскрывается, чтобы оно его не заслоняло */
 const topicTick=()=>{setTimeout(topicTick,6000+Math.random()*5000);
   // по одной и не во время стычек и атак (на площадке триггер); с перепиской — можно
-  if(topicOn||!TOPICS.length||focus||document.hidden||TRIG().length)return;
+  if(topicOn||!TOPICS.length||focus||sel||document.hidden||TRIG().length)return;
   const busy=scene||!!zone||AVOID.length>0; // идёт переписка: тема — только вдали, сзади и в стороне от неё
   const far=o=>!busy||o.y<.4&&!(zone&&o.x>zone.l-.08&&o.x<zone.r+.08);
   const T=TOPICS[topicN%TOPICS.length],pool=act.filter(o=>topicFree(o)&&far(o)&&(T.who?o.name===T.who:!T.g||o.g==T.g));
@@ -1740,10 +1740,10 @@ const topicTick=()=>{setTimeout(topicTick,6000+Math.random()*5000);
           if(o.tx!=null){const fx=o.tx*AW+ar.left,fy=ar.top+104+o.ty*(AH-118);if(fx>br.left-30&&fx<br.right+30&&fy-90<br.bottom+20&&fy>br.top){o.next=0;target(o);break}}}});
       // сценка или триггер пришли сюда — расходимся раньше
       const hitDlg=()=>{const a=A.getBoundingClientRect();return grp.some(o=>{if(!o.el.classList.contains('talk'))return false;const b=o.b.getBoundingClientRect();return AVOID.some(r=>b.left-a.left<r.r&&r.l<b.right-a.left&&b.top-a.top<r.b&&r.t<b.bottom-a.top)})}; // облачко попало на переписку
-      if(left<=0||focus||sel&&!p.hi||TRIG().length||hitDlg()||!busy&&(scene||zone||AVOID.length)||grp.some(o=>zoneHit(o)||nearTrig(o.x,o.y,o))){
+      if(left<=0||focus||sel||TRIG().length||hitDlg()||!busy&&(scene||zone||AVOID.length)||grp.some(o=>zoneHit(o)||nearTrig(o.x,o.y,o))){
         if(left>0)grp.forEach(q=>{if(!q.el.classList.contains('talk'))return;q.el.classList.add('fadeT');clearTimeout(q.st);q.st=setTimeout(()=>q.el.classList.remove('talk','think','fadeT','far'),900)});end()}},400)};
 setTimeout(topicTick,5000);
-const director=()=>{if(scene||focus||topicHold)return kick(2000); // на странице человека сцены идут только из его плейлиста
+const director=()=>{if(sel)return;if(scene||focus||topicHold)return kick(2000); // на странице человека сцены идут только из его плейлиста
   const list=(DATA.comm||[]).filter(c=>isStory(c)&&P[c[0]]&&!P[c[0]].old&&!P[c[0]].lock&&(!sel||P[c[0]].hi));
   const talk=TALK.filter(t=>{const L=talkLines(t);return L.length&&L.every(l=>l.p&&!l.p.lock)&&(!sel||L.some(l=>l.p.hi))});
   const atk=ATK.filter(a=>{const p=byNick(a.who);return p&&!p.lock&&(!sel||p.hi)});
@@ -1788,10 +1788,10 @@ const toothSum=a=>{const B=$('#tsum');B.hidden=!sel;B.textContent='';if(!sel)ret
   B.append(el('div','tkt',el('div','',el('p','h',`Войди в историю зуба\u00a0${sel}`),el('p','','Беспокоит этот зуб? Приходи на диагностику, а потом в работу.'),go),st))};
 const pick=f=>{sel=sel===f?null:f;if(sel)stat.ev('зуб/'+sel);
   document.querySelectorAll('.tooth').forEach(g=>{g.classList.toggle('sel',g.dataset.f===sel);g.setAttribute('aria-pressed',g.dataset.f===sel)});
-  P.forEach(p=>{p.hi=!!sel&&!p.old&&p.teeth.includes(sel);p.el.classList.toggle('hi',p.hi);p.el.classList.toggle('dim',!!sel&&!p.hi&&!p.bot);if(!p.lock){p.next=0;target(p)}});$('#all').hidden=!sel;info();
-  // идёт чужая сценка — обрываем, чтобы сразу было видно людей с этого зуба; свою доигрываем
-  if(sel&&!focus&&curScene&&!curScene.p.hi&&!P.some(o=>o.hi&&o.el.classList.contains('cast'))){curScene.stop();scene=false;stat.now('');
-    P.forEach(o=>{if(!o.hi)o.el.classList.remove('cast','rxon','talk')});kick(2500)}};
+  P.forEach(p=>{p.hi=!!sel&&!p.old&&p.teeth.includes(sel);p.el.classList.toggle('hi',p.hi);p.el.classList.toggle('dim',!!sel&&!p.hi);if(!p.lock){p.next=0;target(p)}});$('#all').hidden=!sel;info();
+  // выбран зуб — все сценки обрываются, на площадке только люди этого зуба; «← обратно» (или снова зуб) — все возвращаются, сценки заново
+  if(focus)return;if(sel){if(curScene)curScene.stop();scene=false;stat.now('');clearTimeout(dirT);
+    P.forEach(o=>{o.el.classList.remove('cast','rxon','talk','named','speaking');if(!o.lock){o.next=0;target(o)}})}else kick(1500)};
 $('#tzoom').addEventListener('click',e=>{const on=$('#tw').classList.toggle('tbig');e.currentTarget.textContent=on?'⤡ мельче':'⤢ крупнее';if(on)$('#tw').scrollLeft=($('#tw').scrollWidth-$('#tw').clientWidth)/2;e.currentTarget.setAttribute('aria-pressed',on)});
 /* на странице человека зуб выбирает сцены из его жизни; иначе собирает всех, кто с ним работает */
 const toothTap=f=>{if(!focus)return pick(f);if(!teethOf(focus).includes(f))return;fT=fT===f?null:f;plOpen=false;markTeeth();plRender();cmpnSync()};
