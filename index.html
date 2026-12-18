@@ -2139,7 +2139,7 @@ function build(sv,Y,heads){const o={Y};
     o.TH=THINK.map(t=>thought(tx,ty,GN(t),tw,TO));// ответ пятёрке — уже вслух: крупный красный бабл с ножкой к голове
     o.OBL=spk(OBLT,1,-135,tw+50,{fs:14,fw:500,sw:2.4,pad:26});
     // пятёрка сверху: «эй, ты что, обиделась?» и «ок» — из-под среднего, ножка вверх к нему
-    { const [cx,cy]=Y.crowd(2),ft=cy+46,cb=t=>Y.side?bub(cx+40,ft+30,GN(t),'#333',[cx,ft],200,{tb:cx}):bub(0,ft+30,GN(t),'#333',[cx,ft],200,{lx:cx-14,tb:cx});o.QUE=cb(QUE);o.OKB=cb(OKT) }
+    { const [cx,cy]=Y.crowd(2),ft=cy+46,cb=(t,sh)=>Y.side&&!sh?bub(cx+40,ft+30,GN(t),'#333',[cx,ft],200,{tb:cx}):bub(0,ft+30,GN(t),'#333',[cx,ft],200,{lx:cx-14,tb:cx});o.QUE=cb(QUE);o.OKB=cb(OKT,1) /* короткое «ок» — под самой головой, иначе ножка висит мимо бабла */ }
     // «ба-бах» — слева от её «обломись»; сама молния идёт поверх страницы к зубам формулы (boltTo)
     { const r=o.OBL.querySelector('rect'),rx=+r.getAttribute('x'),ry=+r.getAttribute('y');o.BAH=el(o.sayR,'text',{x:rx-(Y.side?76:50),y:ry+30,'text-anchor':'middle','font-size':Y.side?30:20,'font-weight':900,fill:'#ffd21f',stroke:'#2a2a35','stroke-width':1.4,opacity:0,class:'bah'});o.BAH.textContent='БА-БАХ!' }
     // у т.Б: «всем привет…» — один из пятёрки отвечает
