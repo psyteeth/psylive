@@ -192,7 +192,7 @@ body.newb .tooth.off{opacity:1}
 .nbs .nbbox{position:absolute;box-sizing:border-box;display:grid;place-items:center;padding:10px 14px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:700 20px/1.25 Inter,system-ui,sans-serif;text-align:center}
 .nbs.nbtb .nbbox{left:auto!important;right:8px;width:min(46%,190px)!important;min-height:84px!important;font-size:15px}.nbs.nbtb .nbB{top:8px!important}.nbs.nbtb .nbA{top:auto!important;bottom:8px}
 .nbs .nbseg{fill:none;stroke:none}
-.nbs .nbd{fill:none;stroke:#1d1d1d;stroke-width:4;stroke-linecap:round}.nbs .nbe{font-size:36px;text-anchor:middle;dominant-baseline:central}
+.nbs .nbd{fill:none;stroke:#1d1d1d;stroke-width:4;stroke-linecap:round}.nbs .nbe{font-size:36px;text-anchor:middle;dominant-baseline:central}.nbs .nbl{font:600 26px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central}
 .nbs .nbbub{opacity:0;transition:opacity .35s}.nbs .nbbub.on{opacity:1}.nbs .nbbub path{fill:#fff;stroke:#1d1d1d;stroke-width:2;stroke-linejoin:round}
 .nbs .nbbub text{font:500 14px Inter,system-ui,sans-serif;fill:#1d1d1d;text-anchor:middle;dominant-baseline:central}
 @media(prefers-reduced-motion:reduce){.nbs .nbseg,.nbs .nbbub{transition:none}}.nbs.nbstill .nbseg,.nbs.nbstill .nbbub{transition:none}
@@ -1216,15 +1216,36 @@ const nbMan=(cls,face)=>`<g class="${cls}"><path class="nbd" d="M0 -44V0M-12 -22
 // «буду свободной»: прилагательное из т. Б в творительный падеж; иначе — «дойду до точки Б»
 const nbGoal=b=>{const w=b.trim();if(!/^[а-яё-]+$/i.test(w))return 'дойду до точки Б';
   const r=[[/ая$/,'ой'],[/яя$/,'ей'],[/ый$/,'ым'],[/ой$/,'ым'],[/ий$/,'им']].find(([re])=>re.test(w));return r?'буду '+w.replace(r[0],r[1]):'дойду до точки Б'};
+// близкие из скобок карточки: т. А «жалкий (папа - молодец, мама - чувствует себя нужной и важной)» → кто и что говорит у т. А;
+// т. Б «успешный (маму переворачивает)» → кто симптомит у т. Б. Триггер (если заполнен) — что этот близкий твердит по дороге к т. Б.
+const NBREL={мама:'мама',маму:'мама',мамы:'мама',папа:'папа',папу:'папа',папы:'папа',отец:'папа',отца:'папа',мать:'мама',бабушка:'бабушка',бабушку:'бабушка',
+  дедушка:'дедушка',дедушку:'дедушка',муж:'муж',мужа:'муж',жена:'жена',жену:'жена',сестра:'сестра',сестру:'сестра',брат:'брат',брата:'брат',
+  сын:'сын',сына:'сын',дочь:'дочь',дочка:'дочь',дочку:'дочь',начальник:'начальник',начальника:'начальник',подруга:'подруга',подругу:'подруга',друг:'друг',друга:'друг',
+  партнёр:'партнёр',партнёра:'партнёр',партнер:'партнёр',партнера:'партнёр',свекровь:'свекровь',тёща:'тёща',тёщу:'тёща'};
+const nbParen=x=>((x||'').match(/\(([^)]*)\)/)||[])[1]||'';
+// «чувствует себя нужной» → «Я чувствую себя нужной»; «молодец» → «Молодец!»
+const nbFirst=s=>{const w=s.split(' '),v=w[0].toLowerCase();
+  const r=[[/ается$/,'аюсь'],[/уется$/,'уюсь'],[/ется$/,'юсь'],[/ится$/,'юсь'],[/ует$/,'ую'],[/ает$/,'аю'],[/яет$/,'яю'],[/ит$/,'ю'],[/ет$/,'ю']].find(([re])=>re.test(v));
+  if(r){w[0]=v.replace(r[0],r[1]);return 'Я '+w.join(' ')}return s.charAt(0).toUpperCase()+s.slice(1)+(/[.!?…]$/.test(s)?'':'!')};
+const nbRel=x=>nbParen(x).split(/[,;]\s*(?=[а-яё]+\s*[-–—:])/i).map(s=>{const m=s.match(/^\s*([а-яё]+)\s*[-–—:]\s*(.+?)\s*$/i),w=m&&NBREL[m[1].toLowerCase()];
+  return w?{w,s:nbFirst(m[2])}:null}).filter(Boolean);
+const nbWho=x=>{const w=nbParen(x).split(/[\s,;:–—-]+/).map(z=>NBREL[z.toLowerCase()]).find(Boolean);return w||''};
+const nbCut=(t,n,k)=>{const L=nbWrap(t,n);return L.length>k?L.slice(0,k-1).concat([L[k-1].replace(/[,.;:]?$/,'…')]):L};
 const newbScene=(p,f)=>{if(NB&&NB.p===p.name)return;newbStop();document.body.classList.add('newb');
   const el=document.createElement('div');el.className='nbs';el.setAttribute('aria-hidden','true');A.append(el);
   const narrow=A.clientWidth<600,G=NBG(narrow),short=x=>x&&!/^уточн/i.test(x)?soft(x).replace(/\s*\(.*$/,'').trim():'—';
-  const tB=short(f[2]),tA=short(f[1]),CF0=['😎','😒','🙂'];
+  const tB=short(f[2]),tA=short(f[1]);
+  const rel=nbRel(f[1]),symW=nbWho(f[2]);if(symW&&!rel.some(r=>r.w===symW))rel.push({w:symW,s:''});rel.splice(3);
+  const nR=rel.length,CF0=nR?rel.map(()=>'🙂'):['😎','😒','🙂'],symI=nR?Math.max(0,rel.findIndex(r=>r.w===symW)):-1;
+  if(nR)G.C=nR===1?[G.C[1]]:nR===2?[G.C[0],G.C[2]]:G.C;
+  const trg=nR&&f[0]&&!/^уточн/i.test(f[0])?nbCut(soft(f[0]).replace(/\s*\(.*$/,'').replace(/^\s*[а-яё]+\s*[:–—-]\s*/i,m=>NBREL[m.replace(/[\s:–—-]/g,'').toLowerCase()]?'':m).trim().replace(/^./,c=>c.toUpperCase()),18,4):null;
+  const RB=(narrow?[[[160,280]],[[100,290],[170,212]],[[90,300],[170,212],[90,140]]]:[[[330,230]],[[225,242],[395,165]],[[170,250],[330,150],[170,170]]])[Math.max(0,nR-1)].map(([x,y])=>[x,y,narrow?150:160,narrow?64:70]),NG=narrow?[300,300,180,92]:[485,262,190,96];
   const say1=nbWrap('Какой хороший денёк, сейчас постараюсь и '+nbGoal(tB),15);
   el.innerHTML=`<svg preserveAspectRatio="xMidYMid meet" viewBox="0 0 ${G.w} ${G.h}">`+
     G.S.map(d=>`<path class="nbseg" d="${d}"/>`).join('')+
-    G.C.map((c,i)=>`<g class="nbcw">${nbMan('nbc',CF0[i])}</g>`).join('')+`<g class="nbmw">${nbMan('nbm','😀')}</g>`+
+    G.C.map((c,i)=>`<g class="nbcw">${nbMan('nbc',CF0[i])}${nR?`<text class="nbl" y="26">${rel[i].w}</text>`:''}</g>`).join('')+`<g class="nbmw">${nbMan('nbm','😀')}</g>`+
     nbBubble('nbq1',G.c1,say1)+nbBubble('nbq2',G.c2,['Так будет','спокойнее'])+nbBubble('nbq3',[0,0,128,72],['Не тут-то','было!'],true)+
+    rel.map((r,i)=>r.s?nbBubble('nbr nbr'+i,RB[i],nbCut(r.s,16,3)):'').join('')+(trg?nbBubble('nbg',NG,trg):'')+
     `</svg><div class="nbbox nbB"></div><div class="nbbox nbA"></div>`;
   const svg=el.querySelector('svg'),lB=el.querySelector('.nbB'),lA=el.querySelector('.nbA');lB.textContent='т. Б: '+tB;lA.textContent='т. А: '+tA;
   // плашки: на широкой — по геометрии справа; на узкой — сверху и снизу во всю ширину, сцена между ними
@@ -1237,28 +1258,34 @@ const newbScene=(p,f)=>{if(NB&&NB.p===p.name)return;newbStop();document.body.cla
   const cws=[...el.querySelectorAll('.nbcw')],q1=el.querySelector('.nbq1'),q2=el.querySelector('.nbq2'),q3=el.querySelector('.nbq3');
   nbTail(q1,G.c1,[G.P[0]+6,G.P[1]-80]);nbTail(q2,G.c2,[G.A[0]+4,G.A[1]-80]);
   const gc=G.C.reduce((a,c)=>[a[0]+c[0]/G.C.length,a[1]+c[1]/G.C.length],[0,0]);
+  const rbs=rel.map((r,i)=>{const g=el.querySelector('.nbr'+i);if(g)nbTail(g,RB[i],[G.C[i][0]-8,G.C[i][1]-34]);return g}),qg=el.querySelector('.nbg');
+  if(qg){const [x,y]=G.C[symI],k=NBX*.5;nbTail(qg,NG,[gc[0]+(x-gc[0])*NBX+12,gc[1]+(y-gc[1])*NBX-62*k])}
   const crowd=s=>cws.forEach((g,i)=>{const [x,y]=G.C[i],px=gc[0]+(x-gc[0])*s,py=gc[1]+(y-gc[1])*s;g.setAttribute('transform',`translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${(.5*s).toFixed(3)})`)});
   const at=(i,x)=>{const q=segs[i].getPointAtLength(x*lens[i]);mw.setAttribute('transform',`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})`)};
   const show=(i)=>segs.forEach((s,j)=>s.classList.toggle('on',j===i));
   const mood=m=>{if(NB.m!==m){NB.m=m;face.textContent=m}};
   NB={el,p:p.name,raf:0,ro,m:'',k:0,q:0,sym:-1};
-  const reset=()=>{cws.forEach((g,i)=>g.querySelector('.nbe').textContent=CF0[i]);q3.classList.remove('on');NB.sym=-1};
+  const reset=()=>{cws.forEach((g,i)=>{g.querySelector('.nbe').textContent=CF0[i];g.querySelector('.nbc').removeAttribute('transform')});q3.classList.remove('on');NB.sym=-1};
+  // симптом из карточки: лицо кружится, человечка трясёт и переворачивает (детерминированно по времени — для кадров ?nbt)
+  const flip=now=>{if(!nR||NB.sym<0)return;const d=now-NB.symT,g=cws[NB.sym].querySelector('.nbc');if(d>2600){g.removeAttribute('transform');return}
+    const a=d<1800?720*eio(Math.min(1,d/1800)):0,sx=Math.sin(d/28)*6*(d<2600?1:0);g.setAttribute('transform',`translate(${sx.toFixed(1)} 0) rotate(${a.toFixed(1)} 0 -30)`)};
   crowd(1);at(0,0);mood('😀');q1.classList.add('on');show(0);
   if(RM)return;
   const QS=['1','2','4','3'],eio=x=>x<.5?2*x*x:1-(-2*x+2)**2/2,sm=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
-  const symptom=now=>{const i=NB.k++%cws.length,g=cws[i];NB.sym=i;NB.symT=now;g.querySelector('.nbe').textContent='😱';
+  const symptom=now=>{const i=nR?symI:NB.k++%cws.length,g=cws[i];NB.sym=i;NB.symT=now;g.querySelector('.nbe').textContent=nR?'😵‍💫':'😱';
     const [x,y]=G.C[i],px=gc[0]+(x-gc[0])*NBX,hy=gc[1]+(y-gc[1])*NBX-62*.5*NBX,bx=Math.min(G.w-68,Math.max(68,px+(i?92:-92))),box=[bx,hy-34,128,72];
-    q3.setAttribute('transform',`translate(${box[0]} ${box[1]})`);nbTail(q3,[0,0,128,72],[px-box[0]+(i?14:-14),hy-box[1]]);q3.classList.add('on');
+    q3.setAttribute('transform',`translate(${box[0]} ${box[1]})`);nbTail(q3,[0,0,128,72],[px-box[0]+(i?14:-14),hy-box[1]]);if(!nR)q3.classList.add('on');
     const qd=QS[NB.q++%4];document.querySelectorAll('.tooth').forEach(t=>{if(t.dataset.f[0]===qd)flashTooth(t.dataset.f)})};
-  const PH=[['wake',2600],['up',2800],['turn',500],['down',2200],['a',2800],['back',5200]];let ph=0,t0=performance.now();
+  const PH=[['wake',2600],['up',nR&&trg?4200:2800],['turn',500],['down',2200],['a',nR?5200:2800],['back',5200]];
+  const relA=x=>{rbs.forEach((g,i)=>{const on=x>.3+.18*i&&x<.97;if(g)g.classList.toggle('on',on);cws[i].querySelector('.nbe').textContent=on?'😊':CF0[i]})};let ph=0,t0=performance.now();
   const tick=now=>{const [n,dur]=PH[ph],x=Math.min(1,(now-t0)/dur);
     if(n==='wake'){at(0,0);mood('😀');q1.classList.toggle('on',x>.05);show(x>.35?0:-1);crowd(1)}
-    else if(n==='up'){q1.classList.remove('on');show(0);at(0,eio(x));crowd(1+(NBX-1)*eio(sm(x,.45,1)));if(x>=.8&&NB.sym<0)symptom(now);mood(x<.9?'😀':'😟')}
+    else if(n==='up'){q1.classList.remove('on');show(0);at(0,eio(x));crowd(1+(NBX-1)*eio(sm(x,.45,1)));if(qg)qg.classList.toggle('on',x>.12&&x<.78);if(x>=.8&&NB.sym<0)symptom(now);mood(x<.9?'😀':'😟')}
     else if(n==='turn'){at(0,1);show(1);mood('😟');crowd(NBX)}
     else if(n==='down'){show(1);at(1,eio(x));mood('😟');if(x>.45)q3.classList.remove('on');crowd(NBX-(NBX-1)*eio(sm(x,.5,1)));if(x>.7&&NB.sym>=0)reset()}
-    else if(n==='a'){show(-1);at(1,1);mood('😟');crowd(1);q2.classList.toggle('on',x>.1)}
-    else{q2.classList.remove('on');show(2);at(2,eio(x));mood(x<.85?'😕':'🙂')}
-    if(x>=1){ph=(ph+1)%PH.length;t0=now}};
+    else if(n==='a'){show(-1);at(1,1);mood('😟');crowd(1);q2.classList.toggle('on',x>.1);if(nR)relA(x)}
+    else{q2.classList.remove('on');if(nR)relA(0);show(2);at(2,eio(x));mood(x<.85?'😕':'🙂')}
+    flip(now);if(x>=1){ph=(ph+1)%PH.length;t0=now}};
   // ?nbt=мс — неподвижный кадр через столько-то мс от начала цикла (для скриншотов)
   if(NBTQ!=null){el.classList.add('nbstill');const s0=t0;for(let t=0;t<=+NBTQ;t+=40)tick(s0+t);
     const dt=NB.symT>=0?s0+ +NBTQ-NB.symT:-1,red=dt>=0&&dt<2000&&Math.floor(dt/500)%2===0;document.body.classList.add('nbstillf');
