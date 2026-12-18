@@ -419,6 +419,7 @@ body.uwon .uwdot{display:none}body.uwon .cnt{display:none}body.uwon .arena>.p{op
 .dz .st span{font-size:14px;color:#55554f}.dz .st .r{text-align:right}.dz .st b{grid-column:1/-1;text-align:center;font-size:25px;font-weight:800;line-height:1.15}
 .dz h3{margin:16px 0 8px;font-size:17px;font-weight:600;text-align:center}
 .dz .tx p{margin:0 0 10px;font-size:15px;line-height:1.45}.dz .tx h4{margin:14px 0 6px;font-size:15px}.dz .tx .em0{color:#8a8a84;text-align:center}
+.dz .tx .mn{font-weight:700;font-size:16px;text-align:center;margin:0 0 14px}.dz .tx b{font-weight:700}.dz .tx details{margin-top:12px;border-top:1.5px solid #ddd;padding-top:8px}.dz .tx summary{cursor:pointer;font-weight:600;font-size:15px;color:#55554f;margin-bottom:6px}
 </style>
 <button class="uwdot" id="uwdot" type="button" aria-label="Универсальная женщина"></button><button class="uwdot m" id="uwdotm" type="button" aria-label="Универсальный мужчина"></button>
 <script src="portret.js"></script>
@@ -2223,7 +2224,9 @@ const dossier=top=>{if(PQ||!on||!S)return;PQ=true;SND.stop();const p0=performanc
     const [lv,dd]=[g.children[1],g.children[2]];if(lv)lv.setAttribute('opacity',1);if(dd)dd.setAttribute('opacity',0);g.querySelectorAll('circle[r="22"]').forEach(c=>c.setAttribute('fill',SK));[...g.children].slice(3).forEach(c=>c.setAttribute('opacity',0));hd.appendChild(g)});hd=hd.outerHTML}
   const d=(DOS[top?'top':'bottom']||{}),it=Array.isArray(d.items)?d.items:[];
   const gs=s=>esc(String(s).replace(/\{([^|{}]*)\|([^|{}]*)\}/g,(_,m,f)=>V.g==='m'?m:f));  // {герой|героиня} — по сцене
-  const tx=it.length?it.map(q=>typeof q==='string'?`<p>${gs(q)}</p>`:(q.h?`<h4>${gs(q.h)}</h4>`:'')+(q.t?`<p>${gs(q.t)}</p>`:'')).join(''):'<p class="em0">досье пополняется</p>';
+  const md=s=>gs(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'),st=Array.isArray(d.story)?d.story:[];  // главное → история → «подробнее» со списком
+  const ls=it.map(q=>typeof q==='string'?`<p>${md(q)}</p>`:(q.h?`<h4>${md(q.h)}</h4>`:'')+(q.t?`<p>${md(q.t)}</p>`:'')).join('');
+  const tx=(d.main?`<p class="mn">${md(d.main)}</p>`:'')+st.map(q=>`<p>${md(q)}</p>`).join('')+(st.length&&ls?`<details><summary>подробнее</summary>${ls}</details>`:ls)||'<p class="em0">досье пополняется</p>';
   const w=ce('div','dz');w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',(top?'Верхние':'Нижние')+': досье');
   w.innerHTML=`<div class="card"><button class="x" type="button" aria-label="Закрыть">×</button><div class="hd">${hd}</div>
     <div class="st"><span>${ws[1]}</span><span class="r">${ws[2]}</span><b style="color:${col}">${ws[0]}</b><span>${ws[3]}</span><span class="r">${ws[4]}</span></div>
