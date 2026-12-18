@@ -1218,10 +1218,10 @@ const NBSTK=['M0 -40C1 -28 -1 -12 0 0M-9 -25L9 -23M-8 0L9 1','M0 -40C-1 -26 2 -1
   'M0 -40C2 -26 0 -14 -2 0M-8 -26L9 -22M-10 1L6 -1','M0 -40C-1 -28 1 -14 0 0M-9 -23L9 -24M-8 0L9 0'];
 const NBHAIR={f:['M-19 -50C-24 -70 -11 -77 0 -77C11 -77 24 -70 19 -50C21 -40 23 -30 20 -20C16 -24 15 -34 14 -42C10 -38 -10 -38 -14 -42C-15 -34 -16 -24 -20 -20C-23 -30 -21 -40 -19 -50Z','M-17 -61C-12 -74 12 -74 17 -61C9 -67 -2 -66 -17 -61Z'],
   m:['','M-17 -60C-17 -74 17 -74 17 -60C14 -64 11 -66 7 -64C2 -68 -6 -67 -10 -64C-12 -66 -15 -64 -17 -60Z']};
-// дети (герой, сын, дочь) — светлые волосы, взрослые — чёрные
+// герой — круглая голова без волос; сын, дочь — светлые волосы; взрослые — чёрные
 const NBFEM=/^(мама|бабушка|жена|сестра|дочь|подруга|свекровь|тёща)$/;
-const nbMan=(cls,face,v=0,g='m',kid=false)=>{const h=NBHAIR[g==='f'?'f':'m'],hc=kid?'nbh kid':'nbh';return `<g class="${cls}"><path class="nbd" d="${NBSTK[v%NBSTK.length]}"/><g transform="translate(0 7)">`+
-  (h[0]?`<path class="${hc}" d="${h[0]}"/>`:'')+`<text class="nbe" y="-54">${face}</text><path class="${hc}" d="${h[1]}"/></g></g>`};
+const nbMan=(cls,face,v=0,g='m',kid=false)=>{const h=g==='n'?['','']:NBHAIR[g==='f'?'f':'m'],hc=kid?'nbh kid':'nbh';return `<g class="${cls}"><path class="nbd" d="${NBSTK[v%NBSTK.length]}"/><g transform="translate(0 7)">`+
+  (h[0]?`<path class="${hc}" d="${h[0]}"/>`:'')+`<text class="nbe" y="-54">${face}</text>${h[1]?`<path class="${hc}" d="${h[1]}"/>`:''}</g></g>`};
 // «буду свободной»: прилагательное из т. Б в творительный падеж; иначе — «дойду до точки Б»
 const nbGoal=b=>{const w=b.trim();if(!/^[а-яё-]+$/i.test(w))return 'дойду до точки Б';
   const r=[[/ая$/,'ой'],[/яя$/,'ей'],[/ый$/,'ым'],[/ой$/,'ым'],[/ий$/,'им']].find(([re])=>re.test(w));return r?'буду '+w.replace(r[0],r[1]):'дойду до точки Б'};
@@ -1252,7 +1252,7 @@ const newbScene=(p,f,tooth)=>{if(NB&&NB.p===p.name)return;newbStop();document.bo
   const say1=nbWrap('Какой хороший денёк, сейчас постараюсь и '+nbGoal(tB),15);
   el.innerHTML=`<svg preserveAspectRatio="xMidYMid meet" viewBox="0 0 ${G.w} ${G.h}">`+
     G.S.map(d=>`<path class="nbseg" d="${d}"/>`).join('')+
-    G.C.map((c,i)=>`<g class="nbcw">${nbMan('nbc',CF0[i],i+1,nR?(NBFEM.test(rel[i].w)?'f':'m'):['f','m','f'][i],nR&&/^(сын|дочь)$/.test(rel[i].w))}${nR?`<text class="nbl" y="26">${rel[i].w}</text>`:''}</g>`).join('')+`<g class="nbmw">${nbMan('nbm','😀',0,p.g==='f'?'f':'m',true)}<text class="nbn" y="18">${String(p.name||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</text></g>`+
+    G.C.map((c,i)=>`<g class="nbcw">${nbMan('nbc',CF0[i],i+1,nR?(NBFEM.test(rel[i].w)?'f':'m'):['f','m','f'][i],nR&&/^(сын|дочь)$/.test(rel[i].w))}${nR?`<text class="nbl" y="26">${rel[i].w}</text>`:''}</g>`).join('')+`<g class="nbmw">${nbMan('nbm','😀',0,'n')}<text class="nbn" y="18">${String(p.name||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</text></g>`+
     nbBubble('nbq1',G.c1,say1)+nbBubble('nbq2',G.c2,['Так будет','спокойнее'])+nbBubble('nbq3',[0,0,128,72],['Не тут-то','было!'],true)+
     rel.map((r,i)=>r.s?nbBubble('nbr nbr'+i,RB[i],nbCut(r.s,16,3)):'').join('')+(trg?nbBubble('nbg',NG,trg):'')+
     `</svg><div class="nbbox nbB"></div><div class="nbbox nbA"></div>`;
