@@ -2199,7 +2199,8 @@ const dossier=top=>{if(PQ||!on||!S)return;PQ=true;SND.stop();const p0=performanc
   else{hd=document.createElementNS(NS,'svg');hd.setAttribute('viewBox','-30 -30 316 62');o.H.forEach((h,i)=>{const g=h.g.cloneNode(true);g.removeAttribute('class');g.style.opacity='';g.setAttribute('transform',`translate(${i*64} 0)`);
     const [lv,dd]=[g.children[1],g.children[2]];if(lv)lv.setAttribute('opacity',1);if(dd)dd.setAttribute('opacity',0);g.querySelectorAll('circle[r="22"]').forEach(c=>c.setAttribute('fill',SK));[...g.children].slice(3).forEach(c=>c.setAttribute('opacity',0));hd.appendChild(g)});hd=hd.outerHTML}
   const d=(DOS[top?'top':'bottom']||{}),it=Array.isArray(d.items)?d.items:[];
-  const tx=it.length?it.map(q=>typeof q==='string'?`<p>${esc(q)}</p>`:(q.h?`<h4>${esc(q.h)}</h4>`:'')+(q.t?`<p>${esc(q.t)}</p>`:'')).join(''):'<p class="em0">досье пополняется</p>';
+  const gs=s=>esc(String(s).replace(/\{([^|{}]*)\|([^|{}]*)\}/g,(_,m,f)=>V.g==='m'?m:f));  // {герой|героиня} — по сцене
+  const tx=it.length?it.map(q=>typeof q==='string'?`<p>${gs(q)}</p>`:(q.h?`<h4>${gs(q.h)}</h4>`:'')+(q.t?`<p>${gs(q.t)}</p>`:'')).join(''):'<p class="em0">досье пополняется</p>';
   const w=ce('div','dz');w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',(top?'Верхние':'Нижние')+': досье');
   w.innerHTML=`<div class="card"><button class="x" type="button" aria-label="Закрыть">×</button><div class="hd">${hd}</div>
     <div class="st"><span>${ws[1]}</span><span class="r">${ws[2]}</span><b style="color:${col}">${ws[0]}</b><span>${ws[3]}</span><span class="r">${ws[4]}</span></div>
