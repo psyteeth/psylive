@@ -172,8 +172,7 @@ body.focus .info{display:none}
 .pl .cardx .sum.flash{outline:3px solid #1D9E75}
 .pl .cardx .int{margin:2px 0 6px}.pl .cardx .ibar{position:relative;height:12px;margin:6px 0 4px;border:2px solid var(--ink);border-radius:8px;background:linear-gradient(90deg,#97C459,#EF9F27 55%,#E24B4A)}
 .pl .cardx .ibar i{position:absolute;top:-6px;width:6px;height:20px;margin-left:-3px;background:var(--ink);border:2px solid #fff;border-radius:3px}.pl .cardx .int .nv{font-size:13px}
-.srb{display:flex;height:8px;margin:5px 0 3px;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--bg)}.srb i{display:block;height:100%}.srb .z{background:#97C459}.srb .o{background:#b9b9c4}.srb .u{background:#EF9F27}
-.pl .cardx .srno{color:var(--acc)}.pl .cardx .srup,.srall .srup{color:#3b8a2e;font-weight:600}
+.pl .cardx .srup,.srall .srup{color:#3b8a2e;font-weight:600}
 .srall{max-width:680px;margin:4px auto 10px;font-size:14px}.srall summary{cursor:pointer;text-align:center;color:var(--mute)}.srall table{width:100%;border-collapse:collapse;margin-top:8px}.srall th,.srall td{padding:4px 6px;border-bottom:1px solid var(--mute);text-align:right}.srall th:first-child,.srall td:first-child{text-align:left}.srall th{font-weight:normal;color:var(--mute);font-size:12px}.srall .srno{color:var(--mute)}.srall .z0{color:var(--acc)}.srall[hidden],body.focus .srall{display:none}
 /* карточка новичка (после диагностики): слева зуб с процентом и приглашение, справа сцена т. Б / т. А */
 body.newb .arena>.p,body.newb .pl .pltabs,body.newb .pl h3,body.newb .pl>.empty,body.newb .pl>ol,body.newb .pl>.more{display:none!important}
@@ -1313,21 +1312,18 @@ const intenRender=(p,box)=>{const I=DATA.inten;if(!I||!I.m||!I.m.length)return;
 const MIN3={янв:'в январе',фев:'в феврале',мар:'в марте',апр:'в апреле',май:'в мае',июн:'в июне',июл:'в июле',авг:'в августе',сен:'в сентябре',окт:'в октябре',ноя:'в ноябре',дек:'в декабре'};
 /* Минуты (live.json: mins = {m: [месяцы inten + текущий], start, rows: [номер, [[эфиров, СР, сек по зубу, сек не по зубу, сек не определено], …]], yd, y: [номер, [СР, сек по зубу, не по зубу, не определено]] за вчера}).
    Запись на эфир = 15 мин; СР — голосовые от 5 мин из лога бота ИО (с mins.start — дня запуска лога).
-   Под полосой: проценты эфиров, затем СР у каждого (и «нет»), цветная полоска по зубу / не по зубу / не определено и прирост за вчера.
+   Под полосой: проценты эфиров и «СР всего: по зубу/не по зубу мин»; у каждой цифры зелёным «+минуты» за вчера (если были).
    Идущий месяц — inten.now = {m, max, rows: [номер, записан]}: таблица на него составлена заранее, считаем так же; пока его нет в данных — не показываем. */
 const SRD=s=>{const m=/^\d{4}-(\d\d)-(\d\d)$/.exec(s||'');return m?`${+m[2]} ${Object.keys(MIN3)[+m[1]-1]}`:''};
 const srOf=w=>{const M=DATA.mins||{},mr=((M.rows||[]).find(r=>r[0]===w)||[])[1]||[],[n,y,o,u]=[1,2,3,4].map(j=>mr.reduce((s,c)=>s+c[j],0));
   return{n,y,o,u,Y:M.y?(((M.y.find(r=>r[0]===w)||[])[1])||[0,0,0,0]):null}};
-const srBar=(y,o,u)=>{const t=y+o+u,b=document.createElement('div');b.className='srb';b.setAttribute('role','img');b.setAttribute('aria-label',`по зубу ${Math.round(100*y/t)}%`);
-  [[y,'z'],[o,'o'],[u,'u']].forEach(([v,c])=>{if(!v)return;const i=document.createElement('i');i.className=c;i.style.width=(100*v/t)+'%';b.append(i)});return b};
-const intenNote=(w,d,I,pc)=>{const M=DATA.mins||{},mn=s=>Math.round(s/60),N=I.now;
-  const add=(t,c)=>{const p=document.createElement('p');p.className='nv'+(c?' '+c:'');p.textContent=t;d.append(p)};
-  add('эфиры: '+[...I.m.map((m,i)=>`${m} ${pc[i]}%`),...(N&&N.max?[`${N.m} ${Math.round(100*(((N.rows||[]).find(r=>r[0]===w)||[])[1]||0)/N.max)}%`]:[])].join(' · '));
-  const {n,y,o,u,Y}=srOf(w),since=SRD(M.start);
-  if(!since&&!n)return;
-  add(`СР${since?' с '+since:''}: `+(n?`${n} · ${mn(y+o+u)} мин`:'нет'),n?'':'srno');
-  if(n){d.append(srBar(y,o,u));add(`по зубу ${mn(y)} · не по зубу ${mn(o)}${u?` · не определено ${mn(u)}`:''} мин`)}
-  if(Y)add(Y[0]?`вчера: +${Y[0]} СР · +${mn(Y[1]+Y[2]+Y[3])} мин (по зубу ${mn(Y[1])})`:'вчера: 0',Y[0]?'srup':'')};
+const intenNote=(w,d,I,pc)=>{const mn=s=>Math.round(s/60),N=I.now;
+  const add=()=>{const p=document.createElement('p');p.className='nv';d.append(p);return p};
+  add().textContent='эфиры: '+[...I.m.map((m,i)=>`${m} ${pc[i]}%`),...(N&&N.max?[`${N.m} ${Math.round(100*(((N.rows||[]).find(r=>r[0]===w)||[])[1]||0)/N.max)}%`]:[])].join(' · ');
+  const {n,y,o,u,Y}=srOf(w);if(!n)return;
+  const p=add(),t=x=>p.append(x),g=v=>{if(!(v>=30))return;const b=document.createElement('b');b.className='srup';b.textContent=' +'+mn(v);p.append(b)};
+  t('СР всего: ');if(y+o){t(''+mn(y));g(Y&&Y[1]);t('/'+mn(o));g(Y&&Y[2]);t(' мин (по зубу/нет)')}
+  if(u){t((y+o?' + ':'')+mn(u));g(Y&&Y[3]);t(' мин')}};
 /* Сводка СР по всем над площадкой (свёрнута): участники с карточками и все, у кого есть СР; сверху — больше минут по зубу. */
 const srAll=()=>{const B=$('#srall'),M=DATA.mins;if(!B||!M||!M.start||DATA.demo)return;
   const ids=new Set((DATA.cards||[]).map(c=>c[0]));(M.rows||[]).forEach(r=>{if(r[1].some(c=>c[1]))ids.add(r[0])});
@@ -1336,7 +1332,7 @@ const srAll=()=>{const B=$('#srall'),M=DATA.mins;if(!B||!M||!M.start||DATA.demo)
   const t=document.createElement('table');
   t.innerHTML=`<thead><tr><th>участник</th><th>СР</th><th>по зубу, мин</th><th>не по зубу</th>${hasY?'<th>вчера</th>':''}</tr></thead><tbody></tbody>`;
   L.forEach(r=>{const tr=document.createElement('tr');if(!r.n)tr.className='srno';
-    const v=[DATA.people[r.w].n,r.n,r.n?mn(r.y):'—',r.n?mn(r.o):'—'];if(hasY)v.push(r.Y[0]?`+${r.Y[0]} · ${mn(r.Y[1]+r.Y[2]+r.Y[3])} мин`:'0');
+    const v=[DATA.people[r.w].n,r.n,r.n?mn(r.y):'—',r.n?mn(r.o):'—'];if(hasY)v.push(r.Y[0]?`+${mn(r.Y[1]+r.Y[2]+r.Y[3])}`:'');
     v.forEach((x,i)=>{const td=document.createElement('td');td.textContent=x;if(i===2&&r.n&&!r.y)td.className='z0';if(i===4&&r.Y[0])td.className='srup';tr.append(td)});
     t.tBodies[0].append(tr)});
   const box=B.querySelector('div');box.textContent='';box.append(t);B.hidden=false};
