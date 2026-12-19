@@ -211,8 +211,17 @@ def clean(raw, pools):
         out_now = {"m": now["m"], "max": now["max"], "rows": [[x[0], x[1]] for x in now["rows"]]}
     # минуты: {m: [месяцы inten.m + текущий], start: "yyyy-mm-dd" | "", rows: [[номер, [[эфиров, СР, сек по зубу, сек не по зубу, сек не определено], …]]]}
     mins = raw.get("mins") or {"m": [], "start": "", "rows": []}
-    if not isinstance(mins, dict) or set(mins) != {"m", "start", "rows"}:
+    if not isinstance(mins, dict) or not {"m", "start", "rows"} <= set(mins) <= {"m", "start", "rows", "yd", "y"}:
         raise Bad("mins")
+    # вчера (МСК): yd — "yyyy-mm-dd", y — [[номер, [СР, сек по зубу, сек не по зубу, сек не определено]], …]
+    myd, my = mins.get("yd", ""), mins.get("y", [])
+    if (not isinstance(myd, str) or not re.fullmatch(r"(\d{4}-\d{2}-\d{2})?", myd) or not isinstance(my, list) or len(my) > 400):
+        raise Bad("mins.y")
+    for i, x in enumerate(my):
+        if (not isinstance(x, list) or len(x) != 2 or not isinstance(x[0], int) or isinstance(x[0], bool)
+                or not 0 <= x[0] < len(out_people) or not isinstance(x[1], list) or len(x[1]) != 4
+                or not all(isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= (999, 10**6, 10**6, 10**6)[k] for k, v in enumerate(x[1]))):
+            raise Bad(f"mins.y[{i}]")
     mm, mst, mrows = mins["m"], mins["start"], mins["rows"]
     if (not isinstance(mm, list) or len(mm) > 4 or not all(isinstance(x, str) and MONTH3_RE.fullmatch(x) for x in mm)
             or not isinstance(mst, str) or not re.fullmatch(r"(\d{4}-\d{2}-\d{2})?", mst)
@@ -293,7 +302,7 @@ def clean(raw, pools):
         "cards": out_k,
         "sums": out_su,
         "inten": {"m": im, "max": imax, "rows": out_in, **({"now": out_now} if out_now else {})},
-        "mins": {"m": mm, "start": mst, "rows": out_mi},
+        "mins": {"m": mm, "start": mst, "rows": out_mi, "yd": myd, "y": my},
         "path": {"start": pst, "rows": [x[:3] for x in prows], "talks": out_pt},
         "prog": out_pr,
         "diag": {k: diag[k] for k in ("from", "to", "teeth")},
