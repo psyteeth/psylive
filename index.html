@@ -408,6 +408,7 @@ body.uwon .uwdot{display:none}body.uwon .cnt{display:none}body.uwon .arena>.p{op
 .uwfi{opacity:0;transition:opacity 1s}.uwsv .uwfi.on{opacity:1}
 .uwbar{position:absolute;left:12px;top:12px;pointer-events:auto;z-index:2}
 .uwbar .back{min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
+.uwscr{position:fixed;left:50%;transform:translateX(-50%);width:min(900px,calc(100vw - 24px));box-sizing:border-box;bottom:10px;z-index:600;box-shadow:0 2px 10px rgba(0,0,0,.15);display:flex;gap:10px;align-items:center;pointer-events:auto;z-index:3;padding:4px 14px 4px 4px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);font:600 13px Inter,system-ui,sans-serif;color:var(--ink)}.uwscr button{width:36px;height:36px;border:0;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px;cursor:pointer}.uwscr input{flex:1;min-width:0;accent-color:#d2452f}.uwscr span{min-width:86px;text-align:right;font-variant-numeric:tabular-nums}
 .uwbar .snd{margin-left:8px;padding:0;width:40px}.uwbar .pre{margin-left:8px;border-width:1.5px;font-weight:500}
 .uwbar{display:flex;white-space:nowrap}@media(max-width:389px){.uwbar .back:not(.snd){padding:0 9px;font-size:13px}.uwbar .snd,.uwbar .pre{margin-left:5px}}
 .uwbar .back:hover{background:var(--accs)}
@@ -1840,7 +1841,7 @@ const pick=f=>{sel=sel===f?null:f;if(sel)stat.ev('зуб/'+sel);
     P.forEach(o=>{o.el.classList.remove('cast','rxon','talk','named','speaking');if(!o.lock){o.next=0;target(o)}})}else kick(1500)};
 $('#tzoom').addEventListener('click',e=>{const on=$('#tw').classList.toggle('tbig');e.currentTarget.textContent=on?'⤡ мельче':'⤢ крупнее';if(on)$('#tw').scrollLeft=($('#tw').scrollWidth-$('#tw').clientWidth)/2;e.currentTarget.setAttribute('aria-pressed',on)});
 /* на странице человека зуб выбирает сцены из его жизни; иначе собирает всех, кто с ним работает */
-const toothTap=f=>{if(!focus)return pick(f);if(!teethOf(focus).includes(f))return;fT=fT===f?null:f;plOpen=false;markTeeth();plRender();cmpnSync()};
+const toothTap=f=>{if(window.uwTap&&uwTap(f))return;if(!focus)return pick(f);if(!teethOf(focus).includes(f))return;fT=fT===f?null:f;plOpen=false;markTeeth();plRender();cmpnSync()};
 [T,TM].forEach(svg=>{svg.addEventListener('click',e=>{const g=e.target.closest('.tooth');if(g)toothTap(g.dataset.f)});
   svg.addEventListener('keydown',e=>{const g=e.target.closest('.tooth');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();toothTap(g.dataset.f)}})});
 $('#all').addEventListener('click',()=>{exitFocus();if(sel)pick(sel)});
@@ -2283,7 +2284,21 @@ const boltTo=(from,fs)=>{const a=from.getBoundingClientRect(),sx=scrollX,sy=scro
     for(let q=0;q<=n;q++){const k=q/n,jx=q&&q<n?(q%2?1:-1)*(9+((j*7+q*13)%10)):0;P.push((Lr(x0,x1,k)+jx).toFixed(1)+' '+Lr(y0,y1,k).toFixed(1))}
     [['#2a2a35',6],['#ffd21f',3]].forEach(([c,w])=>el(v,'path',{d:'M'+P.join('L'),fill:'none',stroke:c,'stroke-width':w,'stroke-linejoin':'round','stroke-linecap':'round'}))});
   document.body.append(v);els.push(v);return v};
-const frame=n=>{if(!on)return;leave();if(PQ){raf=requestAnimationFrame(frame);return}const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
+// режим вебинара (только Галина): тап по 18, 28, 38, 48 в любом порядке (за 8 с) — внизу ползунок, можно крутить и ставить на паузу; после перезагрузки его нет
+const SCRK=['18','28','38','48'];let scrT=[];
+const scrTap=f=>{if(!on||!S||V.g==='m'||!SCRK.includes(f))return false;const n=Date.now();scrT=scrT.filter(x=>n-x[1]<8000&&x[0]!==f);scrT.push([f,n]);
+  if(scrT.length===4){scrT=[];scrOn()}return true};window.uwTap=scrTap;
+const mmss=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
+const scrOn=()=>{if(S.scr)return;const D=3+S.PL.T*S.rows,w=ce('div','uwscr'),b=ce('button'),r=document.createElement('input'),l=ce('span');
+  b.type='button';r.type='range';r.min=0;r.max=D.toFixed(1);r.step=.1;r.setAttribute('aria-label','Время сцены');
+  const sc=S.scr={D,r,l,b,p:false,v:0},bt=()=>{b.textContent=sc.p?'▶':'❚❚';b.setAttribute('aria-label',sc.p?'Дальше':'Пауза')};
+  b.onclick=()=>{sc.p=!sc.p;if(sc.p){sc.v=(performance.now()-t0)/1000;SND.stop()}else t0=performance.now()-sc.v*1000;bt()};
+  r.onpointerdown=()=>sc.drag=1;r.onpointerup=r.onpointercancel=()=>sc.drag=0;r.oninput=()=>{sc.v=+r.value;t0=performance.now()-sc.v*1000;SND.stop()};
+  bt();w.append(b,r,l);document.querySelector('.uwl').append(w)};
+addEventListener('keydown',e=>{if(e.key===' '&&S&&S.scr&&e.target.tagName!=='BUTTON'){e.preventDefault();S.scr.b.click()}});
+const scrF=n=>{const sc=S.scr;if(sc.p)t0=n-sc.v*1000;else if((n-t0)/1000>sc.D)t0=n-3000;const v=(n-t0)/1000;
+  if(!sc.drag)sc.r.value=v.toFixed(1);sc.l.textContent=mmss(v)+' / '+mmss(sc.D)};
+const frame=n=>{if(!on)return;leave();if(PQ){raf=requestAnimationFrame(frame);return}if(S&&S.scr)scrF(n);const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
   // первые 3 с стоит на старте, пока проявляется сцена; дальше идёт по кругу
   const a=t<3?{x:PL.st[0],y:PL.st[1],f:'flip',k:'pre',p:0,gp:0}:at(t-3,PL),k=a.k,hy=a.y-42,still=a.pause||k==='pre';
   // зубик симптомит на вершине, сразу после «ты гораздо больше, чем это»; с первым миганием — «ой-ой-ой» и испуг
