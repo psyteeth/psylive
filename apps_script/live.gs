@@ -1165,10 +1165,12 @@ function buildLive_(inp, nowMs, salt, hash) {
   stats.inten = inten.rows.length;
 
   // минуты: эфиры (запись = 15 мин) за месяцы inten.m и СР из «СР_Лог» за те же месяцы + текущий.
-  // mins = { m: [месяцы], start: 'yyyy-mm-dd' (с какого дня СР делятся на «по зубу / не по зубу»), rows: [номер, [[эфиров, СР, сек по зубу, сек не по зубу, сек не определено], …]] }
+  // mins = { m: [месяцы], start: 'yyyy-mm-dd' (с какого дня СР делятся на «по зубу / не по зубу»), rows: [номер, [[эфиров, СР, сек по зубу, сек не по зубу, сек не определено], …]],
+  //          yd: 'yyyy-mm-dd' (вчера по МСК), y: [номер, [СР, сек по зубу, сек не по зубу, сек не определено]] — прирост за вчера }
   var curP = inp.current.split(' '), curKey = curP[1] + '-' + ('0' + (MONTHS.indexOf(curP[0]) + 1)).slice(-2);
   var mins = { m: inten.m.concat([curP[0].slice(0, 3).toLowerCase()]), start: /^\d{4}-\d{2}-\d{2}$/.test(inp.srStart || '') ? inp.srStart : '', rows: [] };
-  var mKeys = intenKeys.concat([curKey]), minOf = new Map();
+  var mKeys = intenKeys.concat([curKey]), minOf = new Map(), ydOf = new Map();
+  mins.yd = new Date(nowMs + 3 * 3600000 - 86400000).toISOString().slice(0, 10); mins.y = [];
   var cell5 = function (p) { var a = minOf.get(p); if (!a) { a = mKeys.map(function () { return [0, 0, 0, 0, 0]; }); minOf.set(p, a); } return a; };
   slotsOf.forEach(function (sl, p) { if (!idx.has(p)) return; var a = cell5(p); sl.forEach(function (v, i) { a[i][0] = Math.min(v || 0, 999); }); });
   if (inp.srLog && inp.srLog.length > 1) {
@@ -1178,14 +1180,18 @@ function buildLive_(inp, nowMs, salt, hash) {
     var seenSR = {};
     inp.srLog.slice(1).forEach(function (r) {
       var key = sc(r, 'ключ'), p = byUser(sc(r, 'username')), sec = parseInt(sc(r, 'секунды').replace(/\s/g, ''), 10), mi = mKeys.indexOf(sc(r, 'день_мск').slice(0, 7));
-      if (!p || !idx.has(p) || mi < 0 || !(sec >= 300) || (key && seenSR[key])) return;
+      if (!p || !idx.has(p) || !(sec >= 300) || (key && seenSR[key])) return;
       if (key) seenSR[key] = 1;
-      var t = sc(r, 'метка').toLowerCase(), c = cell5(p)[mi];
+      var t = sc(r, 'метка').toLowerCase(), j = /^по зуб/.test(t) ? 1 : /^не по зуб/.test(t) ? 2 : 3, s = Math.min(sec, 4 * 3600);
+      if (sc(r, 'день_мск') === mins.yd) { var yv = ydOf.get(p) || [0, 0, 0, 0]; yv[0]++; yv[j] += s; ydOf.set(p, yv); }
+      if (mi < 0) return;
+      var c = cell5(p)[mi];
       c[1]++;
-      c[/^по зуб/.test(t) ? 2 : /^не по зуб/.test(t) ? 3 : 4] += Math.min(sec, 4 * 3600);
+      c[j + 1] += s;
     });
   }
   minOf.forEach(function (a, p) { if (a.some(function (c) { return c.some(Boolean); })) mins.rows.push([idx.get(p), a]); });
+  ydOf.forEach(function (v, p) { mins.y.push([idx.get(p), v]); });
   stats.mins = mins.rows.length;
 
   // путь: все прошедшие эфиры человека по дням и разговоры из листа «Путь».
