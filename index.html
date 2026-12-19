@@ -2267,7 +2267,8 @@ const crackD=(L,w)=>{const c=`M${w*.55} ${H}L${w*.47} ${H-18}L${w*.6} ${H-31}L${
   return [L>2?`<path class="chip" d="${c}L${w*.54} ${H-60}L${w+3} ${H-54}V${H+3}H${w*.55}Z"/>`:'',`<path d="${c}${L>1?`L${w*.56} ${H-64}M${w*.6} ${H-31}L${w*.78} ${H-42}M${w*.2} ${H-6}L${w*.3} ${H-24}L${w*.22} ${H-36}`:''}${L>2?`L${w*.54} ${H-60}L${w} ${H-54}`:''}"/>`].join('')};
 const crack=(f,L,op)=>document.querySelectorAll(`#teeth .tooth[data-f="${f}"]`).forEach(g=>{let c=g.querySelector('.uwcrack');
   if(!L){if(c)c.remove();return}const pt=g.querySelector('path');if(!c){c=document.createElementNS(NS,'g');c.setAttribute('class','uwcrack');g.insertBefore(c,pt.nextSibling)}
-  if(c._L!==L){c._L=L;c.setAttribute('transform',pt.getAttribute('transform'));c.innerHTML=crackD(L,WD[f%10])}c.setAttribute('opacity',op)});
+  if(c._L!==L){c._L=L;c.setAttribute('transform',pt.getAttribute('transform'));const id=c._id||(c._id='uwck'+(++crack.n));c.innerHTML=`<clipPath id="${id}"><path d="${pt.getAttribute('d')}"/></clipPath><g clip-path="url(#${id})">${crackD(L,WD[f%10])}</g>`}c.setAttribute('opacity',op)});
+crack.n=0;  // трещина обрезана по контуру зуба — не вылезает за край
 // кусочек зуба из формулы падает вниз — того же цвета, что сам зуб, кувыркается и тает
 const chipFall=f=>document.querySelectorAll(`#teeth .tooth[data-f="${f}"]`).forEach(g=>{const pt=g.querySelector('path');if(!pt)return;const r=pt.getBoundingClientRect();if(!r.width)return;
   const cs=getComputedStyle(pt),up=f[0]==='1'||f[0]==='2',e=document.createElement('div'),w=Math.max(9,r.width*.42),h=Math.max(8,r.height*.3);
@@ -2348,7 +2349,7 @@ const frame=n=>{if(!on)return;leave();if(PQ){raf=requestAnimationFrame(frame);re
     const br=ev&&!RM?(1-Math.cos(t*Math.PI*2/2.2))/2:0,[c1x,c1y]=o.ZB.c1;o.ZB.t1.setAttribute('opacity',zb?(ev?(.45+.45*br).toFixed(2):.7):0);
     o.ZB.t1.setAttribute('transform',`translate(${c1x} ${c1y}) scale(${(1+.06*br).toFixed(3)}) translate(${-c1x} ${-c1y})`)} }
   o.BD.setAttribute('opacity',MX?ph:0);o.BR.setAttribute('opacity',bl?ph:0);
-  const mk=k==='R'?(ep>=0?ep*1.2:-1):bl||k==='Rs'||k==='Rp'?1:k==='live'&&a.last?1-a.p*1.5:0;o.MOCK.forEach((b,i)=>b.setAttribute('opacity',mk-i*.12>0?(bl?ph:1):0));
+  const mk=k==='R'?(ep>=0?ep*1.2:-1):bl||k==='Rs'||k==='Rp'?1:k==='live'&&a.last?1-a.p*1.5:0;o.MOCK.forEach((b,i)=>b.setAttribute('opacity',mk-i*.12>0?1:0));
   const cp=k==='go'?a.gp*1.3-.3:-1;o.CHEER.forEach((b,i)=>b.setAttribute('opacity',cp>i*.12&&cp<i*.12+.7?1:0));
   // головы смотрят на героя; к т.А добреют; пока он подбирается к т.Б — укоряют, внизу хвалят, когда он над ними проходит
   const upP=k==='hes'?a.gp:k==='want'||k==='go'?1:-1;
