@@ -1940,15 +1940,15 @@ const CROWD=['😁','😎','🤪','🤬','😭'],MOCK=['обиженка','ха-
 const EP={ask:15.4,pr:2.6,q:2.8,obl:4,ok:1.6,bolt:2.6,zub:7,voice:12,hi:7.4,top:8,jopa:4.6};
 const ASK='о, а давайте и вы будете такими же, как и я, — хорошими?',PRAISE='о, правильное решение!',
   QUE='эй, ты что, обиде{лась|лся}?',OBLT='я? ха! обломись! мне не больно — курица довольна!',OKT='ок',
-  REPL=['Мы с тобой?','К альфа-жертвам?','Строить из себя хороших и святых?','Фонить дерьмом и подавлять себя?','Ты обдолба{лась|лся}, что ли?'],
+  REPL=['Мы с тобой?',['К альфа-жертвам?','К палачам твоей охуенности?'],  /* массив — реплики чередуются по кругам */'Строить из себя хороших и святых?','Фонить дерьмом и подавлять себя?','Ты обдолба{лась|лся}, что ли?'],
   THINK=['ну и пошли вы нахер','суки, пидоры, уроды!','больно-то вы мне сдались','я и без вас прекрасно справля{лась|лся}'],
   ZUB='ой, что-то зубки рушатся, так обидно из-за этого…',JOPA='ой, иди в жопу, я не так{ая|ой}…',
-  VOICE='Ну конечно... Тебе обидно из-за того, что тебе подсвечивают, какое ты чмо. Ты делаешь вид, что тебе пох, а внутри нифига не пох. Подавление боли ведет к ее накоплению и дефектам на зубах. Остановись пожалуйста!',
+  VOICE=['Ну конечно... Тебе обидно из-за того, что тебе подсвечивают, какое ты чмо. Ты делаешь вид, что тебе пох, а внутри нифига не пох. Подавление боли ведет к ее накоплению и дефектам на зубах. Остановись пожалуйста!','Ну конечно… тебе грустно из-за того, что с тобой поступили неуважительно в момент твоей уязвимости и ты отомсти{ла|л}. Поздравляю с победой ценой зуба и отношений.'],  // по кругам: первый, второй, первый…
   HI='всем привет, я очень хорошо умею стараться и угождать',MORE='ты гораздо больше, чем это',
   // когда рушатся зубы: вторая голова и — через одну — четвёртая
   ADS=['как жаль, как жаль… у меня, кстати, проверенный стоматолог есть','здесь могла быть ваша реклама'];
 // конец валидации (стоит слева, головы говорят по очереди; начало реплики в секундах): трое утешают → четвёртая просит, пятая шикает → герой соглашается → «умничка», остальные восхищаются
-const VAL={T:[['они все дураки, ты их не слушай',0],['они плохие, ты хорош{ая|ий}',2.2],['они тебя не достойны, ты звёздочка',4.4],['можешь кое-что для меня сделать?',7.4],['тсс! не пались, мы на экране, и на нас все смотрят',10]],mid:7.4,yes:13.2,good:16.6,end:21},
+const VAL={T:[['они все дураки, ты их не слушай',0],['они плохие, ты хорош{ая|ий}',2.2],['они тебя не достойны, ты звёздочка',4.4],['можешь кое-что для меня сделать?',7.4],['только ты можешь нам помочь',10]],mid:7.4,yes:13.2,good:16.6,end:21},
   YES='да, конечно, слушаю и повинуюсь',GOOD4='умничка',
   DIE=['что ты со мной делаешь','мне так больно','неблагодарн{ая|ый}','это всё из-за тебя','за что ты так'];
 const RT={st:[-175,406],seg:[['live','res',[-202,340]],['live','flip',[-175,303]],
@@ -2168,9 +2168,9 @@ function build(sv,Y,heads){const o={Y};
   { // эпизод «давайте вы будете хорошими»
     // ответы пятёрки — под головами, ножки вверх к своему; на компе веером: короткие по краям, длинные ниже ([x, верх, основание ножки]),
     // на телефоне лесенкой: самый правый сверху, каждый бабл начинается под своим и тянется вправо — ножки не пересекаются
-    o.REP=REPL.map((t,i)=>{const [cx,cy]=Y.crowd(i),ft=cy+46;t=GN(t);
+    o.REP=REPL.map((v,i)=>[].concat(v).map(t=>{const [cx,cy]=Y.crowd(i),ft=cy+46;t=GN(t);
       if(Y.side){const P=[[95,184,128],[150,224,178],[246,274,246],[360,224,312],[410,184,346]];return bub(P[i][0],P[i][1],t,'#333',[cx,ft],i===4?200:160,{tb:P[i][2]})}
-      const lx=cx-9;return bub(0,ft+12+(4-i)*31,t,'#333',[cx,ft],300,{lx,tb:cx+3,...(innerHeight<620?{fs:11.5}:{})})});
+      const lx=cx-9;return bub(0,ft+12+(4-i)*31,t,'#333',[cx,ft],300,{lx,tb:cx+3,...(innerHeight<620?{fs:11.5}:{})})}));
     // подавленные мысли: обычный бабл, красная обводка, вместо ножки — кружочки к голове
     const thought=(x,y,t,mw,to,op={})=>{const b=bub(x,y,t,RD,null,mw,{tc:'#2a2a35',sw:1.8,...op}),r=b.querySelector('rect');
       const rx=+r.getAttribute('x'),ry=+r.getAttribute('y'),rw=+r.getAttribute('width'),rh=+r.getAttribute('height'),sx=Math.max(rx+16,Math.min(rx+rw-16,to[0])),sy=ry+rh+3;
@@ -2192,7 +2192,7 @@ function build(sv,Y,heads){const o={Y};
       const m=o.BR.getAttribute('transform').match(/translate\((-?[\d.]+)[ ,]+(-?[\d.]+)\)/),bx=+m[1],by=+m[2];o.trXY=[bx,by];const mw=Y.side?340:Math.min(330,Y.W-36);
       const vx=Y.side?bx-200:Y.x0+Y.W/2,vy=Y.side?by-140:Y.H<590*1.3?by-20:by-150;  // низкий телефон: текст мельче и прижат к зубику, чтобы не лечь на пятёрку
      
-      o.VOICE=bub(vx,vy,GN(VOICE),'#5b5b66',[bx-5,by-16],mw,{...(!Y.side&&Y.H<590*1.3?{fs:11.5,bt:by-68}:{}),bg:'#5b5b66',tc:'#fff',tb:Y.side?vx+mw/2-60:Math.max(vx-mw/2+20,Math.min(vx+mw/2-20,bx))});o.VOICE.setAttribute('filter',`url(#uwshd${V.g})`) }
+      o.VOICES=VOICE.map(T=>{const b=bub(vx,vy,GN(T),'#5b5b66',[bx-5,by-16],mw,{...(!Y.side&&Y.H<590*1.3?{fs:11.5,bt:by-68}:{}),bg:'#5b5b66',tc:'#fff',tb:Y.side?vx+mw/2-60:Math.max(vx-mw/2+20,Math.min(vx+mw/2-20,bx))});b.setAttribute('filter',`url(#uwshd${V.g})`);return b}) }
     // отмахивается рукой
     o.ARM=el(o.hero,'g',{opacity:0});el(o.ARM,'line',{x1:0,y1:27,x2:16,y2:13,stroke:INK,'stroke-width':2.6,'stroke-linecap':'round'});
     el(o.ARM,'path',{d:'M22 1q7 7 2 16M28 -3q10 10 3 23',fill:'none',stroke:'#999','stroke-width':1.6,'stroke-linecap':'round'}) }
@@ -2300,7 +2300,7 @@ const scrOn=()=>{if(S.scr)return;const D=3+S.PL.T*S.rows,w=ce('div','uwscr'),d=c
   w.append(d);document.querySelector('.uwl').append(w)};
 addEventListener('keydown',e=>{if(e.key===' '&&S&&S.scr&&e.target.tagName!=='BUTTON'){e.preventDefault();S.scr.b.click()}});
 const scrF=n=>{const sc=S.scr;if(sc.p)t0=n-sc.v*1000;else if((n-t0)/1000>sc.D)t0=n-3000;sc.d.style.left=((n-t0)/1000/sc.D*100).toFixed(2)+'%'};
-const frame=n=>{if(!on)return;leave();if(PQ){raf=requestAnimationFrame(frame);return}if(S&&S.scr)scrF(n);const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL;
+const frame=n=>{if(!on)return;leave();if(PQ){raf=requestAnimationFrame(frame);return}if(S&&S.scr)scrF(n);const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL,LP=Math.max(0,Math.floor((t-3)/PL.T));  // LP — номер круга для чередующихся реплик
   // первые 3 с стоит на старте, пока проявляется сцена; дальше идёт по кругу
   const a=t<3?{x:PL.st[0],y:PL.st[1],f:'flip',k:'pre',p:0,gp:0}:at(t-3,PL),k=a.k,hy=a.y-42,still=a.pause||k==='pre';
   // зубик симптомит на вершине, сразу после «ты гораздо больше, чем это»; с первым миганием — «ой-ой-ой» и испуг
@@ -2326,10 +2326,10 @@ const frame=n=>{if(!on)return;leave();if(PQ){raf=requestAnimationFrame(frame);re
   Object.entries(o.SAY).forEach(([kk,bs])=>bs.forEach((b,i)=>{let v=kk==='top'?MX:kk===k;if(v&&kk==='ask')v=u>=EP.pr&&u<EP.pr+ASKT;if(v&&kk==='Rp')v=u>=VAL.yes&&u<VAL.good;
     if(v&&bs.length>1){let j=bs.length-1;if(SAYT[kk]){for(let q=0,c=0;q<SAYT[kk].length;q++){c+=SAYT[kk][q];if(u<c){j=q;break}}}else j=Math.min(bs.length-1,Math.floor(a.gp*bs.length));v=j===i}b.setAttribute('opacity',v?1:0)}));
   o.PR.setAttribute('opacity',k==='ask'&&u<EP.pr?1:0);o.QUE.setAttribute('opacity',QP?1:0);o.OKB.setAttribute('opacity',OKP?1:0);
-  o.REP.forEach((b,i)=>b.setAttribute('opacity',(k==='ask'&&u>EP.pr+ASKT+i*1.5)||(Y.side&&inR&&ep<0)?1:0));  // на телефоне места мало: лесенка уходит, когда начинаются мысли
+  o.REP.forEach((bs,i)=>bs.forEach((b,j)=>b.setAttribute('opacity',j===LP%bs.length&&((k==='ask'&&u>EP.pr+ASKT+i*1.5)||(Y.side&&inR&&ep<0))?1:0)));  // на телефоне места мало: лесенка уходит, когда начинаются мысли
   // первые три мысли — короткие (по 3 с на компе), последняя «вы ещё пожалеете…» — подольше
   const TW=[3,3,3,4.1],tq=u/o.rD*TW.reduce((m,x)=>m+x,0);let ti=-1;if(inR&&ep<0){ti=TW.length-1;for(let i=0,c=0;i<TW.length;i++){c+=TW[i];if(tq<c){ti=i;break}}}o.TH.forEach((b,i)=>b.setAttribute('opacity',i===ti?1:0));
-  o.OBL.setAttribute('opacity',OB||OKP||BT?1:0);o.ZUB.setAttribute('opacity',ZP?1:0);o.VOICE.setAttribute('opacity',VO?1:0);o.JOPA.setAttribute('opacity',JP?1:0);
+  o.OBL.setAttribute('opacity',OB||OKP||BT?1:0);o.ZUB.setAttribute('opacity',ZP?1:0);o.VOICES.forEach((b,j)=>b.setAttribute('opacity',VO&&j===LP%o.VOICES.length?1:0));o.JOPA.setAttribute('opacity',JP?1:0);
   o.ARM.setAttribute('opacity',JP?1:0);if(JP)o.ARM.setAttribute('transform',`rotate(${(RM?0:Math.sin(t*14)*22).toFixed(1)} 0 27)`);o.ARM0.setAttribute('opacity',JP?0:1);
   // «ок» → из её «обломись» бьёт молния в зубы формулы, ба-бах, от каждого откалывается по кусочку и падает
   const lap=Math.floor((t-3)/PL.T),rw=Math.max(0,lap)%o.rows;
