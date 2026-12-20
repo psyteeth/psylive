@@ -2298,7 +2298,10 @@ const scrOn=()=>{if(S.scr)return;const D=3+S.PL.T*S.rows,w=ce('div','uwscr'),d=c
   d.onpointermove=e=>{if(x0==null)return;if(Math.abs(e.clientX-x0)>4)mv=true;if(!mv)return;sc.v=Math.max(0,Math.min(D,e.clientX/innerWidth*D));t0=performance.now()-sc.v*1000;SND.stop()};
   d.onpointerup=d.onpointercancel=()=>{if(x0!=null&&!mv)sc.b.click();x0=null;d.classList.remove('d')};
   w.append(d);document.querySelector('.uwl').append(w)};
-addEventListener('keydown',e=>{if(e.key===' '&&S&&S.scr&&e.target.tagName!=='BUTTON'){e.preventDefault();S.scr.b.click()}});
+// пробел — пауза / дальше, где бы ни стоял фокус (кнопка «← все участники» и т.п. пробел не получает)
+const scrK=e=>e.key===' '&&S&&S.scr&&!/INPUT|TEXTAREA/.test(e.target.tagName);
+addEventListener('keydown',e=>{if(!scrK(e))return;e.preventDefault();e.stopPropagation();if(!e.repeat)S.scr.b.click()},true);
+addEventListener('keyup',e=>{if(scrK(e)){e.preventDefault();e.stopPropagation()}},true);
 const scrF=n=>{const sc=S.scr;if(sc.p)t0=n-sc.v*1000;else if((n-t0)/1000>sc.D)t0=n-3000;sc.d.style.left=((n-t0)/1000/sc.D*100).toFixed(2)+'%'};
 const frame=n=>{if(!on)return;leave();if(PQ){raf=requestAnimationFrame(frame);return}if(S&&S.scr)scrF(n);const t=(n-t0)/1000,o=S,Y=o.Y,PL=o.PL,LP=Math.max(0,Math.floor((t-3)/PL.T));  // LP — номер круга для чередующихся реплик
   // первые 3 с стоит на старте, пока проявляется сцена; дальше идёт по кругу
