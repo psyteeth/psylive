@@ -1,7 +1,7 @@
 /* «Предыстория» Галины и Бориса: комикс в тетради поверх сцены (кнопка рядом со звуком).
    Всё сидит на треке audio/predyst.m4a (32,5 с): кадры листаются сами на сильных долях (AT), финал кончается с музыкой.
-   Стрелки, свайп и касание — по желанию: вперёд — музыка не прыгает, автолистание ждёт, пока она догонит;
-   назад — музыка затихает и ждёт, пока человек снова долистает до того места, где она остановилась.
+   Стоит человеку листнуть самому (стрелка, свайп, касание, клавиша) — музыка затихает, автолистание выключается,
+   дальше кадры только по его нажатиям. Долистал до конца и нажал «дальше» — финал идёт сам, под концовку трека.
    Звук выключен на сцене — листается так же, только молча. После «произошло расщепление» финал идёт сам:
    круг поворачивается по часовой, растёт, ангел уменьшается и встаёт на место героя — и сцена начинается сначала.
    PREDYST.open({g:'m'|'f', ac:AudioContext|null, mute:bool, hero:()=>DOMRect головы героя, restart(), resume()}); PREDYST.kill() — убрать молча. */
@@ -87,7 +87,7 @@ const angel=(q,x,y,s,op)=>{q.an.setAttribute('opacity',op.toFixed(3));if(op>0)q.
 const withTwo=(q,a)=>{const p=turn(q,a),v=q.D.two.v;angel(q,v[0]+p[0]*v[2]/100,v[1]+p[1]*v[2]/100,p[2]*v[2]/100,v[3])};
 const go=(q,i)=>{if(i<0)return;q.i=i;q.t=now();q.from={};for(const k in q.D)q.from[k]=q.D[k].v||[0,0,0,0];q.fin=i>LAST?q.t:null;q.nB=0;
   q.dots.forEach((d,j)=>d.classList.toggle('on',j===Math.min(i,LAST)));q.prev.disabled=i===0;q.live.textContent=q.say[Math.min(i,LAST+1)]};
-const next=()=>{const q=Q;if(!q)return;if(q.fin==null){go(q,q.i+1);if(!q.run&&q.i>=frameAt(q.p0))play(q,Math.max(q.p0,AT[Math.min(q.i,LAST)]));return}const u=now()-q.fin;if(u<FIN.cap2)q.fin-=FIN.cap2-u;else if(u<FIN.zoom[0])q.fin-=FIN.zoom[0]-u};
+const next=()=>{const q=Q;if(!q)return;if(q.fin==null){hush(q);go(q,q.i+1);if(q.fin!=null)play(q,FIN0);return}const u=now()-q.fin;if(u<FIN.cap2)q.fin-=FIN.cap2-u;else if(u<FIN.zoom[0])q.fin-=FIN.zoom[0]-u};
 const back=()=>{const q=Q;if(!q||q.i===0)return;hush(q);if(q.fin==null)return go(q,q.i-1);if(now()-q.fin<FIN.zoom[0])go(q,LAST)};
 const frameAt=p=>{let i=0;while(i<LAST&&AT[i+1]<=p)i++;return i};
 const draw=q=>{
