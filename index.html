@@ -2340,7 +2340,7 @@ const frame=n=>{if(!on)return;leave();if(PQ){raf=requestAnimationFrame(frame);re
   const u=a.u||0,inR=k==='R',ep=inR?u-o.rD:-1,E1=EP.q,E2=E1+EP.obl,E3=E2+EP.ok,E4=E3+EP.bolt,E5=E4+EP.zub,E6=E5+EP.voice,
     QP=inR&&ep>=0&&ep<E1,OB=inR&&ep>=E1&&ep<E2,OKP=inR&&ep>=E2&&ep<E3,BT=inR&&ep>=E3&&ep<E4,ZP=inR&&ep>=E4&&ep<E5,VO=inR&&ep>=E5,JP=inR&&ep>=E6;
   const bob=!still&&!RM?Math.abs(Math.sin(t*(k==='Rs'||k==='hes'?3.5:6)))*2:0;o.hero.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(hy-bob).toFixed(1)})`);
-  if(o.TV){const d=Math.hypot(a.x-o.tvP[0],hy-o.tvP[1]);o.TV.setAttribute('opacity',(.25+.75*C((d-90)/160)).toFixed(2));o.tvN.setAttribute('opacity',!RM&&t%17<.6?1:0)}  // рядом героиня — фон; раз в 17 с экран рябит
+  if(o.TV){const d=Math.hypot(a.x-o.tvP[0],hy-o.tvP[1]);o.TV.setAttribute('opacity',(.12+.88*C((d-90)/160)).toFixed(2));o.tvN.setAttribute('opacity',!RM&&t%17<.6?1:0)}  // рядом героиня — фон; раз в 17 с экран рябит
   // внизу головы хвалят — улыбка растёт; потом какое-то время живёт довольный
   const fA=k==='R'&&LO?(JP||QP?'annoy':OB?'mad':OKP?'smug':BT?'scared':'sad'):MX?'scared':a.f,rs=k==='Rs'?C(a.gp*6+.35):k==='Rp'||(k==='live'&&(a.last||a.f==='res'))?1:-1,fk=rs>=0?'res'+Math.round(rs*20):fA;
   if(o.face._k!==fk){o.face.innerHTML=rs>=0?resFace(Math.round(rs*20)/20):FC[fA];o.face._k=fk}
