@@ -2212,12 +2212,13 @@ const headsOf=cases=>{const m=cases.filter(c=>c.g==='m'),f=cases.filter(c=>c.g!=
 /* Звук: pride — начало морального возвышения (появилась шкала святости), dead — пока головы «мертвы» у т.Б.
    Браузер разрешает звук только после касания: сцену открыли кликом — сразу, по ссылке — после первого касания. */
 const SND={ac:null,b:{},cur:null,off:false,
-  init(){if(this.ac)return;const K=window.AudioContext||window.webkitAudioContext;if(!K)return;this.ac=new K();
+  init(){if(this.ac)return;const K=window.AudioContext||window.webkitAudioContext;if(!K)return;this.ac=new K();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}  // iPhone: звук идёт и при беззвучном режиме, как у видео
+   
     ['pride','dead'].forEach(n=>fetch(`audio/${n}.m4a?v=3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((y,x)=>this.ac.decodeAudioData(a,y,x))).then(b=>{this.b[n]=b}).catch(()=>{}))},
   wake(){if(this.ac&&this.ac.state!=='running')this.ac.resume().catch(()=>{})},
   play(n){this.stop();if(this.off||document.hidden||!this.ac||this.ac.state!=='running'||!this.b[n])return;const q=this.ac.createBufferSource(),g=this.ac.createGain();g.gain.value=.7;q.buffer=this.b[n];q.connect(g);g.connect(this.ac.destination);q.start();this.cur=q},
   stop(){if(this.cur){try{this.cur.stop()}catch(e){}this.cur=null}}};
-addEventListener('pointerdown',()=>{if(on)SND.wake()});document.addEventListener('visibilitychange',()=>{if(document.hidden)SND.stop()});
+['pointerdown','pointerup','touchend','click','keydown'].forEach(n=>addEventListener(n,()=>{if(on){SND.init();SND.wake()}},{capture:true,passive:true}));  // iPhone даёт включить звук только на отпускание пальца (touchend/click), не на касаниеdocument.addEventListener('visibilitychange',()=>{if(document.hidden)SND.stop()});
 /* Досье (data/dossier.json): нажали плашку т.Б — попап про верхних человечков (спарринг-партнёры: угроза герою в т.А),
    плашку т.А — про нижние головы (альфа-жертвы: угроза в т.Б). items — абзацы: строка или {h: подзаголовок, t: текст}.
    Пока открыт — сцена на паузе, как с «Предысторией». */
