@@ -592,10 +592,16 @@ const place=p=>{if(p.gaze)p.el.style.setProperty('--gx',(Math.max(-1,Math.min(1,
   const fy=104+p.y*(AH-118),bob=p.moving&&!RM?Math.abs(Math.sin(p.walk/110))*3:0;
   p.el.style.transform=`translate(${(p.x*AW-20).toFixed(1)}px,${(fy-84-bob).toFixed(1)}px)`;
   p.el.style.setProperty('--s',s.toFixed(3));p.el.style.zIndex=p.el.classList.contains('talk')?300:Math.round(p.y*100);
-  p.el.classList.toggle('r',p.side?p.side=='l':p.x*AW>Math.max(AW*.5,AW-230))}; // side: бабл раскрывается от триггера
+  const bw=p.el.classList.contains('talk')&&p.b.offsetWidth||230,px=p.x*AW; // side: бабл раскрывается от триггера, но если к краю места нет — в другую сторону
+  p.el.classList.toggle('r',p.side?(p.side=='l'?px>bw-30||AW-px<bw-30:AW-px<bw-30&&px>AW-px):px>Math.max(AW*.5,AW-230))};
 let last=performance.now();
 let calm=false; // идёт диалог: фон гуляет медленно и спокойно, без рывков («сабай-сабай»)
 let trigChk=0;
+// бабл говорящего не вылезает за край площадки и тогда, когда человечек уже стоит у края или идёт: каждый кадр сдвигаем внутрь
+const bxFix=()=>{let a=null;for(const p of P){if(!p.el.classList.contains('talk')||!p.b)continue;a=a||A.getBoundingClientRect();
+    const r=p.b.getBoundingClientRect();if(!r.width)continue;const cur=parseFloat(p.b.style.getPropertyValue('--bx'))||0,l=r.left-cur,rr=r.right-cur;
+    let dx=l<a.left+6?a.left+6-l:rr>a.right-6?a.right-6-rr:0;if(p.x>0&&p.x<1)dx=Math.max(-(r.width-34),Math.min(r.width-34,dx)); /* хвостик над головой; кто ещё за краем — бабл целиком внутрь */
+    if(Math.abs(dx-cur)>.5){if(dx)p.b.style.setProperty('--bx',dx.toFixed(1)+'px');else p.b.style.removeProperty('--bx')}}};
 const tick=t=>{const dt=Math.min(50,t-last);last=t;
   if(t>trigChk){trigChk=t+250;const ak=ATKR().length;if(TRIG().length){for(const p of P)if(!p.lock&&!p.sad&&!p.bot){
       p.flee=ak&&fearPx(p.x,p.y,p)<300; // атакующий рядом — бегом
@@ -610,7 +616,7 @@ const tick=t=>{const dt=Math.min(50,t-last);last=t;
     if(calm||p.tk){const tk=calm&&!p.lock&&!p.el.classList.contains('cast')&&(zone&&p.x>zone.l&&p.x<zone.r&&p.y>zone.t&&p.y<zone.b||inAvoid(p.x,p.y));
       if(tk!==!!p.tk){p.tk=tk;p.el.classList.toggle('tuck',tk)}}
     place(p)}
-  requestAnimationFrame(tick)};
+  bxFix();requestAnimationFrame(tick)};
 
 const say=(p,txt,ms,kind)=>{p.b.textContent=soft(txt);p.el.classList.add('talk');['fight','pb','pa','paa','react','brag','emo','think'].forEach(k=>p.el.classList.toggle(k,kind==k));
   // бабл не вылезает за край площадки (узкий экран, человечек у края): сдвигаем его внутрь
