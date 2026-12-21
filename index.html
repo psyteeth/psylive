@@ -792,7 +792,8 @@ const throwToy=(p,k)=>{const el=document.createElement('div');el.className='toy'
 const prop=(p,e,to)=>{const el=document.createElement('div');el.className='toy prop';el.textContent=e;const [x,y]=feetPx(p);
   el.style.transform=`translate(${x-11}px,${y-60}px) scale(.3)`;A.append(el);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transform=`translate(${to[0]-11}px,${to[1]-11}px) scale(1.15)`}));return el};
-const storyScene=(C,done)=>{const [i,role,f0,said,a,fa,aa,faa,b,fb,portal,tooth]=C,p=P[i],chain=C[14]||[],intro=C[15]||[];
+const storyScene=(C,done)=>{const [i,role,f0,said,a_,fa,aa,faa,b,fb,portal,tooth]=C,p=P[i],chain=C[14]||[],intro=C[15]||[],
+    a=/^без точки а/i.test(a_||'')?'':a_; // «без точки А» в ответе_А: сразу ответ из Б (совсем пустую ячейку сайт не пропускает)
   const side=Math.random()<.5?'l':'r',narrow=AW<600,cy=.58,many=/,/.test(role||''),
     // трое триггеров встают в ряд с одной стороны. На узком экране места мало: участник и все триггеры — через равный шаг,
     // от её подписи у одного края до таблички крайнего у другого, чтобы никто ни на кого не налезал
