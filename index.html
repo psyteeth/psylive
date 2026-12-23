@@ -203,6 +203,7 @@ body.newb .tooth.off{opacity:1}
 .way{position:relative;z-index:4;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:var(--ink);font-family:Inter,system-ui,sans-serif}
 .arena>.way{position:absolute;inset:0;padding:10px 14px 12px}.pl>.way{height:490px;margin:0 -14px;padding:8px 10px;border-top:2px dashed var(--fig);border-bottom:2px dashed var(--fig)}
 .way .wh{display:flex;align-items:center;gap:10px;min-height:44px}.way .wh b{font:700 18px/1.2 Inter,system-ui,sans-serif}.way .wh span{color:var(--mute);font-size:14px}
+.way .pfd{fill:#e0659c!important;stroke:#2a2a35;stroke-width:1.5} /* круг психофитнеса на тропе — сердечко */
 .way .wt{margin-left:auto;flex:none;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
 .way .ws{position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}.way .wi{position:relative;height:100%}.way .wi svg{position:absolute;left:0;top:0;display:block;overflow:visible}
 .way .wl{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1 8}.way .wl.nx{opacity:.35}
@@ -448,6 +449,7 @@ body.uwon .uwdot{display:none}body.uwon .cnt{display:none}body.uwon .arena>.p{op
 <button class="uwdot" id="uwdot" type="button" aria-label="Универсальная женщина"></button><button class="uwdot m" id="uwdotm" type="button" aria-label="Универсальный мужчина"></button>
 <script src="portret.js"></script>
 <script src="predyst.js"></script>
+<script src="fitnes.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -1418,7 +1420,12 @@ const wayOf=p=>{const H=DATA.path;if(!H||!H.start||p.bot)return null;const w=(DA
     // у каждого тренера свой цвет; в один день у разных тренеров — разные точки (r[2] — тренеры по эфирам, 0 — неизвестен)
   const t0=Date.parse(H.start),from=Math.ceil((WAY_FROM-t0)/864e5),off=r[1].filter(d=>d<from).length,D=[],TR=r[2]||[];if(!r[1].length)return null;r[1].forEach((d,i)=>{const l=D[D.length-1],tr=TR[i]||0;if(l&&l.d===d&&l.tr===tr){l.n++;l.k=i+1}else{const t=new Date(t0+d*864e5);D.push({d,tr,n:1,k:i+1,day:t.getUTCDate(),m:t.getUTCMonth(),y:t.getUTCFullYear(),t:null})}});
   (H.talks||[]).forEach(x=>{if(x[0]!==w)return;const tr=x[5]||0,s=D.find(s=>s.d===x[1]&&!s.t&&(!tr||s.tr===tr))||D.find(s=>s.d===x[1]&&!s.t);if(s)s.t=[...x.slice(2,5),x[6]||'']});
-  return{D:D.filter(s=>s.d>=from).map(s=>({...s,k:s.k-off})),N:r[1].length-off,DA:D,NA:r[1].length}};
+  // пройденные круги психофитнеса (fitnes.js) — своя точка на тропе в тот день, даже без эфира; эфиры не считает
+  (window.PF?PF.done(p.name):[]).forEach((ds,j)=>{const d=Math.round((Date.parse(ds)-t0)/864e5),t=new Date(t0+d*864e5),k=D.filter(s=>!s.pf&&s.d<=d).length?D.filter(s=>!s.pf&&s.d<=d).pop().k:0;
+    D.push({d,tr:0,n:0,k,pf:j+1,day:t.getUTCDate(),m:t.getUTCMonth(),y:t.getUTCFullYear(),t:null})});D.sort((a,b)=>a.d-b.d||(a.pf?1:0)-(b.pf?1:0));
+  return{D:D.filter(s=>s.d>=from).map(s=>({...s,k:s.k-off})),N:r[1].length-off,DA:D.filter(s=>!s.pf),NA:r[1].length}};
+// для fitnes.js (он снаружи этого скрипта): перерисовать открытый путь после круга психофитнеса и счётчик событий
+window.PFH={redraw:()=>{if(WAY&&!WAY.all){const p=WAY.p;wayStop();wayStart(p)}},ev:n=>stat.ev('психофитнес/'+n)};
 const wayStop=()=>{if(!WAY)return;cancelAnimationFrame(WAY.raf);WAY.ro.disconnect();WAY.el.remove();WAY=null;document.body.classList.remove('hasway')};
 const ruN=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
 const wayMan=(c,cls)=>`<g class="wm ${cls}"><path class="bo" d="M0 -48V0M-14 -27H14M-15 0H15"/><circle class="he" cy="-61" r="13" fill="var(--hf,#ffd95a)" stroke="${c}"/><path class="fa" d="M-4.5 -66v4M4.5 -66v4M-6 -58Q0 -51 6 -58"/></g>`;
@@ -1427,7 +1434,7 @@ const wayStart=p=>{if(WAY&&WAY.p===p)return wayPlace();wayStop();const w=wayOf(p
   el.innerHTML='<div class="wh"><b aria-live="polite"></b><span></span><button class="wt" type="button"></button></div><div class="ws"><div class="wi"></div></div><div class="wf"><button class="wa" type="button" aria-label="Предыдущий эфир">‹</button><div class="wg"></div><button class="wa" type="button" aria-label="Следующий эфир">›</button></div>';
   WAY={p,el,D:w.D,N:w.N,DA:w.DA,NA:w.NA,i:Math.max(0,w.D.length-1),all:!w.D.length,raf:0,w:0,h:0,ro:null};document.body.classList.add('hasway');
   const [pr,nx]=el.querySelectorAll('.wa');
-  pr.onclick=()=>wayGo(WAY.i-1);nx.onclick=()=>wayGo(WAY.i+1);el.querySelector('.wt').onclick=()=>{if(!WAY.D.length)return;WAY.all=!WAY.all;stat.ev('путь/'+(WAY.all?'весь':'по дням'));wayDraw()};
+  pr.onclick=()=>wayGo(WAY.i-1);nx.onclick=()=>wayGo(WAY.i+1);el.querySelector('.wt').onclick=()=>{if(window.pfOpen)pfOpen(WAY.p)}; // «Психофитнес» вместо «весь путь» (владелец 23.12)
   const hit=e=>{const g=e.target.closest('.st');if(!g||!WAY.D.length)return;if(WAY.all){WAY.all=false;WAY.i=+g.dataset.i;wayDraw()}else wayGo(+g.dataset.i)};
   el.addEventListener('click',hit);el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.st')){e.preventDefault();hit(e)}});
   WAY.ro=new ResizeObserver(()=>{if(!WAY)return;wayPlace();const s=el.querySelector('.ws');if(s.clientWidth&&(s.clientWidth!==WAY.w||s.clientHeight!==WAY.h))wayDraw()});
@@ -1452,9 +1459,9 @@ const wayAt=(x,done)=>{if(done&&typeof cmpn!='undefined')setTimeout(()=>{const W
   if(done)cmpn.forEach(o=>{o.next=0;target(o)})}; // баблы встали: спутник отходит с них
 const wayMark=()=>{const W=WAY,s=W.D[W.i],e=W.el,f=W.p.g==='f',q=c=>e.querySelector(c);
   q('.wh b').textContent=`${s.day} ${WM[s.m]}`+(s.y!==W.D[W.D.length-1].y?' '+s.y:'');
-  q('.wh span').textContent=(s.n>1?`эфиры ${s.k-s.n+1}–${s.k}`:`эфир ${s.k}`)+` из ${W.N}`;q('.wt').textContent='весь путь';
+  q('.wh span').textContent=s.pf?`психофитнес, круг ${s.pf}`:(s.n>1?`эфиры ${s.k-s.n+1}–${s.k}`:`эфир ${s.k}`)+` из ${W.N}`;q('.wt').textContent='Психофитнес';
   const g=q('.wg'),th=s.t&&s.t[3];g.classList.toggle('nv',!th);
-  g.textContent=th?(/^\s*эфир[:\s]/i.test(th)?'':'Тема: ')+soft(th):(W.p.g==='m'?'был':f?'была':'эфир')+(W.p.g==='m'||f?(s.n>1?` на ${s.n} эфирах за день`:' на эфире'):'');
+  g.textContent=s.pf?(W.p.g==='m'?'прошёл':f?'прошла':'пройден')+' круг психофитнеса':th?(/^\s*эфир[:\s]/i.test(th)?'':'Тема: ')+soft(th):(W.p.g==='m'?'был':f?'была':'эфир')+(W.p.g==='m'||f?(s.n>1?` на ${s.n} эфирах за день`:' на эфире'):'');
   const[a,b]=e.querySelectorAll('.wa');a.hidden=b.hidden=false;a.disabled=!W.i;b.disabled=W.i===W.D.length-1;
   e.querySelectorAll('.st').forEach(n=>{const i=+n.dataset.i;n.classList.toggle('on',i===W.i);n.classList.toggle('nx',i>W.i)});
   const nx=q('.wl.nx'),pa=q('.wl:not(.nx)');pa.setAttribute('d',W.line(W.X[0],W.X[W.i]));nx.setAttribute('d',W.line(W.X[W.i],W.X[W.X.length-1]))};
@@ -1463,7 +1470,7 @@ const wayDraw=()=>{const W=WAY,s=W.el.querySelector('.ws'),box=W.el.querySelecto
   const H=W.h,pad=Math.max(130,W.w/2);let x=pad;W.X=W.D.map((d,i)=>{if(i)x+=30+Math.min(d.d-W.D[i-1].d,24)*7;return x});const TW=x+pad+40,base=H-62;
   W.Y=x=>base+Math.sin(x/58)*12+Math.sin(x/23)*4;W.line=(a,b)=>{let d='';for(let u=a;u<b;u+=6)d+=(d?'L':'M')+u.toFixed(1)+' '+W.Y(u).toFixed(1);return d+(d?'L':'M')+b.toFixed(1)+' '+W.Y(b).toFixed(1)};
   box.style.width=TW+'px';box.innerHTML=`<svg width="${TW}" height="${H}"><path class="wl"/><path class="wl nx"/>`+W.D.map((d,i)=>{const X=W.X[i],Y=W.Y(X),l=i?W.D[i-1]:null,nm=!l||l.m!==d.m||l.y!==d.y;
-    return `<g class="st${d.t?' tk':''}" data-i="${i}" role="button" tabindex="0" aria-label="${d.day} ${WM[d.m]}" ${d.tr||d.t?` style="--tc:${WAY_TC[d.tr]||WAY_TC[1]}"`:''}><rect class="h" x="${X-18}" y="${Y-18}" width="36" height="${H-Y+14}"/>${(()=>{const r=(d.n>1?8:6)+(d.t?1:0);return d.tr?`<rect class="d" x="${X-r}" y="${Y-r}" width="${2*r}" height="${2*r}" rx="2"/>`:`<circle class="d" cx="${X}" cy="${Y}" r="${r}"/>`})()}${l&&l.d===d.d?'':`<text x="${X}" y="${H-24}">${d.day}</text>`}${nm?`<text class="mo" x="${X}" y="${H-7}">${WM3[d.m]}${!i||l.y!==d.y?' '+d.y:''}</text>`:''}</g>`}).join('')+
+    return `<g class="st${d.t?' tk':''}" data-i="${i}" role="button" tabindex="0" aria-label="${d.day} ${WM[d.m]}" ${d.tr||d.t?` style="--tc:${WAY_TC[d.tr]||WAY_TC[1]}"`:''}><rect class="h" x="${X-18}" y="${Y-18}" width="36" height="${H-Y+14}"/>${(()=>{const r=(d.n>1?8:6)+(d.t?1:0);return d.pf?`<path class="d pfd" d="M${X} ${Y+8}C${X-13} ${Y-1} ${X-8} ${Y-12} ${X} ${Y-5}C${X+8} ${Y-12} ${X+13} ${Y-1} ${X} ${Y+8}Z"/>`:d.tr?`<rect class="d" x="${X-r}" y="${Y-r}" width="${2*r}" height="${2*r}" rx="2"/>`:`<circle class="d" cx="${X}" cy="${Y}" r="${r}"/>`})()}${l&&l.d===d.d?'':`<text x="${X}" y="${H-24}">${d.day}</text>`}${nm?`<text class="mo" x="${X}" y="${H-7}">${WM3[d.m]}${!i||l.y!==d.y?' '+d.y:''}</text>`:''}</g>`}).join('')+
     wayMan('#1D9E75','tr')+wayMan(W.p.c||'#e0659c','me')+'</svg><div class="wb"></div><div class="wb tr"></div>';
   wayMark();wayAt(W.X[W.i],true)};
 const wayAll=box=>{const W=WAY,w=W.w,H=W.h,N=W.NA,top=(Math.floor(N/30)+1)*30,M=top+Math.max(10,top*.12),x0=34,x1=w-40,yA=H-64,yB=96;box.style.width=w+'px';
