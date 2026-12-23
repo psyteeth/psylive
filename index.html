@@ -1325,6 +1325,9 @@ const newbScene=(p,f,tooth)=>{if(NB&&NB.p===p.name)return;newbStop();document.bo
   const dream=adj.length?'Так хочется быть '+(adj.length>1?nbIns(adj[0],fem)+' и '+nbIns(adj[adj.length-1],fem):nbIns(adj[0],fem)):'Так хочется в точку Б';
   const bPeople=adj.length?nbWrap(adj.map(nbPl).join(' '),22):nbWrap((f[2]&&!/^уточн/i.test(f[2])?soft(f[2]).replace(/\s*\(.*$/,''):'').trim(),22);
   const tA=f[1]&&!/^уточн/i.test(f[1])?soft(f[1]).replace(/\s*\(.*$/,'').trim():'';
+  const say4=/^я /.test(sayA)?'Здесь '+sayA:sayA.charAt(0).toUpperCase()+sayA.slice(1),pc=say4.split(/,\s*/);
+  const L4=pc.flatMap((c,i)=>nbWrap(c+(i<pc.length-1?',':''),26)).slice(0,4),w4=Math.min(360,Math.max(240,Math.max(...L4.map(l=>l.length))*10.5+70)),h4=Math.max(70,L4.length*22+50);
+  const B4=[Math.max(w4/2+6,215),Math.min(G.h-4-h4/2,430+h4/2),w4,h4];
   const hx=G.P[0],[mx,my]=G.M;
   el.innerHTML=`<svg preserveAspectRatio="xMidYMid meet" viewBox="0 0 ${G.w} ${G.h}">`+G.S.map(d=>`<path class="nbseg" d="${d}"/>`).join('')+
     // т. Б: классные люди, подпись, «точка Б», «реальность»
@@ -1338,7 +1341,7 @@ const newbScene=(p,f,tooth)=>{if(NB&&NB.p===p.name)return;newbStop();document.bo
     nbBubble('nbq1',[195,158,250,72],nbWrap(dream,24),[hx+12,G.P[1]-112])+
     nbBubble('nbq3',[140,96,190,58],['Не тут-то было!'],[mx-10,my-112])+
     nbBubble('nbq2',[536,214,124,58],['Здесь','спокойнее'],[G.A[0]+22,G.A[1]-104])+
-    (sayA?nbBubble('nbq4',[215,470,260,78],nbWrap(/^я /.test(sayA)?'Здесь '+sayA:sayA.charAt(0).toUpperCase()+sayA.slice(1),22).slice(0,3),[mx-4,my+6]):'')+`</svg>`;
+    (sayA?nbBubble('nbq4',B4,L4,[mx-4,my+6]):'')+`</svg>`;
   const segs=[...el.querySelectorAll('.nbseg')],lens=segs.map(s=>s.getTotalLength()),mw=el.querySelector('.nbmw'),face=mw.querySelector('.nbe');
   const rw=el.querySelector('.nbr'),rface=rw.querySelector('.nbhd .nbe'),q=n=>el.querySelector('.nbq'+n);
   // нет близкого в скобках — в центре сразу зуб
