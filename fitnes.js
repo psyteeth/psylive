@@ -5,7 +5,7 @@
    ник и даты пройденных кругов — они рисуются на пути отдельной точкой. */
 (() => {
   // ссылка веб-приложения apps_script/psyfitnes.gs (…/exec). Пусто — всё хранится только в браузере.
-  const PF_URL = '';
+  const PF_URL = 'https://script.google.com/macros/s/AKfycbxae0Z8WH1ImTfgTKSRy-34QpqRVYm6sAJZdHi0o-_zE_tvnqNvLFbv3yfEdTCksfd-/exec';
   const VM = id => `https://player.vimeo.com/video/${id}?dnt=1&title=0&byline=0&portrait=0`;
   const RT = 'https://rutube.ru/play/embed/99d95bcccbe904e89f16870d5d312ae5/?p=WiXcjEYWbA9_-tVX7usTBg';
   // g(f, m): слово в женском/мужском роде по полу участника
