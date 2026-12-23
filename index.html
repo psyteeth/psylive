@@ -204,6 +204,7 @@ body.newb .tooth.off{opacity:1}
 .arena>.way{position:absolute;inset:0;padding:10px 14px 12px}.pl>.way{height:490px;margin:0 -14px;padding:8px 10px;border-top:2px dashed var(--fig);border-bottom:2px dashed var(--fig)}
 .way .wh{display:flex;align-items:center;gap:10px;min-height:44px}.way .wh b{font:700 18px/1.2 Inter,system-ui,sans-serif}.way .wh span{color:var(--mute);font-size:14px}
 .way .pfd{fill:#e0659c!important;stroke:#2a2a35;stroke-width:1.5} /* круг психофитнеса на тропе — сердечко */
+.way .wt{width:48px;min-width:48px;height:48px;padding:0!important;font-size:24px!important;line-height:1;display:flex;align-items:center;justify-content:center} /* психофитнес: кружок с мозгом (владелец 23.12) */
 .way .wt{margin-left:auto;flex:none;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
 .way .ws{position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}.way .wi{position:relative;height:100%}.way .wi svg{position:absolute;left:0;top:0;display:block;overflow:visible}
 .way .wl{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1 8}.way .wl.nx{opacity:.35}
@@ -1459,7 +1460,7 @@ const wayAt=(x,done)=>{if(done&&typeof cmpn!='undefined')setTimeout(()=>{const W
   if(done)cmpn.forEach(o=>{o.next=0;target(o)})}; // баблы встали: спутник отходит с них
 const wayMark=()=>{const W=WAY,s=W.D[W.i],e=W.el,f=W.p.g==='f',q=c=>e.querySelector(c);
   q('.wh b').textContent=`${s.day} ${WM[s.m]}`+(s.y!==W.D[W.D.length-1].y?' '+s.y:'');
-  q('.wh span').textContent=s.pf?`психофитнес, круг ${s.pf}`:(s.n>1?`эфиры ${s.k-s.n+1}–${s.k}`:`эфир ${s.k}`)+` из ${W.N}`;q('.wt').textContent='Психофитнес';
+  q('.wh span').textContent=s.pf?`психофитнес, круг ${s.pf}`:(s.n>1?`эфиры ${s.k-s.n+1}–${s.k}`:`эфир ${s.k}`)+` из ${W.N}`;q('.wt').textContent='🧠';q('.wt').setAttribute('aria-label','Психофитнес');q('.wt').title='Психофитнес';
   const g=q('.wg'),th=s.t&&s.t[3];g.classList.toggle('nv',!th);
   g.textContent=s.pf?(W.p.g==='m'?'прошёл':f?'прошла':'пройден')+' круг психофитнеса':th?(/^\s*эфир[:\s]/i.test(th)?'':'Тема: ')+soft(th):(W.p.g==='m'?'был':f?'была':'эфир')+(W.p.g==='m'||f?(s.n>1?` на ${s.n} эфирах за день`:' на эфире'):'');
   const[a,b]=e.querySelectorAll('.wa');a.hidden=b.hidden=false;a.disabled=!W.i;b.disabled=W.i===W.D.length-1;
