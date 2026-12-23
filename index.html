@@ -1294,6 +1294,8 @@ const NBSTK=['M0 -40C1 -28 -1 -12 0 0M-9 -25L9 -23M-8 0L9 1','M0 -40C-1 -26 2 -1
   'M0 -40C2 -26 0 -14 -2 0M-8 -26L9 -22M-10 1L6 -1','M0 -40C-1 -28 1 -14 0 0M-9 -23L9 -24M-8 0L9 0'];
 const NBHAIR={f:['M-19 -50C-24 -70 -11 -77 0 -77C11 -77 24 -70 19 -50C21 -40 23 -30 20 -20C16 -24 15 -34 14 -42C10 -38 -10 -38 -14 -42C-15 -34 -16 -24 -20 -20C-23 -30 -21 -40 -19 -50Z','M-17 -61C-12 -74 12 -74 17 -61C9 -67 -2 -66 -17 -61Z'],
   m:['','M-17 -60C-17 -74 17 -74 17 -60C14 -64 11 -66 7 -64C2 -68 -6 -67 -10 -64C-12 -66 -15 -64 -17 -60Z'],n:['','']};
+// близкий в центре — измученный смайлик (выбор владельца 23.12), без волос
+const NBMOM='😩';
 const NBFEM=/^(мама|бабушка|жена|сестра|дочь|подруга|свекровь|тёща)$/;
 const nbMan=(cls,face,v=0,g='n')=>{const h=NBHAIR[g]||NBHAIR.n;return `<g class="${cls}"><path class="nbd" d="${NBSTK[v%NBSTK.length]}"/><g class="nbhd" transform="translate(0 7)">`+
   (h[0]?`<path class="nbh" d="${h[0]}"/>`:'')+`<text class="nbe" y="-54">${face}</text>${h[1]?`<path class="nbh" d="${h[1]}"/>`:''}</g>`+
@@ -1329,12 +1331,12 @@ const newbScene=(p,f,tooth)=>{if(NB&&NB.p===p.name)return;newbStop();document.bo
       `<text class="nbbig" x="480" y="${bPeople.length>1?134:118}">точка Б</text><text class="nbsub" x="480" y="${bPeople.length>1?158:142}">реальность</text></g>`+
     // т. А
     `<g class="nbpt"><text class="nbbig" x="490" y="412">точка А</text>`+nbWrap(tA,22).slice(0,2).map((l,i)=>`<text class="nbsub" x="490" y="${440+i*24}">${nbEsc(l)}</text>`).join('')+`</g>`+
-    `<g class="nbrw" transform="translate(${mx} ${my}) scale(${G.K})">${nbMan('nbr','🙂',2,who?(NBFEM.test(who)?'f':'m'):'n')}</g>`+
+    `<g class="nbrw" transform="translate(${mx} ${my}) scale(${G.K})">${nbMan('nbr',NBMOM,2,'n')}</g>`+
     `<g class="nbmw">${nbMan('nbm','🙂',0,'n')}<text class="nbn" y="16">${nbEsc(p.name||'')}</text></g>`+
     nbBubble('nbq1',[195,158,250,72],nbWrap(dream,24),[hx+12,G.P[1]-112])+
     nbBubble('nbq3',[140,96,190,58],['Не тут-то было!'],[mx-10,my-112])+
     nbBubble('nbq2',[536,214,124,58],['Здесь','спокойнее'],[G.A[0]+22,G.A[1]-104])+
-    (sayA?nbBubble('nbq4',[215,470,260,78],nbWrap('Здесь '+sayA,22).slice(0,3),[mx-4,my+6]):'')+`</svg>`;
+    (sayA?nbBubble('nbq4',[215,470,260,78],nbWrap(/^я /.test(sayA)?'Здесь '+sayA:sayA.charAt(0).toUpperCase()+sayA.slice(1),22).slice(0,3),[mx-4,my+6]):'')+`</svg>`;
   const segs=[...el.querySelectorAll('.nbseg')],lens=segs.map(s=>s.getTotalLength()),mw=el.querySelector('.nbmw'),face=mw.querySelector('.nbe');
   const rw=el.querySelector('.nbr'),rface=rw.querySelector('.nbhd .nbe'),q=n=>el.querySelector('.nbq'+n);
   // нет близкого в скобках — в центре сразу зуб
@@ -1353,11 +1355,11 @@ const newbScene=(p,f,tooth)=>{if(NB&&NB.p===p.name)return;newbStop();document.bo
     g.setAttribute('transform',`translate(${(Math.sin(d/30)*4).toFixed(1)} 0) rotate(${(Math.sin(d/60)*8).toFixed(1)} 0 -20)`)};
   const PH=[['wake',3000],['up',3200],['down',2600],['a',3600],['back',5400]];let ph=0,t0=performance.now();
   const tick=now=>{const [n,dur]=PH[ph],x=Math.min(1,(now-t0)/dur);
-    if(n==='wake'){at(0,0);mood('🙂');on(1,x>.05&&x<.95);on(2,0);on(3,0);on(4,0);toothHead(false);rface.textContent='🙂'}
+    if(n==='wake'){at(0,0);mood('🙂');on(1,x>.05&&x<.95);on(2,0);on(3,0);on(4,0);toothHead(false);rface.textContent=NBMOM}
     else if(n==='up'){on(1,0);at(0,eio(x));mood(x<.85?'😀':'😟');if(x>=.82&&NB.symT<0){NB.symT=now;toothHead(true);flash()}on(3,x>=.82)}
-    else if(n==='down'){at(1,eio(x));mood('😟');on(3,x<.45);if(x>.55){toothHead(false);rface.textContent='😊'}}
+    else if(n==='down'){at(1,eio(x));mood('😟');on(3,x<.45);if(x>.55){toothHead(false);rface.textContent=NBMOM}}
     else if(n==='a'){at(1,1);mood('😌');on(2,x>.05);on(4,x>.35)}
-    else{on(2,0);on(4,0);rface.textContent='🙂';NB.symT=-1;const s=1-.28*Math.sin(Math.PI*x);at(2,eio(x),s);mood(x<.85?'😇':'🙂')}
+    else{on(2,0);on(4,0);rface.textContent=NBMOM;NB.symT=-1;const s=1-.28*Math.sin(Math.PI*x);at(2,eio(x),s);mood(x<.85?'😇':'🙂')}
     shake(now);if(x>=1){ph=(ph+1)%PH.length;t0=now}};
   // ?nbt=мс — неподвижный кадр через столько-то мс от начала цикла (для скриншотов)
   if(NBTQ!=null){el.classList.add('nbstill');const s0=t0;for(let t=0;t<=+NBTQ;t+=40)tick(s0+t);
