@@ -557,8 +557,17 @@ let oldSide=0,knock=[],knockT=0,knockHold=0;  // knockHold: после кажд�
 const knockOld=(p,e)=>{e.stopPropagation();const n=performance.now();if(n-knockT>6000)knock=[];knockT=n;knockHold=n+5000;
   if(!focus&&!sel&&(scene||curScene)){if(curScene)curScene.stop();scene=false;stat.now('');P.forEach(o=>{o.el.classList.remove('cast','rxon','talk','named','speaking');if(!o.lock){o.next=0;target(o)}})}
   kick(5200);
-  knock=[...knock,p.x<.5?'L':'R'].slice(-4);if(knock.join('')!=='RLLR')return;knock=[];
+  knock=[...knock,p.x<.5?'L':'R'].slice(-7);const kk=knock.join('');if(kk==='RRRLRRR'){knock=[];return testIn()}if(!kk.endsWith('RLLR'))return;knock=[];
   old.forEach(o=>o.el.animate([{opacity:1,filter:'none'},{}],{duration:1200}));letIn()};
+/* Тестовый персонаж владельца (24.12): другой стук — правая кучка 3 раза, левая 1, правая 3. На нём проверяются психофитнес и дыхание.
+   Его нет ни в данных, ни в толпе, ни в счётчике: появляется только на своей странице и исчезает при выходе. Ссылка #p=Тест сама по себе
+   не открывает; работает лишь в той же вкладке, пока из персонажа не вышли (обновление страницы, возврат с breath.html). */
+const TESTN='Тест';let testP=null;
+const testOn=()=>{try{return sessionStorage.getItem('psyTest')==='1'}catch(e){return false}};
+const testIn=()=>{if(testP)return;try{sessionStorage.setItem('psyTest','1')}catch(e){}
+  testP=mk({n:TESTN,g:'m',t:[]},false);testP.test=true;P.push(testP);act.push(testP);enterFocus(testP)};
+const testOut=()=>{if(!testP)return;const t=testP;testP=null;try{sessionStorage.removeItem('psyTest')}catch(e){}
+  P=P.filter(o=>o!==t);act=act.filter(o=>o!==t);t.el.remove()};
 /* зона сценки (доли ширины и высоты): пока идёт сценка, туда никто не заходит */
 let zone=null;
 /* места, куда гуляющим нельзя: баблы диалога и участники разговора (прямоугольники в пикселях площадки) */
@@ -1417,7 +1426,8 @@ let WAY=null;const WAY_FROM=Date.UTC(2026,11,1);
 // цвета тренеров на тропе по номерам из live.gs TRAINERS: 1 фиолетовый, 2 розовый, 3 синий, 4 зелёный; у эфира с тренером — квадратик
 const WAY_TC=['','#7F77DD','#D4537E','#378ADD','#1D9E75']; // без тренера: точка без разговора чёрная, с разговором — цвет 1 (старые разговоры — эфиры номера 1)
 const WM=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],WM3=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
-const wayOf=p=>{const H=DATA.path;if(!H||!H.start||p.bot)return null;const w=(DATA.people||[]).findIndex(x=>x.n===p.name),r=(H.rows||[]).find(x=>x[0]===w);if(!r)return null;
+const testRow=H=>{const n=Math.floor((Date.now()+3*36e5-Date.parse(H.start))/864e5);return[-1,[9,7,4,2,1].map(k=>n-k),[1,2,3,4,1]]}; // у тестового персонажа эфиры условные
+const wayOf=p=>{const H=DATA.path;if(!H||!H.start||p.bot)return null;const w=p.test?-1:(DATA.people||[]).findIndex(x=>x.n===p.name),r=p.test?testRow(H):(H.rows||[]).find(x=>x[0]===w);if(!r)return null;
   // точки по дням — с декабря 2026 (D, счёт эфиров с 1 декабря); «весь путь» — с первого эфира (DA)
     // у каждого тренера свой цвет; в один день у разных тренеров — разные точки (r[2] — тренеры по эфирам, 0 — неизвестен)
   const t0=Date.parse(H.start),from=Math.ceil((WAY_FROM-t0)/864e5),off=r[1].filter(d=>d<from).length,D=[],TR=r[2]||[];if(!r[1].length)return null;r[1].forEach((d,i)=>{const l=D[D.length-1],tr=TR[i]||0;if(l&&l.d===d&&l.tr===tr){l.n++;l.k=i+1}else{const t=new Date(t0+d*864e5);D.push({d,tr,n:1,k:i+1,day:t.getUTCDate(),m:t.getUTCMonth(),y:t.getUTCFullYear(),t:null})}});
@@ -1427,7 +1437,7 @@ const wayOf=p=>{const H=DATA.path;if(!H||!H.start||p.bot)return null;const w=(DA
     D.push({d,tr:0,n:0,k,pf:j+1,day:t.getUTCDate(),m:t.getUTCMonth(),y:t.getUTCFullYear(),t:null})});D.sort((a,b)=>a.d-b.d||(a.pf?1:0)-(b.pf?1:0));
   return{D:D.filter(s=>s.d>=from).map(s=>({...s,k:s.k-off})),N:r[1].length-off,DA:D.filter(s=>!s.pf),NA:r[1].length}};
 // для fitnes.js (он снаружи этого скрипта): перерисовать открытый путь после круга психофитнеса и счётчик событий
-window.PFH={redraw:()=>{if(WAY&&!WAY.all){const p=WAY.p;wayStop();wayStart(p)}},ev:n=>stat.ev('психофитнес/'+n)};
+window.PFH={redraw:()=>{if(WAY&&!WAY.all){const p=WAY.p;wayStop();wayStart(p)}},ev:n=>{if(!(focus&&focus.test))stat.ev('психофитнес/'+n)}};
 const wayStop=()=>{if(!WAY)return;cancelAnimationFrame(WAY.raf);WAY.ro.disconnect();WAY.el.remove();WAY=null;document.body.classList.remove('hasway')};
 const ruN=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
 const wayMan=(c,cls)=>`<g class="wm ${cls}"><path class="bo" d="M0 -48V0M-14 -27H14M-15 0H15"/><circle class="he" cy="-61" r="13" fill="var(--hf,#ffd95a)" stroke="${c}"/><path class="fa" d="M-4.5 -66v4M4.5 -66v4M-6 -58Q0 -51 6 -58"/></g>`;
@@ -1539,8 +1549,8 @@ const markTeeth=()=>{const mine=focus?new Set(teethOf(focus)):null;
 const playNext=()=>{if(!focus||!queue.length)return plRender();const c=queue.shift();
   if(curScene)curScene.stop();scene=true;(isAtk(c)?attackScene:storyScene)(c,()=>{scene=false;if(focus)setTimeout(playNext,1500)});if(curScene)curScene.c=c;plRender()};
 const playFrom=k=>{queue=plList().slice(k);if(queue[0])stat.ev('плейлист/'+(isAtk(queue[0])?'атака':'стычка'));playNext();if(innerWidth<900)A.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}; // на телефоне список над листом: прокручиваем к сцене
-const enterFocus=p=>{stat.ev('человечек/'+p.name);if(curScene)curScene.stop();scene=false;clearTimeout(dirT);queue=[];
-  if(focus)focus.el.classList.remove('hero');
+const enterFocus=p=>{if(!p.test)stat.ev('человечек/'+p.name);if(curScene)curScene.stop();scene=false;clearTimeout(dirT);queue=[];
+  if(focus){focus.el.classList.remove('hero');if(focus.test&&focus!==p)testOut()}
   if(sel)pick(sel);focus=p;fT=null;plOpen=false;C.hidden=true;plTab=storiesOf(p).length||!ATK.some(a=>a.who===p.name)?'life':'atk';
   document.body.classList.add('focus');p.el.classList.add('hero');p.lock=false;p.next=0;
   /* адрес карточки в ссылке: после обновления страницы откроется снова (см. openHashP) */
@@ -1550,7 +1560,7 @@ const enterFocus=p=>{stat.ev('человечек/'+p.name);if(curScene)curScene.
 const exitFocus=()=>{if(!focus)return;if(curScene)curScene.stop();scene=false;queue=[];newbStop();wayStop();prtClose();document.body.classList.remove('playing');
   focus.el.classList.remove('hero');focus=null;fT=null;cmpnSync();document.body.classList.remove('focus');PL.hidden=true;markTeeth();
   if(/^#p=/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-  act.forEach(o=>{if(!o.lock){o.next=0;target(o)}});kick(2500)};
+  testOut();act.forEach(o=>{if(!o.lock){o.next=0;target(o)}});kick(2500)};
 /* Спутник карточки (data/companions.json): {who, tooth, name, g, face}. Пока открыта карточка who (все зубы или зуб tooth),
    по полю вместе с героем ходит тот, кто его больше всего триггерит, и не сводит с него глаз. Молчит; в сценках его не видно. */
 // uw: true без face — случай только для сцен «универсальная женщина / мужчина», на карточке фигурки нет
@@ -1967,6 +1977,7 @@ addEventListener('hashchange',fromHash);fromHash();
 /* ссылка на человечка (её шлёт бот диагностики): live.psyteeth.ru/#p=Ник — сразу открывает его карточку */
 const nk=s=>String(s||'').normalize('NFD').replace(/\u0301/g,'').normalize('NFC').toLowerCase().replace(/ё/g,'е').replace(/[\s_-]+/g,' ').trim();
 function openHashP(){const m=location.hash.match(/^#p=(.+)$/);if(!m||!P.length)return;let n;try{n=nk(decodeURIComponent(m[1]))}catch(e){return}
+  if(n===nk(TESTN)){if(testOn())testIn();return} // тестовый персонаж: только после стука
   // мессенджеры рвут ссылку на пробеле («#p=Божья милость» → «#p=Божья»): если точного совпадения нет — единственный ник, который так начинается
   const L=P.filter(x=>!x.bot),pre=L.filter(x=>nk(x.name).startsWith(n+' '));
   const p=L.find(x=>nk(x.name)===n)||(pre.length===1?pre[0]:null);if(!p||!p.el)return;letIn();if(focus!==p)enterFocus(p)}
