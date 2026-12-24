@@ -204,6 +204,7 @@ body.newb .tooth.off{opacity:1}
 .arena>.way{position:absolute;inset:0;padding:10px 14px 12px}.pl>.way{height:490px;margin:0 -14px;padding:8px 10px;border-top:2px dashed var(--fig);border-bottom:2px dashed var(--fig)}
 .way .wh{display:flex;align-items:center;gap:10px;min-height:44px}.way .wh b{font:700 18px/1.2 Inter,system-ui,sans-serif}.way .wh span{color:var(--mute);font-size:14px}
 .way .pfd{fill:#e0659c!important;stroke:#2a2a35;stroke-width:1.5} /* круг психофитнеса на тропе — сердечко */
+.way .wbreath{flex:none;width:48px;height:48px;padding:0;border:2px solid var(--ink);border-radius:50%;background:var(--bg);font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer} /* дыхание: кружок рядом с мозгом */
 .way .wt{width:48px;min-width:48px;height:48px;padding:0!important;font-size:24px!important;line-height:1;display:flex;align-items:center;justify-content:center} /* психофитнес: кружок с мозгом (владелец 23.12) */
 .way .wt{margin-left:auto;flex:none;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
 .way .ws{position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}.way .wi{position:relative;height:100%}.way .wi svg{position:absolute;left:0;top:0;display:block;overflow:visible}
@@ -1432,10 +1433,10 @@ const ruN=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)
 const wayMan=(c,cls)=>`<g class="wm ${cls}"><path class="bo" d="M0 -48V0M-14 -27H14M-15 0H15"/><circle class="he" cy="-61" r="13" fill="var(--hf,#ffd95a)" stroke="${c}"/><path class="fa" d="M-4.5 -66v4M4.5 -66v4M-6 -58Q0 -51 6 -58"/></g>`;
 const wayStart=p=>{if(WAY&&WAY.p===p)return wayPlace();wayStop();const w=wayOf(p);if(!w)return;
   const el=document.createElement('section');el.className='way';el.setAttribute('aria-label','Путь по эфирам');
-  el.innerHTML='<div class="wh"><b aria-live="polite"></b><span></span><button class="wt" type="button"></button></div><div class="ws"><div class="wi"></div></div><div class="wf"><button class="wa" type="button" aria-label="Предыдущий эфир">‹</button><div class="wg"></div><button class="wa" type="button" aria-label="Следующий эфир">›</button></div>';
+  el.innerHTML='<div class="wh"><b aria-live="polite"></b><span></span><button class="wt" type="button"></button><button class="wbreath" type="button" aria-label="Дыхание" title="Дыхание">🫁</button></div><div class="ws"><div class="wi"></div></div><div class="wf"><button class="wa" type="button" aria-label="Предыдущий эфир">‹</button><div class="wg"></div><button class="wa" type="button" aria-label="Следующий эфир">›</button></div>';
   WAY={p,el,D:w.D,N:w.N,DA:w.DA,NA:w.NA,i:Math.max(0,w.D.length-1),all:!w.D.length,raf:0,w:0,h:0,ro:null};document.body.classList.add('hasway');
   const [pr,nx]=el.querySelectorAll('.wa');
-  pr.onclick=()=>wayGo(WAY.i-1);nx.onclick=()=>wayGo(WAY.i+1);el.querySelector('.wt').onclick=()=>{if(window.pfOpen)pfOpen(WAY.p)}; // «Психофитнес» вместо «весь путь» (владелец 23.12)
+  pr.onclick=()=>wayGo(WAY.i-1);nx.onclick=()=>wayGo(WAY.i+1);el.querySelector('.wt').onclick=()=>{if(window.pfOpen)pfOpen(WAY.p)};el.querySelector('.wbreath').onclick=()=>{location.href='breath.html#from='+encodeURIComponent(location.hash)}; // дыхание по Виму Хофу (владелец 24.12) // «Психофитнес» вместо «весь путь» (владелец 23.12)
   const hit=e=>{const g=e.target.closest('.st');if(!g||!WAY.D.length)return;if(WAY.all){WAY.all=false;WAY.i=+g.dataset.i;wayDraw()}else wayGo(+g.dataset.i)};
   el.addEventListener('click',hit);el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.st')){e.preventDefault();hit(e)}});
   WAY.ro=new ResizeObserver(()=>{if(!WAY)return;wayPlace();const s=el.querySelector('.ws');if(s.clientWidth&&(s.clientWidth!==WAY.w||s.clientHeight!==WAY.h))wayDraw()});
