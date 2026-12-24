@@ -121,9 +121,11 @@ h1{font:400 30px/1.15 Neucha,Inter,sans-serif;margin:18px 0 4px}
 const $=s=>document.querySelector(s);
 const PACE={slow:[2.2,1.8],mid:[1.7,1.3],fast:[1.3,1.0]}; // вдох, выдох, секунды
 const LIM={breaths:[10,60],rounds:[1,8]};
-const KEY='breath.v1'+(/^#from=%23p%3D(%25D0%25A2%25D0%25B5%25D1%2581%25D1%2582)$/i.test(location.hash)?'.test':''); // у тестового персонажа (#p=Тест) своя история
-let S=Object.assign({mode:'wh',breaths:30,rounds:3,pace:'mid',voice:true,breath:true,music:true},load('set'));
-function load(k){try{return JSON.parse(localStorage.getItem(KEY+'.'+k))||null}catch(e){return null}}
+// история у каждого участника своя: ник — из ссылки карточки (breath.html#from=#p=Ник); открыли без карточки — общая, как раньше
+const WHO=(()=>{try{const m=(new URLSearchParams(location.hash.slice(1)).get('from')||'').match(/^#p=(.+)$/);return m?decodeURIComponent(m[1]).normalize('NFD').replace(/\u0301/g,'').normalize('NFC').toLowerCase().replace(/ё/g,'е').replace(/[\s_-]+/g,' ').trim():''}catch(e){return ''}})();
+const KEY0='breath.v1',KEY=KEY0+(WHO?'.'+(WHO==='тест'?'test':WHO):'');
+let S=Object.assign({mode:'wh',breaths:30,rounds:3,pace:'mid',voice:true,breath:true,music:true},load('set',KEY0),load('set')); // настройки в первый раз берём общие
+function load(k,key=KEY){try{return JSON.parse(localStorage.getItem(key+'.'+k))||null}catch(e){return null}}
 function save(k,v){try{localStorage.setItem(KEY+'.'+k,JSON.stringify(v))}catch(e){}}
 const ruN=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c;
 const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
