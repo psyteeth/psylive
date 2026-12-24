@@ -58,6 +58,13 @@ h1{font:400 30px/1.15 Neucha,Inter,sans-serif;margin:18px 0 4px}
 #res table{width:100%;border-collapse:collapse;font-size:18px;font-variant-numeric:tabular-nums;margin:8px 0 18px}
 #res td{padding:10px 4px;border-bottom:1px dashed var(--line)}#res td:last-child{text-align:right;font-weight:700}
 #res tr.best td:last-child{color:var(--ok)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+.mode{border:2px solid var(--ink);border-radius:16px;background:var(--bg);padding:12px 14px;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.mode b{display:block;font:400 22px/1.15 Neucha,Inter,sans-serif}.mode span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.mode[aria-pressed=true]{background:#bfe6f7;box-shadow:inset 0 0 0 1px var(--ink)}
+.bar{width:100%;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 0}.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.ses-res .ball{background:radial-gradient(circle at 40% 35%,#e6f7ef,#9fe1cb 60%,#5dcaa5)}
+.ses-res .big{font-size:clamp(44px,14vw,72px)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.ball{transition:none!important}}
 </style>
@@ -68,6 +75,8 @@ h1{font:400 30px/1.15 Neucha,Inter,sans-serif;margin:18px 0 4px}
 
   <section id="setup">
     <h1>Дыхание</h1>
+    <div class="modes" role="group" aria-label="Практика"><button type="button" class="mode" data-m="wh"><b>Вим Хоф</b><span>вдохи и задержки по раундам</span></button><button type="button" class="mode" data-m="res"><b>Ресурсное</b><span>под голос, 15 минут</span></button></div>
+    <div id="m-wh">
     <p class="sub">Вдохи — задержка на выдохе — вдох и 15 секунд. По кругу, сколько раундов зададите.</p>
     <div class="set">
       <div class="row"><span class="lb" id="l-br">Вдохов в раунде</span><div class="step" role="group" aria-labelledby="l-br"><button type="button" data-k="breaths" data-d="-5" aria-label="меньше">−</button><output id="o-breaths"></output><button type="button" data-k="breaths" data-d="5" aria-label="больше">+</button></div></div>
@@ -78,6 +87,11 @@ h1{font:400 30px/1.15 Neucha,Inter,sans-serif;margin:18px 0 4px}
       <div class="row"><label for="s-music">Музыка</label><input class="sw" type="checkbox" id="s-music"></div>
     </div>
     <p class="warn">Только сидя или лёжа. Не в воде, не за рулём и не стоя. Задержку не терпите через силу: захотелось вдохнуть — вдыхайте.</p>
+    </div>
+    <div id="m-res" hidden>
+    <p class="sub">Голос ведёт: расслабление, дыхание «как будто в жизни всё хорошо», выдох облегчения, центр циклона — и возвращение в ресурсном состоянии.</p>
+    <p class="warn">Сидя или лёжа, в спокойном месте, лучше в наушниках. Не за рулём.</p>
+    </div>
     <button class="btn main" id="start" type="button">Начать</button>
     <p class="hist" id="hist"></p>
   </section>
@@ -90,7 +104,8 @@ h1{font:400 30px/1.15 Neucha,Inter,sans-serif;margin:18px 0 4px}
     <div>
       <p class="phase" id="phase"></p>
       <p class="hint" id="hint"></p>
-      <div class="ctl"><button class="btn" id="pause" type="button">Пауза</button><button class="btn" id="next" type="button" hidden>Вдох</button><button class="btn" id="stop" type="button">Закончить</button></div>
+      <div class="bar" id="bar" hidden><i></i></div>
+      <div class="ctl"><button class="btn" id="back15" type="button" hidden aria-label="Назад на 15 секунд">−15 с</button><button class="btn" id="pause" type="button">Пауза</button><button class="btn" id="next" type="button" hidden>Вдох</button><button class="btn" id="stop" type="button">Закончить</button></div>
     </div>
   </section>
 
@@ -107,20 +122,25 @@ const $=s=>document.querySelector(s);
 const PACE={slow:[2.2,1.8],mid:[1.7,1.3],fast:[1.3,1.0]}; // вдох, выдох, секунды
 const LIM={breaths:[10,60],rounds:[1,8]};
 const KEY='breath.v1';
-let S=Object.assign({breaths:30,rounds:3,pace:'mid',voice:true,breath:true,music:true},load('set'));
+let S=Object.assign({mode:'wh',breaths:30,rounds:3,pace:'mid',voice:true,breath:true,music:true},load('set'));
 function load(k){try{return JSON.parse(localStorage.getItem(KEY+'.'+k))||null}catch(e){return null}}
 function save(k,v){try{localStorage.setItem(KEY+'.'+k,JSON.stringify(v))}catch(e){}}
+const ruN=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c;
 const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
 /* ——— настройки ——— */
 function drawSet(){
   $('#o-breaths').textContent=S.breaths;$('#o-rounds').textContent=S.rounds;
   document.querySelectorAll('#pace button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.pace));
+  document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$('#m-wh').hidden=S.mode!='wh';$('#m-res').hidden=S.mode!='res';
   $('#s-voice').checked=S.voice;$('#s-breath').checked=S.breath;$('#s-music').checked=S.music;
+  const RH=load('res')||[];
+  if(S.mode=='res'){$('#hist').innerHTML=RH.length?`Последний раз: <b>${RH[0].date}</b>, ${RH[0].min} мин. Всего: <b>${RH.length}</b> ${ruN(RH.length,'раз','раза','раз')}, ${RH.reduce((a,x)=>a+x.min,0)} мин.`:'';save('set',S);return}
   const H=load('hist')||[];
   $('#hist').innerHTML=H.length?`Последний раз: <b>${H[0].date}</b>, задержки ${H[0].holds.map(fmt).join(' · ')}. Лучшая задержка: <b>${fmt(Math.max(...H.flatMap(h=>h.holds)))}</b> за ${H.length} ${H.length%10==1&&H.length%100!=11?'сессию':H.length%10>=2&&H.length%10<=4&&(H.length%100<10||H.length%100>=20)?'сессии':'сессий'}.`:'';
   save('set',S)}
 document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,[lo,hi]=LIM[k];S[k]=Math.min(hi,Math.max(lo,S[k]+ +b.dataset.d));drawSet()});
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;drawSet()});
 document.querySelectorAll('#pace button').forEach(b=>b.onclick=()=>{S.pace=b.dataset.v;drawSet()});
 ['voice','breath','music'].forEach(k=>$('#s-'+k).onchange=e=>{S[k]=e.target.checked;drawSet();if(k=='music'&&A.ctx)A.music(S.music&&run)});
 
@@ -200,9 +220,35 @@ function finish(){const r=run;run=null;cancelAnimationFrame(raf);A.music(false);
     const best=Math.max(...r.holds);$('#rsub').textContent=`${r.holds.length} ${r.holds.length==1?'раунд':r.holds.length<5?'раунда':'раундов'} по ${S.breaths} вдохов. Лучшая задержка — ${fmt(best)}.`;
     $('#rtab').innerHTML=r.holds.map((h,i)=>`<tr class="${h===best?'best':''}"><td>Раунд ${i+1}</td><td>${fmt(h)}</td></tr>`).join('');show('res')}
   else{speechSynthesis&&speechSynthesis.cancel();drawSet();show('setup')}}
-$('#start').onclick=start;$('#again').onclick=()=>{drawSet();show('setup')};
-$('#pause').onclick=pause;$('#next').onclick=endHold;$('#stop').onclick=finish;
-$('#stage').onclick=endHold;$('#stage').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();endHold()}};
+
+/* ——— ресурсное дыхание: запись голоса владельца (audio/breath/resource.m4a), части — подсказкой ——— */
+const PARTS=[[0,'Расслабление','Вдох — выдох. Займите удобное положение, на выдохе пусть тело расслабится.'],
+  [58,'Как будто всё хорошо','Дышите так, как будто в вашей жизни всё хорошо. Вспомните ресурсное место.'],
+  [248,'Выдох облегчения','Вдох через нос, выдох через рот, кончик языка на нижней губе.'],
+  [315,'Полное расслабление','Ноль напряжения в мышцах. Попробуйте поднять руку.'],
+  [435,'Центр циклона','Вы центр воронки расслабления, она расходится всё шире.'],
+  [564,'Новый взгляд','Из ресурсного состояния посмотрите на свою жизнь по-новому.'],
+  [738,'Возвращение','«Я удовлетворена / удовлетворён». Вдох, потянитесь и возвращайтесь.']];
+const RA=new Audio();RA.preload='none';RA.src='audio/breath/resource.m4a';
+let resT=0;
+function resStart(){A.init();A.resume();wake(true);run={res:true,t0:performance.now()};show('ses');const ses=$('#ses');ses.classList.add('ses-res');ses.classList.remove('ses-hold','ses-rec');
+  $('#next').hidden=true;$('#back15').hidden=false;$('#bar').hidden=false;$('#pause').hidden=false;$('#pause').textContent='Пауза';
+  $('#phase').textContent='Загрузка…';$('#hint').textContent='';$('#smeta').textContent='Ресурсное дыхание';big.textContent='0:00';
+  RA.currentTime=0;RA.play().catch(()=>{$('#phase').textContent='Нажмите «Дальше»';$('#pause').textContent='Дальше'});
+  cancelAnimationFrame(raf);const tick=()=>{if(!run||!run.res)return;const t=RA.currentTime||0,d=RA.duration||946;
+    big.textContent=fmt(t);$('#bar i').style.width=(100*t/d).toFixed(1)+'%';$('#smeta').textContent=`Ресурсное дыхание · ${fmt(d)}`;
+    const p=PARTS.filter(x=>x[0]<=t).pop();if(!RA.paused&&$('#phase').textContent!==p[1]){$('#phase').textContent=p[1];$('#hint').textContent=p[2]}
+    const k=(Math.sin(performance.now()/1000*2*Math.PI/9)+1)/2;ball.style.transform=`scale(${.5+.4*(RA.paused?.3:k)})`;
+    resT=Math.max(resT,t);raf=requestAnimationFrame(tick)};resT=0;raf=requestAnimationFrame(tick)}
+function resPause(){if(RA.paused){RA.play();$('#pause').textContent='Пауза'}else{RA.pause();$('#pause').textContent='Дальше';$('#phase').textContent='Пауза'}}
+function resFinish(){RA.pause();cancelAnimationFrame(raf);run=null;wake(false);$('#ses').classList.remove('ses-res');$('#back15').hidden=true;$('#bar').hidden=true;
+  const min=Math.round(resT/60);if(resT>=60){const H=load('res')||[];H.unshift({date:new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),min});save('res',H.slice(0,100));
+    $('#rsub').textContent=`Вы дышали ${min} ${ruN(min,'минуту','минуты','минут')}. Похвалите себя за этот опыт.`;$('#rtab').innerHTML='';show('res')}else{drawSet();show('setup')}}
+RA.addEventListener('ended',()=>{if(run&&run.res){resT=RA.duration;resFinish()}});
+$('#back15').onclick=()=>{RA.currentTime=Math.max(0,RA.currentTime-15)};
+$('#start').onclick=()=>S.mode=='res'?resStart():start();$('#again').onclick=()=>{drawSet();show('setup')};
+$('#pause').onclick=()=>run&&run.res?resPause():pause();$('#next').onclick=endHold;$('#stop').onclick=()=>run&&run.res?resFinish():finish();
+$('#stage').onclick=()=>run&&run.res?resPause():endHold();$('#stage').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();endHold()}};
 // с карточки: breath.html#from=<страница карточки> — «назад» ведёт туда
 const from=new URLSearchParams(location.hash.slice(1)).get('from');if(from&&/^#p=/.test(from))$('#back').href='./'+from;
 drawSet();
