@@ -65,6 +65,23 @@ h1{font:400 30px/1.15 Neucha,Inter,sans-serif;margin:18px 0 4px}
 .bar{width:100%;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 0}.bar i{display:block;height:100%;width:0;background:var(--acc)}
 .ses-res .ball{background:radial-gradient(circle at 40% 35%,#e6f7ef,#9fe1cb 60%,#5dcaa5)}
 .ses-res .big{font-size:clamp(44px,14vw,72px)}
+/* сценки на задержке: стычки участника — «Арена», «Сон», «Стычка» (по минутам или одна) */
+.scn-on .stage{width:auto;aspect-ratio:auto;padding:6px 18px;margin:4px 0 8px;border:2px solid var(--ink);border-radius:999px;background:#eef2f7}.scn-on .big{font-size:30px}.scn-on .ring,.scn-on .ball{display:none}.scn-on #hint{display:none}
+#scn{position:relative;width:100%;height:min(54vh,430px);border-radius:18px;overflow:hidden;border:2px solid var(--ink);background:#fffdf6;transition:background 1.2s}
+#scn.dream{background:radial-gradient(circle at 50% 60%,#3a3358,#15131f)}
+#scn .tag{position:absolute;left:10px;top:8px;font:700 12px/1 Inter;color:var(--mute);background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:5px 9px;z-index:3}
+#scn .cnt{position:absolute;right:10px;top:8px;font:700 12px/1 Inter;color:var(--ink);z-index:3}
+#scn.dream .cnt{color:#e8e4ff}
+.fg{position:absolute;width:64px;height:134px;transition:transform 1.2s cubic-bezier(.3,.7,.3,1),opacity 1s,filter 1.2s,left 1.2s}
+.fg svg{width:100%;height:100%;overflow:visible}
+.fg .nm{position:absolute;left:-20px;right:-20px;bottom:-16px;text-align:center;font:500 11px/1 Inter;color:var(--mute)}
+#scn.dream .fg .nm{color:#bdb6e6}#scn.dream .fg svg>path{stroke:#e8e4ff}
+.bb{position:absolute;max-width:64%;background:#fff;color:#222;border:2px solid var(--ink);border-radius:14px;padding:8px 11px;font:500 14px/1.3 Inter;text-align:left;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s;z-index:2}
+.bb.on{opacity:1;transform:none}.bb.me{background:#e9f8ef;border-color:#1d7a5a}.bb.old{background:#f1f1f1;color:#777}.bb.old.x{text-decoration:line-through}
+.bb small{display:block;font:700 10px/1.2 Inter;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.tray{position:absolute;left:0;right:0;top:34px;display:flex;justify-content:center;gap:4px;z-index:1}.tray span{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ink)}
+.glow{position:absolute;width:120px;height:120px;border-radius:50%;background:radial-gradient(#fff6c9 0,#ffe08a55 45%,transparent 70%);transform:translate(-50%,-50%);opacity:0;transition:opacity 1.5s}
+.fog{filter:blur(10px);opacity:0}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.ball{transition:none!important}}
 </style>
@@ -85,6 +102,7 @@ h1{font:400 30px/1.15 Neucha,Inter,sans-serif;margin:18px 0 4px}
       <div class="row"><label for="s-voice">Голос</label><input class="sw" type="checkbox" id="s-voice"></div>
       <div class="row"><label for="s-breath">Звук дыхания</label><input class="sw" type="checkbox" id="s-breath"></div>
       <div class="row"><label for="s-music">Музыка</label><input class="sw" type="checkbox" id="s-music"></div>
+      <div class="row" style="flex-wrap:wrap;padding:8px 0"><span class="lb" id="l-sc">Сценки на задержке</span><div class="seg" id="scnm" role="group" aria-labelledby="l-sc"><button type="button" data-v="mix" title="1-я минута — арена, 2-я — сон, 3-я — стычка, дальше по кругу">по минутам</button><button type="button" data-v="arena">арена</button><button type="button" data-v="dream">сон</button><button type="button" data-v="fight">стычка</button><button type="button" data-v="off">нет</button></div></div>
     </div>
     <p class="warn">Только сидя или лёжа. Не в воде, не за рулём и не стоя. Задержку не терпите через силу: захотелось вдохнуть — вдыхайте.</p>
     </div>
@@ -101,6 +119,7 @@ h1{font:400 30px/1.15 Neucha,Inter,sans-serif;margin:18px 0 4px}
     <div class="stage" id="stage" role="button" tabindex="0" aria-label="Круг дыхания">
       <div class="ring"></div><div class="ball" id="ball"></div><div class="big" id="big">0</div>
     </div>
+    <div id="scn" hidden></div>
     <div>
       <p class="phase" id="phase"></p>
       <p class="hint" id="hint"></p>
@@ -124,7 +143,7 @@ const LIM={breaths:[10,60],rounds:[1,8]};
 // история у каждого участника своя: ник — из ссылки карточки (breath.html#from=#p=Ник); открыли без карточки — общая, как раньше
 const WHO=(()=>{try{const m=(new URLSearchParams(location.hash.slice(1)).get('from')||'').match(/^#p=(.+)$/);return m?decodeURIComponent(m[1]).normalize('NFD').replace(/\u0301/g,'').normalize('NFC').toLowerCase().replace(/ё/g,'е').replace(/[\s_-]+/g,' ').trim():''}catch(e){return ''}})();
 const KEY0='breath.v1',KEY=KEY0+(WHO?'.'+(WHO==='тест'?'test':WHO):'');
-let S=Object.assign({mode:'wh',breaths:30,rounds:3,pace:'mid',voice:true,breath:true,music:true},load('set',KEY0),load('set')); // настройки в первый раз берём общие
+let S=Object.assign({mode:'wh',breaths:30,rounds:3,pace:'mid',voice:true,breath:true,music:true,scn:'mix'},load('set',KEY0),load('set')); // настройки в первый раз берём общие
 function load(k,key=KEY){try{return JSON.parse(localStorage.getItem(key+'.'+k))||null}catch(e){return null}}
 function save(k,v){try{localStorage.setItem(KEY+'.'+k,JSON.stringify(v))}catch(e){}}
 const ruN=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c;
@@ -134,6 +153,7 @@ const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%6
 function drawSet(){
   $('#o-breaths').textContent=S.breaths;$('#o-rounds').textContent=S.rounds;
   document.querySelectorAll('#pace button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.pace));
+  document.querySelectorAll('#scnm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.scn));
   document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$('#m-wh').hidden=S.mode!='wh';$('#m-res').hidden=S.mode!='res';
   $('#s-voice').checked=S.voice;$('#s-breath').checked=S.breath;$('#s-music').checked=S.music;
   const RH=load('res')||[];
@@ -143,6 +163,7 @@ function drawSet(){
   save('set',S)}
 document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,[lo,hi]=LIM[k];S[k]=Math.min(hi,Math.max(lo,S[k]+ +b.dataset.d));drawSet()});
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;drawSet()});
+document.querySelectorAll('#scnm button').forEach(b=>b.onclick=()=>{S.scn=b.dataset.v;drawSet()});
 document.querySelectorAll('#pace button').forEach(b=>b.onclick=()=>{S.pace=b.dataset.v;drawSet()});
 ['voice','breath','music'].forEach(k=>$('#s-'+k).onchange=e=>{S[k]=e.target.checked;drawSet();if(k=='music'&&A.ctx)A.music(S.music&&run)});
 
@@ -178,6 +199,70 @@ function say(k){if(!S.voice)return;const a=rec[k];if(a&&a.ok){try{a.el.currentTi
   const v=ss.getVoices().find(v=>/^ru/i.test(v.lang));if(v)u.voice=v;ss.speak(u)}
 Object.keys(VOICE).forEach(k=>{const el=new Audio();el.preload='auto';rec[k]={el,ok:false};el.oncanplaythrough=()=>rec[k].ok=true;el.onerror=()=>{};el.src='audio/breath/'+k+'.m4a'});
 
+
+/* ——— сценки на задержке ———
+   Стычки участника из data/live.json (comm: кто, лицо, что сказал, как отвечал раньше, …, новый ответ) и data/attacks.json.
+   Каждая стычка — отдельная сценка ~12 с. «По минутам»: 1-я минута — арена, 2-я — сон, 3-я — стычка как на сайте, дальше по кругу. */
+const norm=s=>String(s||'').normalize('NFD').replace(/\u0301/g,'').normalize('NFC').toLowerCase().replace(/ё/g,'е').replace(/[\s_-]+/g,' ').trim();
+let FIGHTS=[],HERO={g:'f',n:''};
+(async()=>{try{const [L,AT]=await Promise.all([fetch('data/live.json',{cache:'no-store'}).then(r=>r.json()),fetch('data/attacks.json').then(r=>r.json()).catch(()=>[])]);
+  const P=L.people||[],me=WHO&&WHO!=='тест'?P.findIndex(p=>norm(p.n)===WHO):-1;
+  const mk=c=>({who:c[1]||'',face:c[2]||'злой',say:c[3]||'',old:c[4]||'',neu:c[8]||'',g:(P[c[0]]||{}).g||'f'});
+  let F=(L.comm||[]).filter(c=>c[3]&&c[8]);
+  if(me>=0){HERO={g:P[me].g||'f',n:P[me].n};F=F.filter(c=>c[0]===me)}
+  FIGHTS=F.map(mk).concat(AT.filter(a=>me<0||norm(a.who)===WHO).map(a=>({who:a.role||'',face:a.face||'злой',say:a.say,old:'',neu:a.reply,g:me>=0?HERO.g:'f'})));
+  if(me<0)FIGHTS.sort(()=>Math.random()-.5)}catch(e){FIGHTS=[]}})();
+const ROLEC={мама:'#f7b2c4',бабушка:'#f3c6d9',папа:'#9cc3f0',дедушка:'#b9d3f2',муж:'#a7d08c','бывший муж':'#a7d08c',начальник:'#f2c46b',начальница:'#f2c46b'};
+function fig(col,face,name){const F={злой:'<path d="M11 7.5L17 10.5M29 7.5L23 10.5"/><path d="M15 22Q20 19 25 22"/>',грустный:'<path d="M11 10L17 8M29 10L23 8"/><path d="M15 22Q20 19 25 22"/>',
+  офигел:'<path d="M11 6.5H17M23 6.5H29"/><circle cx="20" cy="21" r="2.6"/>',улыбка:'<path d="M15 19Q20 24.5 25 19"/>',тревожный:'<path d="M11 9L17 7.5M29 9L23 7.5"/><path d="M16 21.5H24"/>'};
+  return `<svg viewBox="0 0 40 84" fill="none" stroke="#2a2a35" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="14" r="12" fill="${col}"/><g class="fc"><circle cx="15" cy="14" r="1.6" fill="#2a2a35" stroke="none"/><circle cx="25" cy="14" r="1.6" fill="#2a2a35" stroke="none"/>${F[face]||'<path d="M16 21.5H24"/>'}</g><path d="M20 26V52M8 36H32M20 52L10 76M20 52L30 76"/></svg>${name?`<div class="nm">${name}</div>`:''}`}
+function setFace(el,face){const s=fig('#000',face),m=s.match(/<g class="fc">([\s\S]*?)<\/g>/);el.querySelector('.fc').innerHTML=m[1]}
+const SC={on:false,tok:0,i:0,mode:'',won:0};
+const scn=$('#scn');
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const cut=s=>s.length>110?s.slice(0,107)+'…':s;
+function scnMode(el){return S.scn==='mix'?['arena','dream','fight'][Math.floor(el/60)%3]:S.scn}
+function scnStart(){SC.on=S.scn!=='off'&&FIGHTS.length>0;SC.mode='';SC.won=0;scn.hidden=!SC.on;$('#ses').classList.toggle('scn-on',SC.on)}
+function scnStop(){SC.on=false;SC.tok++;scn.hidden=true;scn.innerHTML='';$('#ses').classList.remove('scn-on')}
+function scnTick(el){if(!SC.on)return;const m=scnMode(el);if(m!==SC.mode){SC.mode=m;SC.tok++;scnSetup(m);scnPlay(SC.tok)}}
+const NAME={arena:'Арена',dream:'Сон',fight:'Стычка'};
+function scnSetup(m){scn.className=m==='dream'?'dream':'';const k=S.scn==='mix'?(['arena','dream','fight'].indexOf(m)+1)+'-я минута · ':'';
+  scn.innerHTML=`<div class="tag">${k}${NAME[m]}</div><div class="cnt"></div>`+(m==='arena'?'<div class="tray"></div>':'');
+  if(m==='arena'){const h=document.createElement('div');h.className='fg hero';h.style.cssText='left:calc(50% - 32px);bottom:22px';h.innerHTML=fig(HERO.g==='m'?'#9fd3ef':'#f6a8c8','улыбка',HERO.g==='m'?'я':'я');scn.appendChild(h)}
+  SC.dreamN=0}
+const wait=(ms,t)=>new Promise((ok,no)=>setTimeout(()=>t===SC.tok?ok():no('x'),ms));
+function bub(cls,label,text,css){const b=document.createElement('div');b.className='bb '+cls;b.style.cssText=css;b.innerHTML=(label?`<small>${esc(label)}</small>`:'')+esc(cut(text));scn.appendChild(b);requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')));return b}
+function enemy(f,css){const e=document.createElement('div');e.className='fg';e.style.cssText=css;e.innerHTML=fig(ROLEC[norm(f.who)]||'#cfc6ec',f.face,esc(f.who));scn.appendChild(e);return e}
+function cnt(){scn.querySelector('.cnt').textContent=`побед: ${SC.won}`}
+async function scnPlay(t){try{cnt();while(t===SC.tok){const f=FIGHTS[SC.i++%FIGHTS.length];
+  if(SC.mode==='arena')await arena(f,t);else if(SC.mode==='dream')await dream(f,t);else await fight(f,t);SC.won++;cnt()}}catch(e){}}
+async function arena(f,t){const L=SC.i%2,e=enemy(f,`${L?'left':'right'}:-80px;bottom:22px`);
+  await wait(60,t);e.style[L?'left':'right']='10%';await wait(1300,t);
+  const b1=bub('',f.who,f.say,`top:16%;${L?'left':'right'}:5%`);await wait(3600,t);
+  const b2=bub('me','я',f.neu,`top:44%;${L?'right':'left'}:5%`);await wait(4200,t);
+  setFace(e,'офигел');b1.classList.remove('on');await wait(900,t);
+  e.style.transform='translateY(-260px) scale(.25)';e.style.opacity='0';b2.classList.remove('on');
+  const tr=scn.querySelector('.tray');if(tr){const d=document.createElement('span');d.style.background=ROLEC[norm(f.who)]||'#cfc6ec';tr.appendChild(d);if(tr.children.length>14)tr.firstChild.remove()}
+  await wait(1300,t);e.remove();b1.remove();b2.remove()}
+const SLOTS=[[24,30],[72,34],[30,70],[70,72]];
+async function dream(f,t){const [x,y]=SLOTS[SC.dreamN++%SLOTS.length];
+  const g=document.createElement('div');g.className='glow';g.style.cssText=`left:${x}%;top:${y}%`;scn.prepend(g);
+  const e=enemy(f,`left:calc(${x}% - 70px);top:calc(${y}% - 60px)`);e.classList.add('fog');
+  const h=document.createElement('div');h.className='fg fog';h.style.cssText=`left:calc(${x}% + 6px);top:calc(${y}% - 60px)`;h.innerHTML=fig(HERO.g==='m'?'#9fd3ef':'#f6a8c8','тревожный','я');scn.appendChild(h);
+  await wait(60,t);e.classList.remove('fog');h.classList.remove('fog');await wait(1300,t);
+  const top=y<50,b1=bub('',f.who,f.say,`${top?'top:calc('+(y+16)+'% )':'bottom:calc('+(100-y+16)+'%)'};left:5%`);await wait(3600,t);
+  setFace(h,'улыбка');const b2=bub('me','я',f.neu,`${top?'top:calc('+(y+16)+'% + 64px)':'bottom:calc('+(100-y+16)+'% - 64px)'};right:5%`);await wait(4200,t);
+  setFace(e,'офигел');await wait(900,t);b1.classList.remove('on');b2.classList.remove('on');e.classList.add('fog');h.classList.add('fog');g.style.opacity='1';
+  const k=Math.min(1,SC.dreamN/6);scn.style.background=`radial-gradient(circle at 50% 60%,rgb(${58+170*k},${51+170*k},${88+150*k}),rgb(${21+200*k},${19+200*k},${31+190*k}))`;
+  await wait(1300,t);e.remove();h.remove();b1.remove();b2.remove()}
+async function fight(f,t){scn.style.background='';const e=enemy(f,'left:16%;bottom:22px;opacity:0'),h=document.createElement('div');h.className='fg';h.style.cssText='right:16%;bottom:22px;opacity:0';h.innerHTML=fig(HERO.g==='m'?'#9fd3ef':'#f6a8c8','тревожный','я');scn.appendChild(h);
+  await wait(60,t);e.style.opacity=1;h.style.opacity=1;await wait(900,t);
+  const b1=bub('',f.who,f.say,'top:14%;left:5%');await wait(3200,t);
+  let b0=null;if(f.old){b0=bub('old','как было',f.old,'top:40%;right:5%');await wait(2800,t);b0.classList.add('x');await wait(900,t);b0.classList.remove('on')}
+  setFace(h,'улыбка');const b2=bub('me','как стало',f.neu,'top:40%;right:5%');await wait(4200,t);
+  setFace(e,'офигел');e.style.transform='scale(.82)';await wait(1500,t);[b1,b2,b0].forEach(b=>b&&b.classList.remove('on'));e.style.opacity=0;h.style.opacity=0;
+  await wait(1000,t);[e,h,b1,b2,b0].forEach(x=>x&&x.remove())}
+
 /* ——— экран не гаснет ——— */
 let lock=null;
 async function wake(on){try{if(on&&'wakeLock' in navigator){lock=await navigator.wakeLock.request('screen')}else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
@@ -198,7 +283,7 @@ function setPhase(p){const r=run;r.phase=p;r.t0=performance.now();r.n=0;r.mark=0
     hold:['Задержка','Выдохнули и не дышите. Захотелось вдохнуть — нажмите «Вдох» или на круг.'],
     rec:['Вдох и задержка','Глубокий вдох — держите 15 секунд.'],gap:['Выдох','Отдышитесь. Сейчас следующий раунд.']}[p];
   $('#phase').textContent=T[0];$('#hint').textContent=T[1];
-  if(p=='hold'){say('hold');A.bell(1)}
+  if(p=='hold'){say('hold');A.bell(1);scnStart()}else scnStop();
   if(p=='rec'){say('rec');A.whoosh(2.2,true)}
   if(p=='gap'){say('out');A.whoosh(1.8,false)}}
 function endHold(){if(!run||run.phase!='hold')return;run.holds.push((performance.now()-run.t0)/1000);setPhase('rec')}
@@ -211,13 +296,13 @@ function loop(){cancelAnimationFrame(raf);const tick=()=>{if(!run)return;const r
     if(n>=S.breaths){setPhase('hold')}
     else{if(n>=r.n){r.n=n+1;A.whoosh(ti,true);setTimeout(()=>run&&run.phase=='breathe'&&!run.pauseAt&&A.whoosh(te,false),ti*1000);if(r.n==S.breaths-2)say('last')}
       const k=f<ti?f/ti:1-(f-ti)/te,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ball.style.transform=`scale(${.42+.58*e})`;big.textContent=r.n}}
-  else if(r.phase=='hold'){big.textContent=fmt(el);ball.style.transform=`scale(${.4+.015*Math.sin(el*.9)})`;const m=Math.floor(el/60);if(m>r.mark){r.mark=m;A.bell(m%2?1:2)}}
+  else if(r.phase=='hold'){big.textContent=fmt(el);scnTick(el);ball.style.transform=`scale(${.4+.015*Math.sin(el*.9)})`;const m=Math.floor(el/60);if(m>r.mark){r.mark=m;A.bell(m%2?1:2)}}
   else if(r.phase=='rec'){big.textContent=Math.max(0,Math.ceil(15-el));ball.style.transform=`scale(${el<2.2?.42+.58*Math.min(1,el/2.2):1})`;if(el>=15)run.round>=S.rounds?finish():setPhase('gap')}
   else if(r.phase=='gap'){big.textContent='';ball.style.transform=`scale(${Math.max(.42,1-.58*el/1.8)})`;if(el>=4){run.round++;say('round');setPhase('breathe')}}
   raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
 function pause(){const r=run;if(!r||r.phase=='hold')return;if(r.pauseAt){r.t0+=performance.now()-r.pauseAt;r.pauseAt=0;$('#pause').textContent='Пауза';$('#phase').textContent=r.phase=='breathe'?'Вдох — выдох':$('#phase').textContent;A.music(S.music)}
   else{r.pauseAt=performance.now();$('#pause').textContent='Дальше';$('#phase').textContent='Пауза';A.music(false);speechSynthesis&&speechSynthesis.cancel()}}
-function finish(){const r=run;run=null;cancelAnimationFrame(raf);A.music(false);wake(false);
+function finish(){const r=run;run=null;scnStop();cancelAnimationFrame(raf);A.music(false);wake(false);
   if(r&&r.holds.length){say('done');A.bell(2);const H=load('hist')||[];const d=new Date();H.unshift({date:d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),holds:r.holds.map(x=>Math.round(x)),breaths:S.breaths});save('hist',H.slice(0,50));
     const best=Math.max(...r.holds);$('#rsub').textContent=`${r.holds.length} ${r.holds.length==1?'раунд':r.holds.length<5?'раунда':'раундов'} по ${S.breaths} вдохов. Лучшая задержка — ${fmt(best)}.`;
     $('#rtab').innerHTML=r.holds.map((h,i)=>`<tr class="${h===best?'best':''}"><td>Раунд ${i+1}</td><td>${fmt(h)}</td></tr>`).join('');show('res')}
