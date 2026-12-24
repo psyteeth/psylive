@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbfaf5">
+<meta name="robots" content="noindex">
+<title>Дыхание · Психостоматология LIVE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Neucha&display=swap">
+<style>
+/* Дыхательная сессия в стиле метода Вима Хофа: вдохи → задержка на выдохе → вдох и 15 с → по кругу.
+   Отдельная страница, открывается из кружка в карточке участника. Механика своя, без звуков и графики
+   официального приложения. Голос пока — синтез речи браузера; свои записи кладутся в audio/breath/*.m4a (см. VOICE). */
+:root{--bg:#fbfaf5;--ink:#2a2a35;--mute:#5d5d6c;--line:#d3def0;--acc:#2e8bc0;--acc2:#9fd3ef;--ok:#1d9e75;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg) repeating-linear-gradient(to bottom,transparent 0 31px,var(--line) 31px 32px);color:var(--ink);
+  font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));min-height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.btn{font:700 15px/1 Inter,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:999px;padding:11px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.main{background:#bfe6f7;font-size:18px;padding:16px 28px;width:100%;justify-content:center}
+.btn.ghost{border-color:transparent;background:none;padding:11px 8px}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1{font:400 30px/1.15 Neucha,Inter,sans-serif;margin:18px 0 4px}
+.sub{color:var(--mute);margin:0 0 18px}
+.set{background:var(--bg);border:2px solid var(--ink);border-radius:16px;padding:6px 16px;margin:0 0 16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.row label,.row .lb{font-weight:500}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);font:700 20px/1 Inter;color:var(--ink);cursor:pointer}
+.step output{min-width:44px;text-align:center;font:700 20px/1 Inter;font-variant-numeric:tabular-nums}
+.seg{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:var(--bg);font:500 14px/1 Inter;padding:10px 12px;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sw{appearance:none;width:52px;height:30px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);position:relative;cursor:pointer;margin:0}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.sw:checked{background:#bfe6f7}.sw:checked::after{transform:translateX(22px)}
+.warn{font-size:14px;color:var(--mute);background:#fff8d6;border:2px dashed #e0b100;border-radius:12px;padding:10px 14px;margin:0 0 16px}
+.hist{margin:18px 0 0;font-size:14px;color:var(--mute)}
+.hist b{color:var(--ink)}
+/* сессия */
+#ses{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding-top:6px}
+.meta{font:500 15px/1.3 Inter;color:var(--mute)}
+.stage{position:relative;width:min(78vw,340px);aspect-ratio:1;display:grid;place-items:center;margin:8px 0;cursor:pointer;touch-action:manipulation}
+.ring{position:absolute;inset:0;border-radius:50%;border:2px dashed #9dbbd8}
+.ball{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d9f1fb,var(--acc2) 60%,#6fb9df);border:3px solid var(--ink);
+  transform:scale(.42);will-change:transform}
+.ses-hold .ball{background:radial-gradient(circle at 40% 35%,#eef2f7,#c9d3e0 65%,#a9b6c8)}
+.ses-rec .ball{background:radial-gradient(circle at 40% 35%,#fff4c9,#ffd95a 60%,#f0b72f)}
+.big{position:relative;font:700 clamp(56px,18vw,96px)/1 Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.phase{font:400 28px/1.2 Neucha,Inter,sans-serif;min-height:34px;margin:0}
+.hint{font-size:15px;color:var(--mute);min-height:44px;margin:4px 0 12px;max-width:360px}
+.ctl{display:flex;gap:10px;justify-content:center;width:100%}
+.ctl .btn{flex:1;justify-content:center}
+#res table{width:100%;border-collapse:collapse;font-size:18px;font-variant-numeric:tabular-nums;margin:8px 0 18px}
+#res td{padding:10px 4px;border-bottom:1px dashed var(--line)}#res td:last-child{text-align:right;font-weight:700}
+#res tr.best td:last-child{color:var(--ok)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.ball{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="btn ghost" id="back" href="./">← на сайт</a><span class="meta" id="topmeta"></span></div>
+
+  <section id="setup">
+    <h1>Дыхание</h1>
+    <p class="sub">Вдохи — задержка на выдохе — вдох и 15 секунд. По кругу, сколько раундов зададите.</p>
+    <div class="set">
+      <div class="row"><span class="lb" id="l-br">Вдохов в раунде</span><div class="step" role="group" aria-labelledby="l-br"><button type="button" data-k="breaths" data-d="-5" aria-label="меньше">−</button><output id="o-breaths"></output><button type="button" data-k="breaths" data-d="5" aria-label="больше">+</button></div></div>
+      <div class="row"><span class="lb" id="l-rd">Раундов</span><div class="step" role="group" aria-labelledby="l-rd"><button type="button" data-k="rounds" data-d="-1" aria-label="меньше">−</button><output id="o-rounds"></output><button type="button" data-k="rounds" data-d="1" aria-label="больше">+</button></div></div>
+      <div class="row"><span class="lb" id="l-pc">Темп</span><div class="seg" id="pace" role="group" aria-labelledby="l-pc"><button type="button" data-v="slow">медленно</button><button type="button" data-v="mid">средне</button><button type="button" data-v="fast">быстро</button></div></div>
+      <div class="row"><label for="s-voice">Голос</label><input class="sw" type="checkbox" id="s-voice"></div>
+      <div class="row"><label for="s-breath">Звук дыхания</label><input class="sw" type="checkbox" id="s-breath"></div>
+      <div class="row"><label for="s-music">Музыка</label><input class="sw" type="checkbox" id="s-music"></div>
+    </div>
+    <p class="warn">Только сидя или лёжа. Не в воде, не за рулём и не стоя. Задержку не терпите через силу: захотелось вдохнуть — вдыхайте.</p>
+    <button class="btn main" id="start" type="button">Начать</button>
+    <p class="hist" id="hist"></p>
+  </section>
+
+  <section id="ses" hidden aria-live="polite">
+    <div class="meta" id="smeta"></div>
+    <div class="stage" id="stage" role="button" tabindex="0" aria-label="Круг дыхания">
+      <div class="ring"></div><div class="ball" id="ball"></div><div class="big" id="big">0</div>
+    </div>
+    <div>
+      <p class="phase" id="phase"></p>
+      <p class="hint" id="hint"></p>
+      <div class="ctl"><button class="btn" id="pause" type="button">Пауза</button><button class="btn" id="next" type="button" hidden>Вдох</button><button class="btn" id="stop" type="button">Закончить</button></div>
+    </div>
+  </section>
+
+  <section id="res" hidden>
+    <h1>Готово</h1>
+    <p class="sub" id="rsub"></p>
+    <table id="rtab"></table>
+    <button class="btn main" id="again" type="button">Ещё раз</button>
+  </section>
+</main>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const PACE={slow:[2.2,1.8],mid:[1.7,1.3],fast:[1.3,1.0]}; // вдох, выдох, секунды
+const LIM={breaths:[10,60],rounds:[1,8]};
+const KEY='breath.v1';
+let S=Object.assign({breaths:30,rounds:3,pace:'mid',voice:true,breath:true,music:true},load('set'));
+function load(k){try{return JSON.parse(localStorage.getItem(KEY+'.'+k))||null}catch(e){return null}}
+function save(k,v){try{localStorage.setItem(KEY+'.'+k,JSON.stringify(v))}catch(e){}}
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+/* ——— настройки ——— */
+function drawSet(){
+  $('#o-breaths').textContent=S.breaths;$('#o-rounds').textContent=S.rounds;
+  document.querySelectorAll('#pace button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.pace));
+  $('#s-voice').checked=S.voice;$('#s-breath').checked=S.breath;$('#s-music').checked=S.music;
+  const H=load('hist')||[];
+  $('#hist').innerHTML=H.length?`Последний раз: <b>${H[0].date}</b>, задержки ${H[0].holds.map(fmt).join(' · ')}. Лучшая задержка: <b>${fmt(Math.max(...H.flatMap(h=>h.holds)))}</b> за ${H.length} ${H.length%10==1&&H.length%100!=11?'сессию':H.length%10>=2&&H.length%10<=4&&(H.length%100<10||H.length%100>=20)?'сессии':'сессий'}.`:'';
+  save('set',S)}
+document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,[lo,hi]=LIM[k];S[k]=Math.min(hi,Math.max(lo,S[k]+ +b.dataset.d));drawSet()});
+document.querySelectorAll('#pace button').forEach(b=>b.onclick=()=>{S.pace=b.dataset.v;drawSet()});
+['voice','breath','music'].forEach(k=>$('#s-'+k).onchange=e=>{S[k]=e.target.checked;drawSet();if(k=='music'&&A.ctx)A.music(S.music&&run)});
+
+/* ——— звук: всё синтезом, без чужих записей ——— */
+const A={ctx:null,mg:null,
+  init(){if(this.ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=this.ctx=new C();
+    const len=c.sampleRate*2,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3.5}
+    this.noise=b;this.out=c.createGain();this.out.gain.value=.9;this.out.connect(c.destination)},
+  resume(){if(this.ctx&&this.ctx.state!='running')this.ctx.resume()},
+  // шум дыхания: вдох — фильтр вверх, выдох — вниз
+  whoosh(sec,up){if(!this.ctx||!S.breath)return;const c=this.ctx,t=c.currentTime,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+    s.buffer=this.noise;s.loop=true;f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(up?350:1100,t);f.frequency.exponentialRampToValueAtTime(up?1300:300,t+sec);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(up?.5:.38,t+sec*.35);g.gain.exponentialRampToValueAtTime(.0001,t+sec);
+    s.connect(f).connect(g).connect(this.out);s.start(t);s.stop(t+sec+.05)},
+  bell(n=1){if(!this.ctx)return;const c=this.ctx;for(let k=0;k<n;k++){const t=c.currentTime+k*.28,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=k?660:528;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+1.6);o.connect(g).connect(this.out);o.start(t);o.stop(t+1.7)}},
+  // мягкая подложка: аккорд из синусов с медленным «дыханием» громкости
+  music(on){if(!this.ctx)return;const c=this.ctx,t=c.currentTime;
+    if(on&&!this.mg){const g=this.mg=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+3);
+      const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.07;lg.gain.value=.025;lfo.connect(lg).connect(g.gain);lfo.start();
+      this.osc=[110,164.81,220,277.18,329.63].map((f,i)=>{const o=c.createOscillator();o.type=i%2?'triangle':'sine';o.frequency.value=f;o.detune.value=(i-2)*4;o.connect(lp);o.start();return o}).concat(lfo);
+      lp.connect(g).connect(this.out)}
+    else if(!on&&this.mg){const g=this.mg,os=this.osc;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(Math.max(g.gain.value,.0001),t);g.gain.exponentialRampToValueAtTime(.0001,t+1.5);
+      setTimeout(()=>os.forEach(o=>{try{o.stop()}catch(e){}}),1700);this.mg=null}}};
+
+/* голос: своя запись audio/breath/<ключ>.m4a, если лежит; иначе — синтез речи */
+const VOICE={start:'Устройтесь удобно. Глубокий вдох — и выдох. Начинаем.',
+  last:'Последние вдохи.',hold:'Выдох. И задержка.',rec:'Глубокий вдох. И задержите.',out:'Выдох.',
+  round:'Следующий раунд.',done:'Хорошо. Сессия окончена. Посидите спокойно.',min:'Минута.'};
+const rec={};
+function say(k){if(!S.voice)return;const a=rec[k];if(a&&a.ok){try{a.el.currentTime=0;a.el.play()}catch(e){}return}
+  const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const u=new SpeechSynthesisUtterance(VOICE[k]);u.lang='ru-RU';u.rate=.92;
+  const v=ss.getVoices().find(v=>/^ru/i.test(v.lang));if(v)u.voice=v;ss.speak(u)}
+Object.keys(VOICE).forEach(k=>{const el=new Audio();el.preload='auto';rec[k]={el,ok:false};el.oncanplaythrough=()=>rec[k].ok=true;el.onerror=()=>{};el.src='audio/breath/'+k+'.m4a'});
+
+/* ——— экран не гаснет ——— */
+let lock=null;
+async function wake(on){try{if(on&&'wakeLock' in navigator){lock=await navigator.wakeLock.request('screen')}else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&run)wake(true)});
+
+/* ——— сессия: фазы breathe → hold → rec → (gap) → breathe … → done ——— */
+let run=null,raf=0;
+const ball=$('#ball'),big=$('#big');
+function show(id){['setup','ses','res'].forEach(x=>$('#'+x).hidden=x!==id);$('#back').hidden=id=='ses';scrollTo(0,0)}
+function start(){A.init();A.resume();say('start');A.music(S.music);wake(true);
+  // «греющий» пустой вызов речи: iOS разрешает озвучку только из нажатия
+  run={round:1,holds:[],phase:'intro',t0:performance.now(),paused:0,pauseAt:0,n:0,mark:0};show('ses');setPhase('intro');loop()}
+function setPhase(p){const r=run;r.phase=p;r.t0=performance.now();r.n=0;r.mark=0;
+  const ses=$('#ses');ses.classList.toggle('ses-hold',p=='hold');ses.classList.toggle('ses-rec',p=='rec');
+  $('#next').hidden=p!='hold';$('#pause').hidden=p=='hold';
+  $('#smeta').textContent=p=='intro'?'':`Раунд ${r.round} из ${S.rounds}`;
+  const T={intro:['Приготовьтесь',''],breathe:['Вдох — выдох','Вдыхайте глубоко, выдыхайте свободно, без усилия.'],
+    hold:['Задержка','Выдохнули и не дышите. Захотелось вдохнуть — нажмите «Вдох» или на круг.'],
+    rec:['Вдох и задержка','Глубокий вдох — держите 15 секунд.'],gap:['Выдох','Отдышитесь. Сейчас следующий раунд.']}[p];
+  $('#phase').textContent=T[0];$('#hint').textContent=T[1];
+  if(p=='hold'){say('hold');A.bell(1)}
+  if(p=='rec'){say('rec');A.whoosh(2.2,true)}
+  if(p=='gap'){say('out');A.whoosh(1.8,false)}}
+function endHold(){if(!run||run.phase!='hold')return;run.holds.push((performance.now()-run.t0)/1000);setPhase('rec')}
+function loop(){cancelAnimationFrame(raf);const tick=()=>{if(!run)return;const r=run,now=performance.now();
+  if(r.pauseAt){raf=requestAnimationFrame(tick);return}
+  const el=(now-r.t0)/1000,[ti,te]=PACE[S.pace],cyc=ti+te;
+  if(r.phase=='intro'){big.textContent=Math.max(1,Math.ceil(5-el));ball.style.transform=`scale(${.42+.1*Math.sin(el*1.6)})`;if(el>=5)setPhase('breathe')}
+  else if(r.phase=='breathe'){
+    const n=Math.floor(el/cyc),f=el-n*cyc;
+    if(n>=S.breaths){setPhase('hold')}
+    else{if(n>=r.n){r.n=n+1;A.whoosh(ti,true);setTimeout(()=>run&&run.phase=='breathe'&&!run.pauseAt&&A.whoosh(te,false),ti*1000);if(r.n==S.breaths-2)say('last')}
+      const k=f<ti?f/ti:1-(f-ti)/te,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ball.style.transform=`scale(${.42+.58*e})`;big.textContent=r.n}}
+  else if(r.phase=='hold'){big.textContent=fmt(el);ball.style.transform=`scale(${.4+.015*Math.sin(el*.9)})`;const m=Math.floor(el/60);if(m>r.mark){r.mark=m;A.bell(m%2?1:2)}}
+  else if(r.phase=='rec'){big.textContent=Math.max(0,Math.ceil(15-el));ball.style.transform=`scale(${el<2.2?.42+.58*Math.min(1,el/2.2):1})`;if(el>=15)run.round>=S.rounds?finish():setPhase('gap')}
+  else if(r.phase=='gap'){big.textContent='';ball.style.transform=`scale(${Math.max(.42,1-.58*el/1.8)})`;if(el>=4){run.round++;say('round');setPhase('breathe')}}
+  raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
+function pause(){const r=run;if(!r||r.phase=='hold')return;if(r.pauseAt){r.t0+=performance.now()-r.pauseAt;r.pauseAt=0;$('#pause').textContent='Пауза';$('#phase').textContent=r.phase=='breathe'?'Вдох — выдох':$('#phase').textContent;A.music(S.music)}
+  else{r.pauseAt=performance.now();$('#pause').textContent='Дальше';$('#phase').textContent='Пауза';A.music(false);speechSynthesis&&speechSynthesis.cancel()}}
+function finish(){const r=run;run=null;cancelAnimationFrame(raf);A.music(false);wake(false);
+  if(r&&r.holds.length){say('done');A.bell(2);const H=load('hist')||[];const d=new Date();H.unshift({date:d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),holds:r.holds.map(x=>Math.round(x)),breaths:S.breaths});save('hist',H.slice(0,50));
+    const best=Math.max(...r.holds);$('#rsub').textContent=`${r.holds.length} ${r.holds.length==1?'раунд':r.holds.length<5?'раунда':'раундов'} по ${S.breaths} вдохов. Лучшая задержка — ${fmt(best)}.`;
+    $('#rtab').innerHTML=r.holds.map((h,i)=>`<tr class="${h===best?'best':''}"><td>Раунд ${i+1}</td><td>${fmt(h)}</td></tr>`).join('');show('res')}
+  else{speechSynthesis&&speechSynthesis.cancel();drawSet();show('setup')}}
+$('#start').onclick=start;$('#again').onclick=()=>{drawSet();show('setup')};
+$('#pause').onclick=pause;$('#next').onclick=endHold;$('#stop').onclick=finish;
+$('#stage').onclick=endHold;$('#stage').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();endHold()}};
+// с карточки: breath.html#from=<страница карточки> — «назад» ведёт туда
+const from=new URLSearchParams(location.hash.slice(1)).get('from');if(from&&/^#p=/.test(from))$('#back').href='./'+from;
+drawSet();
+})();
+</script>
+</body>
+</html>
