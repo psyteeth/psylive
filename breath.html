@@ -213,12 +213,12 @@ const VOICE={start:'Устройтесь удобно. Глубокий вдох
   last:'Последние вдохи.',hold:'Выдох. И задержка.',rec:'Глубокий вдох. И задержите.',out:'Выдох.',
   round:'Следующий раунд.',round2:'Раунд номер два.',round3:'Раунд номер три.',done:'Хорошо. Сессия окончена. Посидите спокойно.',min:'Минута.'};
 const rec={};
-function say(k){if(!S.voice)return;const a=rec[k];if(a&&a.ok){try{a.el.currentTime=0;a.el.play()}catch(e){}return}
-  if(Object.values(rec).some(x=>x.ok))return; // живой голос загружен — без робота вперемешку
-  const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const u=new SpeechSynthesisUtterance(VOICE[k]);u.lang='ru-RU';u.rate=.92;
-  const v=ss.getVoices().find(v=>/^ru/i.test(v.lang));if(v)u.voice=v;ss.speak(u)}
+function say(k){if(!S.voice)return;const a=rec[k];if(!a)return; // только живой голос; фразы без записи молчат (робота нет)
+  try{a.el.currentTime=0;const p=a.el.play();p&&p.catch(()=>{})}catch(e){}}
+// iPhone играет звук только после касания: при «Начать» тихо трогаем все записи, чтобы потом они звучали сами
+function recUnlock(skip){Object.entries(rec).forEach(([k,{el}])=>{if(k==skip)return;el.muted=true;const p=el.play();const back=()=>{el.pause();el.currentTime=0;el.muted=false};p&&p.then?p.then(back,()=>{el.muted=false}):back()})}
 // живой голос: короткие фразы из ролика канала «Мы Вместе» (YouTube, CC BY), голос отделён от музыки
-['start','round2','round3','last','rec','out'].forEach(k=>{const el=new Audio();el.preload='auto';rec[k]={el,ok:false};el.oncanplaythrough=()=>rec[k].ok=true;el.onerror=()=>{};el.src='audio/breath/'+k+'.m4a'});
+['start','round2','round3','last','rec','out','done'].forEach(k=>{const el=new Audio();el.preload='auto';rec[k]={el,ok:false};el.oncanplaythrough=()=>rec[k].ok=true;el.onerror=()=>{};el.src='audio/breath/'+k+'.m4a'});
 
 
 /* ——— сценки на задержке ———
@@ -326,7 +326,7 @@ function loop(){cancelAnimationFrame(raf);const tick=()=>{if(!run)return;const r
 function pause(){const r=run;if(!r||r.phase=='hold')return;if(r.own){if(OA.paused){OA.play();$('#pause').textContent='Пауза'}else{OA.pause();$('#pause').textContent='Дальше'}return}if(r.pauseAt){r.t0+=performance.now()-r.pauseAt;r.pauseAt=0;$('#pause').textContent='Пауза';$('#phase').textContent=r.phase=='breathe'?'Вдох — выдох':$('#phase').textContent;A.music(S.music)}
   else{r.pauseAt=performance.now();$('#pause').textContent='Дальше';$('#phase').textContent='Пауза';A.music(false);speechSynthesis&&speechSynthesis.cancel()}}
 function finish(){const r=run;run=null;scnStop();OA.pause();cancelAnimationFrame(raf);A.music(false);wake(false);
-  if(r&&r.holds.length){ev('вимхоф/готово/'+r.holds.length+' '+ruN(r.holds.length,'раунд','раунда','раундов'));ev('вимхоф/лучшая задержка/'+holdB(Math.max(...r.holds)));say('done');A.bell(2);const H=load('hist')||[];const d=new Date();H.unshift({date:d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),holds:r.holds.map(x=>Math.round(x)),breaths:S.breaths});save('hist',H.slice(0,50));
+  if(r&&r.holds.length){ev('вимхоф/готово/'+r.holds.length+' '+ruN(r.holds.length,'раунд','раунда','раундов'));ev('вимхоф/лучшая задержка/'+holdB(Math.max(...r.holds)));if(!r.own)say('done');A.bell(2);const H=load('hist')||[];const d=new Date();H.unshift({date:d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),holds:r.holds.map(x=>Math.round(x)),breaths:S.breaths});save('hist',H.slice(0,50));
     const best=Math.max(...r.holds);$('#rsub').textContent=`${r.holds.length} ${r.holds.length==1?'раунд':r.holds.length<5?'раунда':'раундов'} по ${S.breaths} вдохов. Лучшая задержка — ${fmt(best)}.`;
     $('#rtab').innerHTML=r.holds.map((h,i)=>`<tr class="${h===best?'best':''}"><td>Раунд ${i+1}</td><td>${fmt(h)}</td></tr>`).join('');show('res')}
   else{speechSynthesis&&speechSynthesis.cancel();drawSet();show('setup')}}
@@ -379,7 +379,7 @@ function resFinish(){RA.pause();scnStop();cancelAnimationFrame(raf);run=null;wak
     $('#rsub').textContent=`Вы дышали ${min} ${ruN(min,'минуту','минуты','минут')}. Похвалите себя за этот опыт.`;$('#rtab').innerHTML='';show('res')}else{drawSet();show('setup')}}
 RA.addEventListener('ended',()=>{if(run&&run.res){resT=RA.duration;resFinish()}});
 $('#back15').onclick=()=>{RA.currentTime=Math.max(0,RA.currentTime-15)};
-$('#start').onclick=()=>{ev((S.mode=='res'?'ресурсное':'вимхоф')+'/старт'+(S.mode=='wh'?'/сценки-'+S.scn:S.mode=='res'?'/сценки-'+S.rscn:''));S.mode=='res'?resStart():S.mode=='own'?ownStart():start()};$('#again').onclick=()=>{drawSet();show('setup')};
+$('#start').onclick=()=>{recUnlock(S.mode=='wh'?'start':'');ev((S.mode=='res'?'ресурсное':'вимхоф')+'/старт'+(S.mode=='wh'?'/сценки-'+S.scn:S.mode=='res'?'/сценки-'+S.rscn:''));S.mode=='res'?resStart():S.mode=='own'?ownStart():start()};$('#again').onclick=()=>{drawSet();show('setup')};
 $('#pause').onclick=()=>run&&run.res?resPause():pause();$('#next').onclick=endHold;$('#stop').onclick=()=>run&&run.res?resFinish():finish();
 $('#stage').onclick=()=>run&&run.res?resPause():endHold();$('#stage').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();endHold()}};
 // с карточки: breath.html#from=<страница карточки> — «назад» ведёт туда
