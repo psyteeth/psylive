@@ -30,6 +30,7 @@ OWN = {"pole", "razdr"}  # узнаются по названию; пометк�
 # поле карточки заполнено — техника пройдена, даже если калибровки с датой нет
 CARD = {"spaj": ("все_СП", "все_АЖ"), "ochl": ("ОЧЛ",), "dofa": ("дофаминовая_ID",), "zub": ("зачем_зуб",), "zalupa": ("залупа",), "put": ("путь_лоха_героя",), "obraz": ("эго_образ",)}
 SEASON = dt.date(2026, 12, 1)  # маршрут начался в декабре; более ранние калибровки засчитаны, но человечка вперёд не двигают
+AWAY = {"ушёл", "после_диагностики"}  # «после_диагностики» — не оплатил, на карте его нет
 SIDE = [(r"\bмуж(?!чин)", "муж"), (r"мужчин|отношени", "мужчина"), (r"мам", "мама"), (r"пап|отец|отц", "папа"), (r"отверженност", "отверженность"), (r"страх", "страх потерять"), (r"деньг", "деньги")]
 
 
@@ -64,7 +65,7 @@ def build(sh):
     people, hidden = [], 0
     for u in rows(sh, "Участники"):
         tg, nick = u["ник_tg"].strip(), u["персонаж"].strip()
-        if not tg.startswith("@") or not nick or u.get("статус", "") == "ушёл":
+        if not tg.startswith("@") or not nick or u.get("статус", "").strip() in AWAY:
             continue
         if u["показ_на_сайте"].strip().lower() != "да":
             hidden += 1
@@ -89,6 +90,8 @@ def build(sh):
             done[i] = d.strftime("%d.%m")
         main = [i for i in order if i in dates and dates[i] >= SEASON]
         at = main[-1] if main else ("diag" if "diag" in done else "")
+        if not at:  # диагностику ещё не прошёл — на карту не ставим
+            continue
         last = max((dates[i] for i in main), default=SEASON)
         side = []
         for r in filter(same, path):

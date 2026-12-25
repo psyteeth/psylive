@@ -75,8 +75,8 @@ const redo=()=>{if(!busy&&!document.querySelector('.fig.dr'))draw()};
 // ручная перестановка живёт, пока данные не сдвинули человечка сами
 // своя техника позже вошла в основной список под тем же названием — ведём на неё
 const real=id=>{const a=L.add.find(a=>a.id===id),s=a&&D.stations.find(s=>s.t===a.t);return s?s.id:id};
-const at=p=>{const m=L.mv[p.n],to=m&&real(m.to);return m&&m.from===p.at&&(to==='start'||ST.some(s=>s.id===to))?to:p.at||'start'};
-const moved=p=>at(p)!==(p.at||'start');
+const at=p=>{const m=L.mv[p.n],to=m&&real(m.to);return m&&m.from===p.at&&ST.some(s=>s.id===to)?to:p.at};
+const moved=p=>at(p)!==p.at;
 const el=(h,x,y)=>`<g transform="translate(${x} ${y})">${h}</g>`;
 const wrap=(t,n)=>{const o=[];let c='';t.split(' ').forEach(w=>{if(c&&(c+' '+w).length>n){o.push(c);c=w}else c=c?c+' '+w:w});return[...o,c]};
 const FH=62; // рост фигурки; (0,0) — ступни
@@ -93,14 +93,14 @@ const thread=(x,Y,ax,ay,round)=>round&&Math.abs(ax-x)<40?`M${x} ${Y-8}C${x+52} $
 
 /* широкая карта: линия слева направо, человечки столбиком над своей станцией, отклонения — петлёй выше */
 const wide=W0=>{
-  const all=[{id:'start',t:'У старта: калибровок ещё нет'},...ST],G=Math.max(107,Math.min(150,(W0-180)/all.length)),X=i=>62+i*G,W=Math.max(W0,X(all.length-1)+165),R=48,RW=FH+20;
+  const all=ST,G=Math.max(107,Math.min(150,(W0-180)/all.length)),X=i=>62+i*G,W=Math.max(W0,X(all.length-1)+165),R=48,RW=FH+20;
   const hOf=s=>{const L0=at0(s.id),n=L0.filter(p=>!off(p)).length,o=L0.filter(p=>off(p)&&!fly(p)),up=p=>p.side.length>1?2*R+74:RW+58;return Math.max(n*RW+(o.length?o.reduce((a,p)=>a+up(p),10):0),...L0.filter(p=>off(p)&&fly(p)).map(p=>fly(p).dy+up(p)-28))};
   const Y=Math.max(320,...all.map(hOf))+56,H=Y+150;let bg='',fg='';
   bg+=`<path class="rd" d="M${X(0)} ${Y}H${X(all.length-1)+24}"/><path class="rd ds" d="M${X(all.length-1)+34} ${Y}H${W-68}"/>`;
   bg+=`<circle class="st" cx="${W-56}" cy="${Y}" r="9" style="stroke:var(--ok)"/><text class="tx" x="${W-56}" y="${Y+30}" text-anchor="middle" style="fill:var(--ok)">регенерация</text>`;
   const k=all.findIndex(s=>s.id===D.passport);if(k>0){const px=X(k)+G/2;bg+=`<path class="rd ds" d="M${px} ${Y-34}V${Y+96}"/><text class="tx big" x="${px}" y="${Y+118}" text-anchor="middle">паспорт зуба</text>`}
   geo={Y,G,W,o:{}};pts=[];all.forEach((s,i)=>{const x=X(i);pts.push({id:s.id,x,y:Y});
-    bg+=`<g${my(s)}><circle class="st" cx="${x}" cy="${Y}" r="${i?8:5}"/>`+wrap(s.t,i?13:12).map((l,j)=>`<text class="tx${i?'':' mu'}" x="${x}" y="${Y+28+j*16}" text-anchor="middle">${esc(l)}</text>`).join('')+'</g>';
+    bg+=`<g${my(s)}><circle class="st" cx="${x}" cy="${Y}" r="8"/>`+wrap(s.t,13).map((l,j)=>`<text class="tx" x="${x}" y="${Y+28+j*16}" text-anchor="middle">${esc(l)}</text>`).join('')+'</g>';
     const L0=at0(s.id),on=L0.filter(p=>!off(p)),o=L0.filter(off);let y=Y-28;on.forEach(p=>{fg+=fig(p,x,y);y-=RW});
     o.forEach(p=>{const n=p.side.length,f=fly(p),ax=f?Math.max(R+44,Math.min(W-R-44,x+f.dx*G)):x,ay=f?Y-f.dy:y,id=D.people.indexOf(p),rd=on.length>0;geo.o[p.n]={x,ax,ay,rd};
       bg+=`<path class="rd ds" data-l="${id}" d="${thread(x,Y,ax,ay,rd)}"/>`;
@@ -112,8 +112,8 @@ const wide=W0=>{
   return{W,H,bg,fg}};
 
 /* телефон: линия сверху вниз, человечки в ряд под названием станции */
-const tall=W=>{geo=null;const all=[{id:'start',t:'У старта: калибровок ещё нет'},...ST],x0=22,CW=88,per=Math.max(2,Math.floor((W-54)/CW));let y=20,bg='',fg='';const y0=y;pts=[];
-  all.forEach((s,i)=>{pts.push({id:s.id,x:x0,y});bg+=`<g${my(s)}><circle class="st" cx="${x0}" cy="${y}" r="${i?8:5}"/><text class="tx big${i?'':' mu'}" x="46" y="${y+5}">${esc(s.t)}</text></g>`;
+const tall=W=>{geo=null;const all=ST,x0=22,CW=88,per=Math.max(2,Math.floor((W-54)/CW));let y=20,bg='',fg='';const y0=y;pts=[];
+  all.forEach((s,i)=>{pts.push({id:s.id,x:x0,y});bg+=`<g${my(s)}><circle class="st" cx="${x0}" cy="${y}" r="8"/><text class="tx big" x="46" y="${y+5}">${esc(s.t)}</text></g>`;
     const L0=at0(s.id),on=L0.filter(p=>!off(p)),o=L0.filter(off);let b=y+14;
     on.forEach((p,j)=>{fg+=fig(p,46+CW*(j%per)+CW/2-6,b+FH+6+Math.floor(j/per)*(FH+30))});b+=Math.ceil(on.length/per)*(FH+30);
     o.forEach(p=>{const n=p.side.length,step=Math.min(104,(W-46-104)/Math.max(1,n)),Y=b+FH+20;bg+=`<path class="rd ds" d="M${x0+6} ${y+8}Q${x0+8} ${Y} ${x0+34} ${Y}H${46+step*n-step/2+20}"/>`;
@@ -129,7 +129,7 @@ const draw=()=>{if(!D)return;ST=[...D.stations,...L.add.filter(a=>!D.stations.so
   const off0=D.people.filter(off).length,d=D.updated.split('-');$('#sub').textContent=`${D.people.length} человек на пути, ${off0} сейчас в стороне от маршрута. Обновлено ${d[2]}.${d[1]}. Нажми на человечка, чтобы увидеть, что он прошёл.`};
 
 const panel=p=>{sel=p.n;const id=at(p),i=ST.findIndex(s=>s.id===id),gap=ST.filter((s,j)=>j<i&&!(s.id in p.done)),nx=gap[0]||ST[i+1];
-  $('#pn').hidden=false;$('#pn').innerHTML=`<button class="x" type="button" aria-label="Закрыть">×</button><h2>${esc(p.n)}</h2><p><b>Сейчас:</b> ${i<0?'у старта':esc(ST[i].t)}${off(p)?`. ${p.g==='m'?'Застрял тут и отлетел':'Застряла тут и отлетела'} в сторону: ${esc([...new Set(p.side.map(a=>a[0]))].join(', '))}`:''}</p>`+(nx?`<p><b>Дальше:</b> ${esc(nx.t)}${gap.length?' (пропущено по дороге)':''}</p>`:'<p><b>Дальше:</b> новая техника</p>')+
+  $('#pn').hidden=false;$('#pn').innerHTML=`<button class="x" type="button" aria-label="Закрыть">×</button><h2>${esc(p.n)}</h2><p><b>Сейчас:</b> ${esc(ST[i].t)}${off(p)?`. ${p.g==='m'?'Застрял тут и отлетел':'Застряла тут и отлетела'} в сторону: ${esc([...new Set(p.side.map(a=>a[0]))].join(', '))}`:''}</p>`+(nx?`<p><b>Дальше:</b> ${esc(nx.t)}${gap.length?' (пропущено по дороге)':''}</p>`:'<p><b>Дальше:</b> новая техника</p>')+
     `<ol>${ST.map((s,j)=>s.id in p.done?`<li>✓ ${esc(s.t)} <span>${p.done[s.id]}</span></li>`:j<i?`<li>○ ${esc(s.t)} <span>пропущено</span></li>`:'').join('')}</ol>`+
     (p.side.length?`<p><b>В стороне:</b> ${p.side.map(a=>`${esc(a[2])} <span style="color:var(--mute)">${a[1]}</span>`).join('; ')}</p>`:'')+(p.tso.length?`<p><b>То самое ощущение:</b> ${p.tso.join(', ')}</p>`:'')+
     `<a class="b" href="./#p=${encodeURIComponent(p.n.normalize('NFD').replace(/\u0301/g,'').normalize('NFC').replace(/ /g,'_'))}">Открыть карточку</a>`;
@@ -151,7 +151,7 @@ if(ED){if(pass)can=true;gate();let dr=null;
       if(up>=60){const q=Math.round((Math.max(92,Math.min(geo.W-92,ax))-d.f.x)/geo.G*100),to=(q<0?'l':'r')+Math.abs(q)+'u'+Math.min(620,up),from=at(d.p);return act({op:'mv',n:k,from,to},()=>{L.mv[k]={from,to}})}
       if(L.mv[k]&&pts.reduce((a,b)=>Math.abs(b.x-d.nx)<Math.abs(a.x-d.nx)?b:a,pts[0]).id===at(d.p))return act({op:'unmv',n:k},()=>{delete L.mv[k]})}
     const w=innerWidth>=900,t=pts.reduce((a,b)=>w?(Math.abs(b.x-d.nx)<Math.abs(a.x-d.nx)?b:a):(b.y<=d.ny-20?b:a),pts[0]);
-    d.g.classList.remove('dr');if(t.id===at(d.p))draw();else if(t.id===(d.p.at||'start'))act({op:'unmv',n:d.p.n},()=>{delete L.mv[d.p.n]});else act({op:'mv',n:d.p.n,from:d.p.at,to:t.id},()=>{L.mv[d.p.n]={from:d.p.at,to:t.id}});if(sel)panel(D.people.find(p=>p.n===sel))});
+    d.g.classList.remove('dr');if(t.id===at(d.p))draw();else if(t.id===d.p.at)act({op:'unmv',n:d.p.n},()=>{delete L.mv[d.p.n]});else act({op:'mv',n:d.p.n,from:d.p.at,to:t.id},()=>{L.mv[d.p.n]={from:d.p.at,to:t.id}});if(sel)panel(D.people.find(p=>p.n===sel))});
   const add=()=>{const t=$('#ni').value.trim();if(!t)return $('#ni').focus();$('#ni').value='';if(ST.some(s=>s.t===t))return msg('Такая техника уже есть');const a={id:'x'+Date.now().toString(36),t};act({op:'add',...a},()=>L.add.push(a))};
   $('#na').onclick=add;$('#ni').onkeydown=e=>{if(e.key==='Enter')add()};
   $('#rs').onclick=()=>{if(Object.keys(L.mv).length&&confirm('Вернуть всех человечков и отлёты туда, где они стоят по таблице калибровок?'))act({op:'unmvall'},()=>{L.mv={}})};
@@ -161,7 +161,7 @@ if(ED){if(pass)can=true;gate();let dr=null;
   $('#gp').onsubmit=async e=>{e.preventDefault();pass=$('#pw').value.trim();if(!pass)return;msg('Проверяю пароль…');try{const a=await post({op:'check'});if(!a.ok)throw a.err;ls(LP,pass);$('#pw').value='';can=true;setL(a.state);gate();redo();msg('Можно двигать: изменения увидят все');lift()}catch(x){pass='';msg(x==='пароль'?'Пароль не подошёл':'Нет связи с таблицей. Попробуй ещё раз',true)}};
   // то, что было расставлено в этом браузере до общего сохранения, — один раз в пустую общую карту
   const lift=()=>{if(!old||Object.keys(L.mv).length||L.add.length)return;const o=old;old=null;ls(LS,null);(o.add||[]).forEach(a=>act({op:'add',id:a.id,t:a.t},()=>L.add.push(a)));Object.entries(o.mv||{}).forEach(([n,m])=>act({op:'mv',n,from:m.from,to:m.to},()=>{L.mv[n]=m}))};
-  $('#cp').onclick=async()=>{const nm=id=>(ST.find(s=>s.id===id)||{t:'у старта'}).t,a=[...L.add.map(x=>'Новая техника: '+x.t),...D.people.filter(moved).map(p=>`${p.n} → ${nm(at(p))}`)];
+  $('#cp').onclick=async()=>{const nm=id=>ST.find(s=>s.id===id).t,a=[...L.add.map(x=>'Новая техника: '+x.t),...D.people.filter(moved).map(p=>`${p.n} → ${nm(at(p))}`)];
     const t=a.join('\n')||'Перестановок нет';try{await navigator.clipboard.writeText(t);$('#cp').textContent='Скопировано'}catch(e){prompt('Скопируй текст',t)}setTimeout(()=>$('#cp').textContent='Скопировать перестановки',1800)}}
 
 /* звук: низкий гул из-под земли и глоток, всё синтезируется на месте */
