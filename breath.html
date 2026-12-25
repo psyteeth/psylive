@@ -121,7 +121,7 @@ h1{font:400 30px/1.15 Neucha,Inter,sans-serif;margin:18px 0 4px}
     </div>
     <button class="btn main" id="start" type="button">Начать</button>
     <p class="hist" id="hist"></p>
-    <p class="hist" style="font-size:12px">Голос и музыка в практике Вим Хофа — из ролика <a href="https://youtu.be/kUDZOV83nmQ" target="_blank" rel="noopener">«Дыхательная практика по Вим Хоф»</a>, канал «Мы Вместе», лицензия CC BY.</p>
+    <p class="hist" style="font-size:12px">Музыка — своя. Голос в практике Вим Хофа — фрагменты ролика <a href="https://youtu.be/kUDZOV83nmQ" target="_blank" rel="noopener">«Дыхательная практика по Вим Хоф»</a>, канал «Мы Вместе», лицензия CC BY.</p>
   </section>
 
   <section id="ses" hidden aria-live="polite">
@@ -217,8 +217,8 @@ const VOICE={start:'Устройтесь удобно. Глубокий вдох
   last:'Последние вдохи.',hold:'Выдох. И задержка.',rec:'Глубокий вдох. И задержите.',out:'Выдох.',
   round:'Следующий раунд.',round2:'Раунд номер два.',round3:'Раунд номер три.',done:'Хорошо. Сессия окончена. Посидите спокойно.',min:'Минута.'};
 const rec={};
-// музыка под практику — дорожка того же ролика «Мы Вместе» (CC BY) без голоса, петля 2 мин
-const MUS={el:new Audio(),ok:false};MUS.el.loop=true;MUS.el.preload='auto';MUS.el.onerror=()=>MUS.ok=false;MUS.el.src='audio/breath/music.m4a';MUS.ok=true;
+// музыка под практику — три трека владельца (Suno), сведены в одну петлю ~8 мин
+const MUS={el:new Audio(),ok:false};MUS.el.loop=true;MUS.el.preload='metadata';MUS.el.onerror=()=>MUS.ok=false;MUS.el.src='audio/breath/music.m4a';MUS.ok=true;
 function say(k){if(!S.voice)return;const a=rec[k];if(!a)return; // только живой голос; фразы без записи молчат (робота нет)
   try{a.el.currentTime=0;const p=a.el.play();p&&p.catch(()=>{})}catch(e){}}
 // iPhone играет звук только после касания: при «Начать» тихо трогаем все записи, чтобы потом они звучали сами
