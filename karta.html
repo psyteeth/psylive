@@ -55,7 +55,7 @@ const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',ED=/[?&]m=1
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let D=null,ST=[],pos={},sel=null,busy=false,pts=[];
 // ссылка веб-приложения apps_script/karta.gs (…/exec)
-const KURL='';
+const KURL='https://script.google.com/macros/s/AKfycbwcPjA9BhcrXNfhpTlvm23wMsFbVEENlI12PFDYYIwPQ_RursRHaxbW_HCefH9fXw8bUw/exec';
 const LS='karta.v1',LP='karta.pass',ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 let L={mv:{},add:[]},old=null;try{old=JSON.parse(ls(LS))}catch(e){}
 if(!KURL&&ED&&old)L=Object.assign(L,old);
