@@ -63,7 +63,7 @@ h1{font:400 30px/1.15 Neucha,Inter,sans-serif;margin:18px 0 4px}
 .mode b{display:block;font:400 22px/1.15 Neucha,Inter,sans-serif}.mode span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
 .mode[aria-pressed=true]{background:#bfe6f7;box-shadow:inset 0 0 0 1px var(--ink)}
 .bar{width:100%;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 0}.bar i{display:block;height:100%;width:0;background:var(--acc)}
-.ses-res .ball{background:radial-gradient(circle at 40% 35%,#e6f7ef,#9fe1cb 60%,#5dcaa5)}
+.ses-res .ball,.ses-res .ring{display:none}.ses-res .ball{background:radial-gradient(circle at 40% 35%,#e6f7ef,#9fe1cb 60%,#5dcaa5)}
 .ses-res .big{font-size:clamp(44px,14vw,72px)}
 /* сценки на задержке: стычки участника — «Арена», «Сон», «Стычка» (по минутам или одна) */
 .scn-on .stage{width:auto;aspect-ratio:auto;padding:6px 18px;margin:4px 0 8px;border:2px solid var(--ink);border-radius:999px;background:#eef2f7}.scn-on .big{font-size:30px}.scn-on .ring,.scn-on .ball{display:none}.scn-on #hint{display:none}
@@ -116,6 +116,7 @@ h1{font:400 30px/1.15 Neucha,Inter,sans-serif;margin:18px 0 4px}
     </div>
     <div id="m-res" hidden>
     <p class="sub">Голос ведёт: расслабление, дыхание «как будто в жизни всё хорошо», выдох облегчения, центр циклона — и возвращение в ресурсном состоянии.</p>
+    <div class="set"><div class="row" style="flex-wrap:wrap;padding:8px 0"><span class="lb" id="l-rs">Сценки</span><div class="seg" id="rscnm" role="group" aria-labelledby="l-rs"><button type="button" data-v="fight" title="стычки идут одна за другой">одна за другой</button><button type="button" data-v="arena">арена</button><button type="button" data-v="dream">сон</button><button type="button" data-v="off">нет</button></div></div></div>
     <p class="warn">Сидя или лёжа, в спокойном месте, лучше в наушниках. Не за рулём.</p>
     </div>
     <button class="btn main" id="start" type="button">Начать</button>
@@ -152,7 +153,7 @@ const LIM={breaths:[10,60],rounds:[1,8]};
 // история у каждого участника своя: ник — из ссылки карточки (breath.html#from=#p=Ник); открыли без карточки — общая, как раньше
 const WHO=(()=>{try{const m=(new URLSearchParams(location.hash.slice(1)).get('from')||'').match(/^#p=(.+)$/);return m?decodeURIComponent(m[1]).normalize('NFD').replace(/\u0301/g,'').normalize('NFC').toLowerCase().replace(/ё/g,'е').replace(/[\s_-]+/g,' ').trim():''}catch(e){return ''}})();
 const KEY0='breath.v1',OWN=WHO==='антон'||WHO==='тест',KEY=KEY0+(WHO?'.'+(OWN?'test':WHO):'');
-let S=Object.assign({mode:'wh',breaths:30,rounds:3,pace:'mid',voice:true,breath:true,music:true,scn:'mix'},load('set',KEY0),load('set')); // настройки в первый раз берём общие
+let S=Object.assign({mode:'wh',breaths:30,rounds:3,pace:'mid',voice:true,breath:true,music:true,scn:'mix',rscn:'fight'},load('set',KEY0),load('set')); // настройки в первый раз берём общие
 function load(k,key=KEY){try{return JSON.parse(localStorage.getItem(key+'.'+k))||null}catch(e){return null}}
 function save(k,v){try{localStorage.setItem(KEY+'.'+k,JSON.stringify(v))}catch(e){}}
 /* статистика — тот же GoatCounter, что на live-сайте: пути «live/дыхание/…», без ников; Антон (тест) не считается */
@@ -170,6 +171,7 @@ function drawSet(){
   $('#o-breaths').textContent=S.breaths;$('#o-rounds').textContent=S.rounds;
   document.querySelectorAll('#pace button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.pace));
   document.querySelectorAll('#scnm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.scn));
+  document.querySelectorAll('#rscnm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.rscn));
   document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$('#m-wh').hidden=S.mode!='wh';$('#m-res').hidden=S.mode!='res';$('#m-own').hidden=S.mode!='own';$('#o-rounds2').textContent=S.rounds;
   $('#s-voice').checked=S.voice;$('#s-breath').checked=S.breath;$('#s-music').checked=S.music;
   const RH=load('res')||[];
@@ -180,6 +182,7 @@ function drawSet(){
 document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,[lo,hi]=LIM[k];S[k]=Math.min(hi,Math.max(lo,S[k]+ +b.dataset.d));drawSet()});
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;drawSet()});
 document.querySelectorAll('#scnm button').forEach(b=>b.onclick=()=>{S.scn=b.dataset.v;drawSet()});
+document.querySelectorAll('#rscnm button').forEach(b=>b.onclick=()=>{S.rscn=b.dataset.v;drawSet()});
 document.querySelectorAll('#pace button').forEach(b=>b.onclick=()=>{S.pace=b.dataset.v;drawSet()});
 ['voice','breath','music'].forEach(k=>$('#s-'+k).onchange=e=>{S[k]=e.target.checked;drawSet();if(k=='music'&&A.ctx)A.music(S.music&&run)});
 
@@ -239,12 +242,13 @@ const SC={on:false,tok:0,i:0,mode:'',won:0};
 const scn=$('#scn');
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const cut=s=>s.length>110?s.slice(0,107)+'…':s;
-function scnMode(el){return S.scn==='mix'?['arena','dream','fight'][Math.floor(el/60)%3]:S.scn}
-function scnStart(){SC.on=S.scn!=='off'&&FIGHTS.length>0;SC.mode='';SC.won=0;scn.hidden=!SC.on;$('#ses').classList.toggle('scn-on',SC.on)}
+const SCV=()=>run&&run.res?S.rscn:S.scn; // в ресурсном — свой выбор формата
+function scnMode(el){return SCV()==='mix'?['arena','dream','fight'][Math.floor(el/60)%3]:SCV()}
+function scnStart(){SC.on=SCV()!=='off'&&FIGHTS.length>0;SC.mode='';SC.won=0;scn.hidden=!SC.on;$('#ses').classList.toggle('scn-on',SC.on)}
 function scnStop(){SC.on=false;SC.tok++;scn.hidden=true;scn.innerHTML='';$('#ses').classList.remove('scn-on')}
 function scnTick(el){if(!SC.on)return;const m=scnMode(el);if(m!==SC.mode){SC.mode=m;SC.tok++;scnSetup(m);scnPlay(SC.tok)}}
 const NAME={arena:'Арена',dream:'Сон',fight:'Стычка'};
-function scnSetup(m){scn.className=m==='dream'?'dream':'';const k=S.scn==='mix'?(['arena','dream','fight'].indexOf(m)+1)+'-я минута · ':'';
+function scnSetup(m){scn.className=m==='dream'?'dream':'';const k=SCV()==='mix'?(['arena','dream','fight'].indexOf(m)+1)+'-я минута · ':'';
   scn.innerHTML=`<div class="tag">${k}${NAME[m]}</div><div class="cnt"></div>`+(m==='arena'?'<div class="tray"></div>':'');
   if(m==='arena'){const h=document.createElement('div');h.className='fg hero';h.style.cssText='left:calc(50% - 32px);bottom:22px';h.innerHTML=fig(HERO.g==='m'?'#9fd3ef':'#f6a8c8','улыбка',HERO.g==='m'?'я':'я');scn.appendChild(h)}
   SC.dreamN=0}
@@ -356,22 +360,26 @@ function ownStart(){if(!OA.src){$('#own-st').textContent='Сначала выб�
     raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
 const RA=new Audio();RA.preload='none';RA.src='audio/breath/resource.m4a';
 let resT=0;
-function resStart(){A.init();A.resume();wake(true);run={res:true,t0:performance.now()};show('ses');const ses=$('#ses');ses.classList.add('ses-res');ses.classList.remove('ses-hold','ses-rec');
-  $('#next').hidden=true;$('#back15').hidden=false;$('#bar').hidden=false;$('#pause').hidden=false;$('#pause').textContent='Пауза';
-  $('#phase').textContent='Загрузка…';$('#hint').textContent='';$('#smeta').textContent='Ресурсное дыхание';big.textContent='0:00';
-  RA.currentTime=0;RA.play().catch(()=>{$('#phase').textContent='Нажмите «Дальше»';$('#pause').textContent='Дальше'});
-  cancelAnimationFrame(raf);const tick=()=>{if(!run||!run.res)return;const t=RA.currentTime||0,d=RA.duration||946;
+/* ресурсное: 59…1 — настроиться, потом запись и сценки (стычки человека); шара дыхания нет */
+function resStart(){A.init();A.resume();wake(true);run={res:true,cd:true,t0:performance.now()};show('ses');const ses=$('#ses');ses.classList.add('ses-res');ses.classList.remove('ses-hold','ses-rec');
+  $('#next').hidden=true;$('#back15').hidden=true;$('#bar').hidden=true;$('#pause').hidden=false;$('#pause').textContent='Начать сразу';
+  $('#phase').textContent='Настройтесь';$('#hint').textContent='Сядьте удобно, закройте глаза, дышите спокойно. Сейчас начнётся.';$('#smeta').textContent='Ресурсное дыхание';big.textContent='59';
+  RA.muted=true;RA.currentTime=0;RA.play().then(()=>{RA.pause();RA.currentTime=0;RA.muted=false}).catch(()=>{RA.muted=false}); // разблокировать звук из нажатия (iOS)
+  cancelAnimationFrame(raf);resT=0;const tick=()=>{if(!run||!run.res)return;
+    if(run.cd){const left=Math.ceil(60-(performance.now()-run.t0)/1000);big.textContent=Math.max(1,left);if(left<=0)resGo();raf=requestAnimationFrame(tick);return}
+    const t=RA.currentTime||0,d=RA.duration||946;
     big.textContent=fmt(t);$('#bar i').style.width=(100*t/d).toFixed(1)+'%';$('#smeta').textContent=`Ресурсное дыхание · ${fmt(d)}`;
     const p=PARTS.filter(x=>x[0]<=t).pop();if(!RA.paused&&$('#phase').textContent!==p[1]){$('#phase').textContent=p[1];$('#hint').textContent=p[2]}
-    const k=(Math.sin(performance.now()/1000*2*Math.PI/9)+1)/2;ball.style.transform=`scale(${.5+.4*(RA.paused?.3:k)})`;
-    resT=Math.max(resT,t);raf=requestAnimationFrame(tick)};resT=0;raf=requestAnimationFrame(tick)}
-function resPause(){if(RA.paused){RA.play();$('#pause').textContent='Пауза'}else{RA.pause();$('#pause').textContent='Дальше';$('#phase').textContent='Пауза'}}
-function resFinish(){RA.pause();cancelAnimationFrame(raf);run=null;wake(false);$('#ses').classList.remove('ses-res');$('#back15').hidden=true;$('#bar').hidden=true;
+    if(!RA.paused)scnTick(t);resT=Math.max(resT,t);raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
+function resGo(){if(!run||!run.cd)return;run.cd=false;$('#back15').hidden=false;$('#bar').hidden=false;$('#pause').textContent='Пауза';$('#phase').textContent='Загрузка…';$('#hint').textContent='';
+  RA.muted=false;RA.currentTime=0;RA.play().catch(()=>{$('#phase').textContent='Нажмите «Дальше»';$('#pause').textContent='Дальше'});scnStart()}
+function resPause(){if(run&&run.cd)return resGo();if(RA.paused){RA.play();$('#pause').textContent='Пауза'}else{RA.pause();$('#pause').textContent='Дальше';$('#phase').textContent='Пауза'}}
+function resFinish(){RA.pause();scnStop();cancelAnimationFrame(raf);run=null;wake(false);$('#ses').classList.remove('ses-res');$('#back15').hidden=true;$('#bar').hidden=true;
   const min=Math.round(resT/60);if(resT>=60){ev('ресурсное/готово/'+(resT>=900?'до конца':min+' мин'));const H=load('res')||[];H.unshift({date:new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),min});save('res',H.slice(0,100));
     $('#rsub').textContent=`Вы дышали ${min} ${ruN(min,'минуту','минуты','минут')}. Похвалите себя за этот опыт.`;$('#rtab').innerHTML='';show('res')}else{drawSet();show('setup')}}
 RA.addEventListener('ended',()=>{if(run&&run.res){resT=RA.duration;resFinish()}});
 $('#back15').onclick=()=>{RA.currentTime=Math.max(0,RA.currentTime-15)};
-$('#start').onclick=()=>{ev((S.mode=='res'?'ресурсное':'вимхоф')+'/старт'+(S.mode=='wh'?'/сценки-'+S.scn:''));S.mode=='res'?resStart():S.mode=='own'?ownStart():start()};$('#again').onclick=()=>{drawSet();show('setup')};
+$('#start').onclick=()=>{ev((S.mode=='res'?'ресурсное':'вимхоф')+'/старт'+(S.mode=='wh'?'/сценки-'+S.scn:S.mode=='res'?'/сценки-'+S.rscn:''));S.mode=='res'?resStart():S.mode=='own'?ownStart():start()};$('#again').onclick=()=>{drawSet();show('setup')};
 $('#pause').onclick=()=>run&&run.res?resPause():pause();$('#next').onclick=endHold;$('#stop').onclick=()=>run&&run.res?resFinish():finish();
 $('#stage').onclick=()=>run&&run.res?resPause():endHold();$('#stage').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();endHold()}};
 // с карточки: breath.html#from=<страница карточки> — «назад» ведёт туда
