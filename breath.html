@@ -121,7 +121,7 @@ h1{font:400 30px/1.15 Neucha,Inter,sans-serif;margin:18px 0 4px}
     </div>
     <button class="btn main" id="start" type="button">Начать</button>
     <p class="hist" id="hist"></p>
-    <p class="hist" style="font-size:12px">Музыка — своя. Голос в практике Вим Хофа — фрагменты ролика <a href="https://youtu.be/kUDZOV83nmQ" target="_blank" rel="noopener">«Дыхательная практика по Вим Хоф»</a>, канал «Мы Вместе», лицензия CC BY.</p>
+    <p class="hist" style="font-size:12px">Голос и музыка — свои.</p>
   </section>
 
   <section id="ses" hidden aria-live="polite">
@@ -219,12 +219,16 @@ const VOICE={start:'Устройтесь удобно. Глубокий вдох
 const rec={};
 // музыка под практику — три трека владельца (Suno), сведены в одну петлю ~8 мин
 const MUS={el:new Audio(),ok:false};MUS.el.loop=true;MUS.el.preload='metadata';MUS.el.onerror=()=>MUS.ok=false;MUS.el.src='audio/breath/music.m4a';MUS.ok=true;
+// голос владельца: фразы по очереди (новая ждёт, пока доиграет прежняя), музыка под голосом приглушается
+let vCur=null,vNext=null;
+function duck(on){if(!A.ms||!A.ctx)return;const g=A.ms.gain,t=A.ctx.currentTime;if(MUS.el.paused)return;g.cancelScheduledValues(t);g.setValueAtTime(Math.max(g.value,.0001),t);g.exponentialRampToValueAtTime(on?.22:.55,t+(on?.4:1.2))}
+function vPlay(a){vCur=a;duck(true);a.el.onended=()=>{vCur=null;if(vNext){const n=vNext;vNext=null;vPlay(n)}else duck(false)};try{a.el.currentTime=0;const p=a.el.play();p&&p.catch(()=>{vCur=null;duck(false)})}catch(e){vCur=null}}
 function say(k){if(!S.voice)return;const a=rec[k];if(!a)return; // только живой голос; фразы без записи молчат (робота нет)
-  try{a.el.currentTime=0;const p=a.el.play();p&&p.catch(()=>{})}catch(e){}}
+  if(vCur&&!vCur.el.paused&&!vCur.el.ended){vNext=a;return}vPlay(a)}
 // iPhone играет звук только после касания: при «Начать» тихо трогаем все записи, чтобы потом они звучали сами
 function recUnlock(skip){Object.entries(rec).forEach(([k,{el}])=>{if(k==skip)return;el.muted=true;const p=el.play();const back=()=>{el.pause();el.currentTime=0;el.muted=false};p&&p.then?p.then(back,()=>{el.muted=false}):back()})}
-// живой голос: короткие фразы из ролика канала «Мы Вместе» (YouTube, CC BY), голос отделён от музыки
-['start','round2','round3','last','rec','out','done','circ','moment','calm','heart'].forEach(k=>{const el=new Audio();el.preload='auto';rec[k]={el,ok:false};el.oncanplaythrough=()=>rec[k].ok=true;el.onerror=()=>{};el.src='audio/breath/'+k+'.m4a'});
+// живой голос: начитка владельца (одна запись, разрезана по фразам)
+['start','circ','more10','more5','last','hold','moment','calm','heart','rec','out','done','min1','min2','min3','min4','min5','min6','min6f','round2','round3','round4','round5','round6','round7','round8'].forEach(k=>{const el=new Audio();el.preload='auto';rec[k]={el,ok:false};el.oncanplaythrough=()=>rec[k].ok=true;el.onerror=()=>{};el.src='audio/breath/'+k+'.m4a'});
 
 
 /* ——— сценки на задержке ———
@@ -323,11 +327,11 @@ function loop(){cancelAnimationFrame(raf);const tick=()=>{if(!run)return;const r
   else if(r.phase=='breathe'){
     const n=Math.floor(el/cyc),f=el-n*cyc;
     if(n>=S.breaths){setPhase('hold')}
-    else{if(n>=r.n){r.n=n+1;A.whoosh(ti,true);setTimeout(()=>run&&run.phase=='breathe'&&!run.pauseAt&&A.whoosh(te,false),ti*1000);if(r.n==S.breaths-1)say('last');else if(r.n==3&&S.breaths>=15)say('circ')}
+    else{if(n>=r.n){r.n=n+1;A.whoosh(ti,true);setTimeout(()=>run&&run.phase=='breathe'&&!run.pauseAt&&A.whoosh(te,false),ti*1000);if(r.n==S.breaths-1)say('last');else if(r.n==S.breaths-5&&S.breaths>=12)say('more5');else if(r.n==S.breaths-10&&S.breaths>=20)say('more10');else if(r.n==5&&run.round==1&&S.breaths>=20)say('circ')}
       const k=f<ti?f/ti:1-(f-ti)/te,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ball.style.transform=`scale(${.42+.58*e})`;big.textContent=r.n}}
-  else if(r.phase=='hold'){big.textContent=fmt(el);scnTick(el);ball.style.transform=`scale(${.4+.015*Math.sin(el*.9)})`;const m=Math.floor(el/60);if(m>r.mark){r.mark=m;A.bell(m%2?1:2)}if(el>=20&&!r.v1){r.v1=1;say(run.round%2?'moment':'calm')}if(el>=75&&!r.v2){r.v2=1;say('heart')}}
+  else if(r.phase=='hold'){big.textContent=fmt(el);scnTick(el);ball.style.transform=`scale(${.4+.015*Math.sin(el*.9)})`;const m=Math.floor(el/60);if(m>r.mark){r.mark=m;A.bell(m%2?1:2);if(m<=5)say('min'+m);else if(m==6)say(OWN||HERO.g=='m'?'min6':'min6f')}if(el>=20&&!r.v1){r.v1=1;say(run.round%2?'moment':'calm')}if(el>=75&&!r.v2){r.v2=1;say('heart')}}
   else if(r.phase=='rec'){big.textContent=Math.max(0,Math.ceil(15-el));if(el>=11.2&&!r.os){r.os=1;say('out')}ball.style.transform=`scale(${el<2.2?.42+.58*Math.min(1,el/2.2):1})`;if(el>=15)run.round>=S.rounds?finish():setPhase('gap')}
-  else if(r.phase=='gap'){big.textContent='';ball.style.transform=`scale(${Math.max(.42,1-.58*el/1.8)})`;if(el>=4){run.round++;say(run.round<=3?'round'+run.round:'round');setPhase('breathe')}}
+  else if(r.phase=='gap'){big.textContent='';ball.style.transform=`scale(${Math.max(.42,1-.58*el/1.8)})`;if(el>=4){run.round++;say(run.round<=8?'round'+run.round:'round');setPhase('breathe')}}
   raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
 function pause(){const r=run;if(!r||r.phase=='hold')return;if(r.own){if(OA.paused){OA.play();$('#pause').textContent='Пауза'}else{OA.pause();$('#pause').textContent='Дальше'}return}if(r.pauseAt){r.t0+=performance.now()-r.pauseAt;r.pauseAt=0;$('#pause').textContent='Пауза';$('#phase').textContent=r.phase=='breathe'?'Вдох — выдох':$('#phase').textContent;A.music(S.music)}
   else{r.pauseAt=performance.now();$('#pause').textContent='Дальше';$('#phase').textContent='Пауза';A.music(false);speechSynthesis&&speechSynthesis.cancel()}}
