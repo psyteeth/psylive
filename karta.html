@@ -29,7 +29,7 @@ svg{display:block}
 .nm{font:700 12.5px Inter,system-ui,sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
 .sd{font:500 12px Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
 .fig{cursor:pointer}.fig .bo{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}.fig .fa{fill:none;stroke:#1d1d1d;stroke-width:2;stroke-linecap:round}
-.fig.on .he{stroke-width:6}.ed .fig{cursor:grab;touch-action:none}.ed .fig.dr{cursor:grabbing}
+.fig.on .he{stroke-width:6}.fl{cursor:pointer}.ed .fig,.ed .fl{cursor:grab;touch-action:none}.ed .fig.dr{cursor:grabbing;outline:none}.ed{user-select:none;-webkit-user-select:none}
 .mv .nm{text-decoration:underline dotted}
 #pn{margin:16px 0 0;padding:16px 18px;border:2px solid var(--ink);border-radius:18px;background:var(--bg);max-width:760px;position:relative}
 #pn[hidden]{display:none}#pn h2{font:700 26px/1.1 Neucha,cursive;margin:0 50px 8px 0}#pn p{margin:0 0 8px}
@@ -85,28 +85,34 @@ const fig=(p,x,y,side)=>{const i=D.people.indexOf(p);pos[p.n]={x,y};
 const my=s=>can&&L.add.some(a=>a.id===s.id)?` class="my" data-s="${s.id}" tabindex="0" role="button" aria-label="${esc(s.t)}: убрать"`:'';
 const at0=id=>D.people.filter(p=>at(p)===id);
 const off=p=>p.side.length&&!moved(p);
+/* отлёт, закреплённый ведущим: лежит среди перестановок под именем «ник отлёт», место — r150u240:
+   вправо (l — влево) на 1,5 шага между станциями и на 240 вверх от линии; живёт, пока человечек на той же станции */
+const FK=p=>p.n+' отлёт',fly=p=>{const m=L.mv[FK(p)],v=m&&m.from===at(p)&&/^([rl])(\d+)u(\d+)$/.exec(m.to);return v?{dx:(v[1]==='l'?-1:1)*v[2]/100,dy:+v[3]}:null};
+let geo=null; // широкая карта: где линия, шаг и откуда отлетел каждый
+const thread=(x,Y,ax,ay,round)=>round&&Math.abs(ax-x)<40?`M${x} ${Y-8}C${x+52} ${Y-40} ${ax+52} ${ay+10} ${ax} ${ay}`:`M${x} ${Y-8}C${x+(round?Math.sign(ax-x)*70:0)} ${round?Y-26:(Y+ay)/2} ${ax} ${(Y+ay)/2} ${ax} ${ay}`;
 
 /* широкая карта: линия слева направо, человечки столбиком над своей станцией, отклонения — петлёй выше */
 const wide=W0=>{
   const all=[{id:'start',t:'У старта: калибровок ещё нет'},...ST],G=Math.max(107,Math.min(150,(W0-180)/all.length)),X=i=>62+i*G,W=Math.max(W0,X(all.length-1)+165),R=48,RW=FH+20;
-  const hOf=s=>{const L0=at0(s.id),n=L0.filter(p=>!off(p)).length,o=L0.filter(off);return n*RW+(o.length?o.reduce((a,p)=>a+(p.side.length>1?2*R+74:RW+58),10):0)};
+  const hOf=s=>{const L0=at0(s.id),n=L0.filter(p=>!off(p)).length,o=L0.filter(p=>off(p)&&!fly(p)),up=p=>p.side.length>1?2*R+74:RW+58;return Math.max(n*RW+(o.length?o.reduce((a,p)=>a+up(p),10):0),...L0.filter(p=>off(p)&&fly(p)).map(p=>fly(p).dy+up(p)-28))};
   const Y=Math.max(320,...all.map(hOf))+56,H=Y+150;let bg='',fg='';
   bg+=`<path class="rd" d="M${X(0)} ${Y}H${X(all.length-1)+24}"/><path class="rd ds" d="M${X(all.length-1)+34} ${Y}H${W-68}"/>`;
   bg+=`<circle class="st" cx="${W-56}" cy="${Y}" r="9" style="stroke:var(--ok)"/><text class="tx" x="${W-56}" y="${Y+30}" text-anchor="middle" style="fill:var(--ok)">регенерация</text>`;
   const k=all.findIndex(s=>s.id===D.passport);if(k>0){const px=X(k)+G/2;bg+=`<path class="rd ds" d="M${px} ${Y-34}V${Y+96}"/><text class="tx big" x="${px}" y="${Y+118}" text-anchor="middle">паспорт зуба</text>`}
-  pts=[];all.forEach((s,i)=>{const x=X(i);pts.push({id:s.id,x,y:Y});
+  geo={Y,G,W,o:{}};pts=[];all.forEach((s,i)=>{const x=X(i);pts.push({id:s.id,x,y:Y});
     bg+=`<g${my(s)}><circle class="st" cx="${x}" cy="${Y}" r="${i?8:5}"/>`+wrap(s.t,i?13:12).map((l,j)=>`<text class="tx${i?'':' mu'}" x="${x}" y="${Y+28+j*16}" text-anchor="middle">${esc(l)}</text>`).join('')+'</g>';
     const L0=at0(s.id),on=L0.filter(p=>!off(p)),o=L0.filter(off);let y=Y-28;on.forEach(p=>{fg+=fig(p,x,y);y-=RW});
-    o.forEach(p=>{const n=p.side.length,b=on.length?`M${x} ${Y-8}C${x+52} ${Y-40} ${x+52} ${y+10} ${x} ${y}`:`M${x} ${Y-8}V${y}`;bg+=`<path class="rd ds" d="${b}"/>`;
-      const lab=(a,lx,ly,an)=>`<text class="sd" x="${lx}" y="${ly}" text-anchor="${an}">${esc(a[0])}</text>`;
-      if(n===1){bg+=`<circle class="st" cx="${x}" cy="${y}" r="7"/>`+lab(p.side[0],x+13,y+4,'start');fg+=fig(p,x,y-26);y-=RW+58;return}
-      const cy=y-R;bg+=`<circle class="rd ds" cx="${x}" cy="${cy}" r="${R}"/>`;
-      p.side.forEach((a,j)=>{const an=Math.PI/2+j*2*Math.PI/n,qx=x+R*Math.cos(an),qy=cy+R*Math.sin(an),c=Math.cos(an);bg+=`<circle class="st" cx="${qx}" cy="${qy}" r="7"/>`+(j===0?lab(a,qx+13,qy+12,'start'):Math.abs(c)<.2?lab(a,qx,qy-14,'middle'):lab(a,qx,qy-13,'middle'))});
-      fg+=fig(p,x,cy+24);y=cy-R-74})});
+    o.forEach(p=>{const n=p.side.length,f=fly(p),ax=f?Math.max(R+44,Math.min(W-R-44,x+f.dx*G)):x,ay=f?Y-f.dy:y,id=D.people.indexOf(p),rd=on.length>0;geo.o[p.n]={x,ax,ay,rd};
+      bg+=`<path class="rd ds" data-l="${id}" d="${thread(x,Y,ax,ay,rd)}"/>`;
+      const lab=(a,lx,ly,an)=>`<text class="sd" x="${lx}" y="${ly}" text-anchor="${an}">${esc(a[0])}</text>`;let h;
+      if(n===1)h=`<circle class="st" r="7"/>`+lab(p.side[0],13,4,'start');
+      else{h=`<circle class="rd ds" cy="${-R}" r="${R}" style="fill:transparent"/>`;
+        p.side.forEach((a,j)=>{const an=Math.PI/2+j*2*Math.PI/n,qx=R*Math.cos(an),qy=-R+R*Math.sin(an),c=Math.cos(an);h+=`<circle class="st" cx="${qx}" cy="${qy}" r="7"/>`+(j===0?lab(a,qx+13,qy+12,'start'):lab(a,qx,qy-(Math.abs(c)<.2?14:13),'middle'))})}
+      bg+=`<g class="fl" data-i="${id}" transform="translate(${ax} ${ay})">${h}</g>`;fg+=fig(p,ax,ay-(n===1?26:24));if(!f)y-=n===1?RW+58:2*R+74})});
   return{W,H,bg,fg}};
 
 /* телефон: линия сверху вниз, человечки в ряд под названием станции */
-const tall=W=>{const all=[{id:'start',t:'У старта: калибровок ещё нет'},...ST],x0=22,CW=88,per=Math.max(2,Math.floor((W-54)/CW));let y=20,bg='',fg='';const y0=y;pts=[];
+const tall=W=>{geo=null;const all=[{id:'start',t:'У старта: калибровок ещё нет'},...ST],x0=22,CW=88,per=Math.max(2,Math.floor((W-54)/CW));let y=20,bg='',fg='';const y0=y;pts=[];
   all.forEach((s,i)=>{pts.push({id:s.id,x:x0,y});bg+=`<g${my(s)}><circle class="st" cx="${x0}" cy="${y}" r="${i?8:5}"/><text class="tx big${i?'':' mu'}" x="46" y="${y+5}">${esc(s.t)}</text></g>`;
     const L0=at0(s.id),on=L0.filter(p=>!off(p)),o=L0.filter(off);let b=y+14;
     on.forEach((p,j)=>{fg+=fig(p,46+CW*(j%per)+CW/2-6,b+FH+6+Math.floor(j/per)*(FH+30))});b+=Math.ceil(on.length/per)*(FH+30);
@@ -123,26 +129,32 @@ const draw=()=>{if(!D)return;ST=[...D.stations,...L.add.filter(a=>!D.stations.so
   const off0=D.people.filter(off).length,d=D.updated.split('-');$('#sub').textContent=`${D.people.length} человек на пути, ${off0} сейчас в стороне от маршрута. Обновлено ${d[2]}.${d[1]}. Нажми на человечка, чтобы увидеть, что он прошёл.`};
 
 const panel=p=>{sel=p.n;const id=at(p),i=ST.findIndex(s=>s.id===id),gap=ST.filter((s,j)=>j<i&&!(s.id in p.done)),nx=gap[0]||ST[i+1];
-  $('#pn').hidden=false;$('#pn').innerHTML=`<button class="x" type="button" aria-label="Закрыть">×</button><h2>${esc(p.n)}</h2><p><b>Сейчас:</b> ${i<0?'у старта':esc(ST[i].t)}${off(p)?', но в стороне от маршрута':''}</p>`+(nx?`<p><b>Дальше:</b> ${esc(nx.t)}${gap.length?' (пропущено по дороге)':''}</p>`:'<p><b>Дальше:</b> новая техника</p>')+
+  $('#pn').hidden=false;$('#pn').innerHTML=`<button class="x" type="button" aria-label="Закрыть">×</button><h2>${esc(p.n)}</h2><p><b>Сейчас:</b> ${i<0?'у старта':esc(ST[i].t)}${off(p)?`. ${p.g==='m'?'Застрял тут и отлетел':'Застряла тут и отлетела'} в сторону: ${esc([...new Set(p.side.map(a=>a[0]))].join(', '))}`:''}</p>`+(nx?`<p><b>Дальше:</b> ${esc(nx.t)}${gap.length?' (пропущено по дороге)':''}</p>`:'<p><b>Дальше:</b> новая техника</p>')+
     `<ol>${ST.map((s,j)=>s.id in p.done?`<li>✓ ${esc(s.t)} <span>${p.done[s.id]}</span></li>`:j<i?`<li>○ ${esc(s.t)} <span>пропущено</span></li>`:'').join('')}</ol>`+
     (p.side.length?`<p><b>В стороне:</b> ${p.side.map(a=>`${esc(a[2])} <span style="color:var(--mute)">${a[1]}</span>`).join('; ')}</p>`:'')+(p.tso.length?`<p><b>То самое ощущение:</b> ${p.tso.join(', ')}</p>`:'')+
     `<a class="b" href="./#p=${encodeURIComponent(p.n.normalize('NFD').replace(/\u0301/g,'').normalize('NFC').replace(/ /g,'_'))}">Открыть карточку</a>`;
   $('#pn .x').onclick=()=>{$('#pn').hidden=true;sel=null;draw()};if(!busy)draw()};
-const who=e=>{const g=e.target.closest&&e.target.closest('.fig');return g&&{g,p:D.people[+g.dataset.i]}};
+const who=e=>{const g=e.target.closest&&e.target.closest('.fig,.fl');return g&&{g:document.querySelector(`.fig[data-i="${g.dataset.i}"]`),p:D.people[+g.dataset.i]}};
 $('#map').addEventListener('keydown',e=>{const h=who(e);if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();panel(h.p)}});
 $('#map').addEventListener('click',e=>{if(can)return;const h=who(e);if(h)panel(h.p)});
 const gate=()=>{$('#ed').hidden=!can;$('#gp').hidden=can||!ED};
 if(ED){if(pass)can=true;gate();let dr=null;
   const loc=e=>{const r=$('#map svg').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-  $('#map').addEventListener('pointerdown',e=>{if(!can)return;const h=who(e);if(!h||busy)return;const [x,y]=loc(e),o=pos[h.p.n];dr={...h,x,y,ox:o.x,oy:o.y,go:false};h.g.setPointerCapture(e.pointerId)});
-  $('#map').addEventListener('pointermove',e=>{if(!dr)return;const [x,y]=loc(e);if(!dr.go&&Math.hypot(x-dr.x,y-dr.y)<6)return;dr.go=true;dr.g.classList.add('dr');dr.nx=dr.ox+x-dr.x;dr.ny=dr.oy+y-dr.y;dr.g.setAttribute('transform',`translate(${dr.nx} ${dr.ny})`)});
+  $('#map').addEventListener('pointerdown',e=>{if(!can)return;const h=who(e);if(!h||busy)return;const [x,y]=loc(e),o=pos[h.p.n];dr={...h,x,y,ox:o.x,oy:o.y,go:false};dr.f=geo&&off(h.p)?geo.o[h.p.n]:null;$('#map').setPointerCapture(e.pointerId)});
+  $('#map').addEventListener('pointermove',e=>{if(!dr)return;const [x,y]=loc(e);if(!dr.go&&Math.hypot(x-dr.x,y-dr.y)<6)return;dr.go=true;dr.g.classList.add('dr');dr.nx=dr.ox+x-dr.x;dr.ny=dr.oy+y-dr.y;dr.g.setAttribute('transform',`translate(${dr.nx} ${dr.ny})`);
+    // отлёт едет целиком, пунктир тянется за ним от станции
+    if(dr.f){const f=dr.f,i=dr.g.dataset.i,ax=f.ax+x-dr.x,ay=f.ay+y-dr.y;$(`.fl[data-i="${i}"]`).setAttribute('transform',`translate(${ax} ${ay})`);$(`[data-l="${i}"]`).setAttribute('d',thread(f.x,geo.Y,ax,ay,f.rd))}});
   $('#map').addEventListener('pointercancel',()=>{dr=null;draw()});
   $('#map').addEventListener('pointerup',()=>{if(!dr)return;const d=dr;dr=null;if(!d.go)return panel(d.p);
+    // отпустили выше линии — закрепляем отлёт; на самой линии — человечек переходит на эту станцию
+    if(d.f){const ax=d.f.ax+d.nx-d.ox,up=Math.round(geo.Y-d.f.ay-(d.ny-d.oy)),k=FK(d.p);d.g.classList.remove('dr');
+      if(up>=60){const q=Math.round((Math.max(92,Math.min(geo.W-92,ax))-d.f.x)/geo.G*100),to=(q<0?'l':'r')+Math.abs(q)+'u'+Math.min(620,up),from=at(d.p);return act({op:'mv',n:k,from,to},()=>{L.mv[k]={from,to}})}
+      if(L.mv[k]&&pts.reduce((a,b)=>Math.abs(b.x-d.nx)<Math.abs(a.x-d.nx)?b:a,pts[0]).id===at(d.p))return act({op:'unmv',n:k},()=>{delete L.mv[k]})}
     const w=innerWidth>=900,t=pts.reduce((a,b)=>w?(Math.abs(b.x-d.nx)<Math.abs(a.x-d.nx)?b:a):(b.y<=d.ny-20?b:a),pts[0]);
     d.g.classList.remove('dr');if(t.id===at(d.p))draw();else if(t.id===(d.p.at||'start'))act({op:'unmv',n:d.p.n},()=>{delete L.mv[d.p.n]});else act({op:'mv',n:d.p.n,from:d.p.at,to:t.id},()=>{L.mv[d.p.n]={from:d.p.at,to:t.id}});if(sel)panel(D.people.find(p=>p.n===sel))});
   const add=()=>{const t=$('#ni').value.trim();if(!t)return $('#ni').focus();$('#ni').value='';if(ST.some(s=>s.t===t))return msg('Такая техника уже есть');const a={id:'x'+Date.now().toString(36),t};act({op:'add',...a},()=>L.add.push(a))};
   $('#na').onclick=add;$('#ni').onkeydown=e=>{if(e.key==='Enter')add()};
-  $('#rs').onclick=()=>{if(Object.keys(L.mv).length&&confirm('Вернуть всех человечков туда, где они стоят по таблице калибровок?'))act({op:'unmvall'},()=>{L.mv={}})};
+  $('#rs').onclick=()=>{if(Object.keys(L.mv).length&&confirm('Вернуть всех человечков и отлёты туда, где они стоят по таблице калибровок?'))act({op:'unmvall'},()=>{L.mv={}})};
   // лишнюю технику убирает нажатие на её название
   const dropT=e=>{const g=e.target.closest&&e.target.closest('.my');if(!g||!can||busy)return;const a=L.add.find(a=>a.id===g.dataset.s);if(a&&confirm(`Убрать с карты технику «${a.t}»?`))act({op:'del',id:a.id},()=>{L.add=L.add.filter(x=>x!==a);Object.keys(L.mv).forEach(n=>{if(L.mv[n].to===a.id)delete L.mv[n]})})};
   $('#map').addEventListener('click',dropT);$('#map').addEventListener('keydown',e=>{if(e.key==='Enter')dropT(e)});
