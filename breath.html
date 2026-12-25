@@ -11,7 +11,7 @@
 <style>
 /* Дыхательная сессия в стиле метода Вима Хофа: вдохи → задержка на выдохе → вдох и 15 с → по кругу.
    Отдельная страница, открывается из кружка в карточке участника. Механика своя, без звуков и графики
-   официального приложения. Голос пока — синтез речи браузера; свои записи кладутся в audio/breath/*.m4a (см. VOICE). */
+   официального приложения. Голос — фразы из ролика CC BY (audio/breath/*.m4a), где фразы нет — тишина; без записей — синтез речи (см. VOICE). */
 :root{--bg:#fbfaf5;--ink:#2a2a35;--mute:#5d5d6c;--line:#d3def0;--acc:#2e8bc0;--acc2:#9fd3ef;--ok:#1d9e75;color-scheme:light}
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -112,6 +112,7 @@ h1{font:400 30px/1.15 Neucha,Inter,sans-serif;margin:18px 0 4px}
     </div>
     <button class="btn main" id="start" type="button">Начать</button>
     <p class="hist" id="hist"></p>
+    <p class="hist" style="font-size:12px">Голос в практике Вим Хофа — фрагменты ролика <a href="https://youtu.be/kUDZOV83nmQ" target="_blank" rel="noopener">«Дыхательная практика по Вим Хоф»</a>, канал «Мы Вместе», лицензия CC BY.</p>
   </section>
 
   <section id="ses" hidden aria-live="polite">
@@ -192,12 +193,14 @@ const A={ctx:null,mg:null,
 /* голос: своя запись audio/breath/<ключ>.m4a, если лежит; иначе — синтез речи */
 const VOICE={start:'Устройтесь удобно. Глубокий вдох — и выдох. Начинаем.',
   last:'Последние вдохи.',hold:'Выдох. И задержка.',rec:'Глубокий вдох. И задержите.',out:'Выдох.',
-  round:'Следующий раунд.',done:'Хорошо. Сессия окончена. Посидите спокойно.',min:'Минута.'};
+  round:'Следующий раунд.',round2:'Раунд номер два.',round3:'Раунд номер три.',done:'Хорошо. Сессия окончена. Посидите спокойно.',min:'Минута.'};
 const rec={};
 function say(k){if(!S.voice)return;const a=rec[k];if(a&&a.ok){try{a.el.currentTime=0;a.el.play()}catch(e){}return}
+  if(Object.values(rec).some(x=>x.ok))return; // живой голос загружен — без робота вперемешку
   const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const u=new SpeechSynthesisUtterance(VOICE[k]);u.lang='ru-RU';u.rate=.92;
   const v=ss.getVoices().find(v=>/^ru/i.test(v.lang));if(v)u.voice=v;ss.speak(u)}
-Object.keys(VOICE).forEach(k=>{const el=new Audio();el.preload='auto';rec[k]={el,ok:false};el.oncanplaythrough=()=>rec[k].ok=true;el.onerror=()=>{};el.src='audio/breath/'+k+'.m4a'});
+// живой голос: короткие фразы из ролика канала «Мы Вместе» (YouTube, CC BY), голос отделён от музыки
+['start','round2','round3','last','rec','out'].forEach(k=>{const el=new Audio();el.preload='auto';rec[k]={el,ok:false};el.oncanplaythrough=()=>rec[k].ok=true;el.onerror=()=>{};el.src='audio/breath/'+k+'.m4a'});
 
 
 /* ——— сценки на задержке ———
@@ -275,7 +278,7 @@ function show(id){['setup','ses','res'].forEach(x=>$('#'+x).hidden=x!==id);$('#b
 function start(){A.init();A.resume();say('start');A.music(S.music);wake(true);
   // «греющий» пустой вызов речи: iOS разрешает озвучку только из нажатия
   run={round:1,holds:[],phase:'intro',t0:performance.now(),paused:0,pauseAt:0,n:0,mark:0};show('ses');setPhase('intro');loop()}
-function setPhase(p){const r=run;r.phase=p;r.t0=performance.now();r.n=0;r.mark=0;
+function setPhase(p){const r=run;r.phase=p;r.t0=performance.now();r.n=0;r.mark=0;r.os=0;
   const ses=$('#ses');ses.classList.toggle('ses-hold',p=='hold');ses.classList.toggle('ses-rec',p=='rec');
   $('#next').hidden=p!='hold';$('#pause').hidden=p=='hold';
   $('#smeta').textContent=p=='intro'?'':`Раунд ${r.round} из ${S.rounds}`;
@@ -285,7 +288,7 @@ function setPhase(p){const r=run;r.phase=p;r.t0=performance.now();r.n=0;r.mark=0
   $('#phase').textContent=T[0];$('#hint').textContent=T[1];
   if(p=='hold'){say('hold');A.bell(1);scnStart()}else scnStop();
   if(p=='rec'){say('rec');A.whoosh(2.2,true)}
-  if(p=='gap'){say('out');A.whoosh(1.8,false)}}
+  if(p=='gap'){A.whoosh(1.8,false)}}
 function endHold(){if(!run||run.phase!='hold')return;run.holds.push((performance.now()-run.t0)/1000);setPhase('rec')}
 function loop(){cancelAnimationFrame(raf);const tick=()=>{if(!run)return;const r=run,now=performance.now();
   if(r.pauseAt){raf=requestAnimationFrame(tick);return}
@@ -294,11 +297,11 @@ function loop(){cancelAnimationFrame(raf);const tick=()=>{if(!run)return;const r
   else if(r.phase=='breathe'){
     const n=Math.floor(el/cyc),f=el-n*cyc;
     if(n>=S.breaths){setPhase('hold')}
-    else{if(n>=r.n){r.n=n+1;A.whoosh(ti,true);setTimeout(()=>run&&run.phase=='breathe'&&!run.pauseAt&&A.whoosh(te,false),ti*1000);if(r.n==S.breaths-2)say('last')}
+    else{if(n>=r.n){r.n=n+1;A.whoosh(ti,true);setTimeout(()=>run&&run.phase=='breathe'&&!run.pauseAt&&A.whoosh(te,false),ti*1000);if(r.n==S.breaths-1)say('last')}
       const k=f<ti?f/ti:1-(f-ti)/te,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ball.style.transform=`scale(${.42+.58*e})`;big.textContent=r.n}}
   else if(r.phase=='hold'){big.textContent=fmt(el);scnTick(el);ball.style.transform=`scale(${.4+.015*Math.sin(el*.9)})`;const m=Math.floor(el/60);if(m>r.mark){r.mark=m;A.bell(m%2?1:2)}}
-  else if(r.phase=='rec'){big.textContent=Math.max(0,Math.ceil(15-el));ball.style.transform=`scale(${el<2.2?.42+.58*Math.min(1,el/2.2):1})`;if(el>=15)run.round>=S.rounds?finish():setPhase('gap')}
-  else if(r.phase=='gap'){big.textContent='';ball.style.transform=`scale(${Math.max(.42,1-.58*el/1.8)})`;if(el>=4){run.round++;say('round');setPhase('breathe')}}
+  else if(r.phase=='rec'){big.textContent=Math.max(0,Math.ceil(15-el));if(el>=11.2&&!r.os){r.os=1;say('out')}ball.style.transform=`scale(${el<2.2?.42+.58*Math.min(1,el/2.2):1})`;if(el>=15)run.round>=S.rounds?finish():setPhase('gap')}
+  else if(r.phase=='gap'){big.textContent='';ball.style.transform=`scale(${Math.max(.42,1-.58*el/1.8)})`;if(el>=4){run.round++;say(run.round<=3?'round'+run.round:'round');setPhase('breathe')}}
   raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
 function pause(){const r=run;if(!r||r.phase=='hold')return;if(r.pauseAt){r.t0+=performance.now()-r.pauseAt;r.pauseAt=0;$('#pause').textContent='Пауза';$('#phase').textContent=r.phase=='breathe'?'Вдох — выдох':$('#phase').textContent;A.music(S.music)}
   else{r.pauseAt=performance.now();$('#pause').textContent='Дальше';$('#phase').textContent='Пауза';A.music(false);speechSynthesis&&speechSynthesis.cancel()}}
