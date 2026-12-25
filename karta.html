@@ -117,7 +117,7 @@ const tall=W=>{geo=null;const all=ST,x0=22,CW=88,per=Math.max(2,Math.floor((W-54
     const L0=at0(s.id),on=L0.filter(p=>!off(p)),o=L0.filter(off);let b=y+14;
     on.forEach((p,j)=>{fg+=fig(p,46+CW*(j%per)+CW/2-6,b+FH+6+Math.floor(j/per)*(FH+30))});b+=Math.ceil(on.length/per)*(FH+30);
     o.forEach(p=>{const n=p.side.length,step=Math.min(104,(W-46-104)/Math.max(1,n)),Y=b+FH+20;bg+=`<path class="rd ds" d="M${x0+6} ${y+8}Q${x0+8} ${Y} ${x0+34} ${Y}H${46+step*n-step/2+20}"/>`;
-      p.side.forEach((a,j)=>{const qx=46+step*(j+.5)-6;bg+=`<circle class="st" cx="${qx}" cy="${Y}" r="7"/>`+wrap(a[0],12).map((l,m)=>`<text class="sd" x="${qx}" y="${Y+22+m*14}" text-anchor="middle">${esc(l)}</text>`).join('')});
+      p.side.forEach((a,j)=>{const qx=46+step*(j+.5)-6;bg+=`<circle class="st" cx="${qx}" cy="${Y}" r="7"/>`+wrap(a[0],12).map((l,m)=>`<text class="sd" x="${qx}" y="${Y+22+(step<84&&j%2?14:0)+m*14}" text-anchor="middle">${esc(l)}</text>`).join('')});
       fg+=fig(p,W-56,Y+6);b=Y+40});
     y=b+26;
     if(s.id===D.passport){bg+=`<path class="rd ds" d="M4 ${y-6}H${W-120}"/><text class="tx big" x="${W-6}" y="${y-1}" text-anchor="end">паспорт зуба</text>`;y+=30}});
