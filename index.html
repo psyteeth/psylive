@@ -562,7 +562,7 @@ const knockOld=(p,e)=>{e.stopPropagation();const n=performance.now();if(n-knockT
 /* Тестовый персонаж владельца (24.12): другой стук — правая кучка 3 раза, левая 1, правая 3. На нём проверяются психофитнес и дыхание.
    Его нет ни в данных, ни в толпе, ни в счётчике: появляется только на своей странице и исчезает при выходе. Ссылка #p=Тест сама по себе
    не открывает; работает лишь в той же вкладке, пока из персонажа не вышли (обновление страницы, возврат с breath.html). */
-const TESTN='Тест';let testP=null;
+const TESTN='Антон';let testP=null;
 const testOn=()=>{try{return sessionStorage.getItem('psyTest')==='1'}catch(e){return false}};
 const testIn=()=>{if(testP)return;try{sessionStorage.setItem('psyTest','1')}catch(e){}
   testP=mk({n:TESTN,g:'m',t:[]},false);testP.test=true;P.push(testP);act.push(testP);enterFocus(testP)};
