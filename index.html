@@ -308,10 +308,11 @@ body[data-v="1"] .tb,body[data-v="2"] .tb{border-radius:22px 16px 20px 14px}
 .p.cool svg{animation:cool .9s ease-in-out infinite alternate}@keyframes cool{from{rotate:-5deg}to{rotate:5deg}}
 .p.party svg{animation:party .5s ease-in-out infinite alternate}@keyframes party{from{translate:-3px 0;rotate:-7deg}50%{translate:0 -9px}to{translate:3px 0;rotate:7deg}}
 @media(prefers-reduced-motion:reduce){.p.party svg,.p.cool svg{animation:none}.yacht{animation:none;left:40%}}
+.face .melt{animation:melt 2.6s ease-in both}.face .m2{animation-delay:.35s}@keyframes melt{0%{transform:translateY(-9px)}100%{transform:translateY(12px)}}.p.sad.fell svg{transform-origin:50% 96%;transition:rotate .7s cubic-bezier(.6,0,.9,.6);rotate:var(--fall)}
 .face .jaw{transform-origin:20px 17px;animation:jaw .7s cubic-bezier(.3,0,.5,1) both}@keyframes jaw{0%{transform:scaleY(.15)}60%{transform:scaleY(1.15)}78%{transform:scaleY(.9)}100%{transform:none}}
 .face .rl{animation:roll 1.5s ease-in-out both}@keyframes roll{0%{transform:translate(-1.8px,.4px)}35%{transform:translate(-1.3px,-1.5px)}70%{transform:translate(1.3px,-1.5px)}100%{transform:translate(0,-2px)}}
 .p.flyoff{animation:flyoff 1.5s cubic-bezier(.5,0,.9,.5) forwards}@keyframes flyoff{15%{translate:0 8px}to{translate:var(--fx,220px) -760px}}.p.flyoff .nm{display:none}.p.sad.flyoff svg{transform-origin:50% 60%;animation:tumble 1.5s cubic-bezier(.5,0,.9,.5) forwards}@keyframes tumble{15%{rotate:0deg}to{rotate:var(--fr,900deg)}}
-@media(prefers-reduced-motion:reduce){.face .jaw{animation:none}.face .rl{animation:none;transform:translate(0,-2px)}.p.flyoff,.p.sad.flyoff svg{animation:none;opacity:0}}
+@media(prefers-reduced-motion:reduce){.face .jaw,.face .melt{animation:none}.face .rl{animation:none;transform:translate(0,-2px)}.p.flyoff,.p.sad.flyoff svg{animation:none;opacity:0}}
 .broom{position:absolute;left:calc(50% + 8px*var(--s,1));bottom:calc(14px*var(--s,1));font-size:calc(46px*var(--s,1));transform:rotate(-25deg);pointer-events:none;animation:tOn .4s both}
 .p.swag svg{animation:swag .9s ease-in-out infinite alternate;transform-origin:50% 100%}@keyframes swag{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){.p.morph svg,.p.swag svg,.pillar,.spark{animation-duration:.01s!important;animation-iteration-count:1!important}}
@@ -730,6 +731,8 @@ const FACE={
   'бешеный':'<path d="M11 6L18 9M29 6L22 9" style="stroke-width:2.8"/><circle cx="15.5" cy="12" r="2.8" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.3"/><circle cx="24.5" cy="12" r="2.8" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.3"/><circle cx="15.5" cy="12" r="1.2"/><circle cx="24.5" cy="12" r="1.2"/><path d="M13.5 21Q20 15 26.5 21L25 22Q20 18.5 15 22Z" style="fill:#1d1d1d"/>',
   'восторг':'<path d="M12 6L17 4.5M28 6L23 4.5"/><circle cx="16" cy="10.5" r="1.6"/><circle cx="24" cy="10.5" r="1.6"/><path class="open" d="M12.5 15Q20 27 27.5 15Z"/>',
   'задумчивый':'<path d="M16.5 9V12.5M24.5 9V12.5"/><path d="M15.5 18.5H24.5"/>', // тема: глаза-чёрточки, ровный рот
+  // «глаза вытекают наружу»: пустые глазницы, глаза стекают по лицу вниз
+  'вытекли':'<circle cx="15" cy="10.5" r="3.8"/><circle cx="25" cy="10.5" r="3.8"/><g class="melt"><path d="M13.6 11V19Q15 21 16.4 19V11Z" style="fill:#fff;stroke-width:1"/><circle cx="15" cy="20" r="3.2" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.2"/><circle cx="15" cy="20.6" r="1.3"/></g><g class="melt m2"><path d="M23.6 11V19Q25 21 26.4 19V11Z" style="fill:#fff;stroke-width:1"/><circle cx="25" cy="20" r="3.2" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.2"/><circle cx="25" cy="20.6" r="1.3"/></g><path d="M17.5 23.5Q20 21.5 22.5 23.5"/>',
   // презрение: глаза закачены под веки, улыбка уезжает в одну сторону; челюсть: глаза на пол-лица, рот отвалился ниже подбородка
   'презрение':'<path d="M11.5 6Q15 3.6 18.5 6.2M21.5 5Q25 1.8 28.5 4.6"/><circle cx="15" cy="11" r="3.6" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.2"/><circle cx="25" cy="11" r="3.6" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.2"/><circle cx="15.6" cy="8.9" r="1.6"/><circle cx="25.6" cy="8.9" r="1.6"/><path d="M14 20.6Q22 21.6 27.6 16M26 14.6L29.2 16.8" style="stroke-width:2"/>',
   'челюсть':'<g class="jaw"><path d="M10.5 17V28Q20 39 29.5 28V17Z" style="fill:#ffd95a"/><path d="M14 18H26V28Q20 34 14 28Z" style="fill:#5a1a1a"/></g><path d="M10.5 3.5L16 2.4M29.5 3.5L24 2.4"/><circle cx="14.4" cy="9.6" r="4.8" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.4"/><circle cx="25.6" cy="9.6" r="4.8" style="fill:#fff;stroke:#1d1d1d;stroke-width:1.4"/><circle cx="14.4" cy="9.6" r="1.3"/><circle cx="25.6" cy="9.6" r="1.3"/>',
@@ -1035,7 +1038,7 @@ const storyScene=(C,done)=>{const [i,role_,f0,said,a_,fa,aa,faa,b,fb,portal,toot
     // в А триггер стоит на месте, суетиться снова начнёт в Б
     at(t,()=>{if(pace){paceOff();s.tx=s.x}});
     if(thinkA&&!holdA)at(t,()=>{still();setFace(p,'задумчивый')}); // А только в голове: стоит и думает, не сжимается
-    else if(aAct&&!holdA&&!/плох|уменьш|груст/i.test(aAct)){at(t,()=>{still();setFace(p,/доказ/i.test(aAct)?'грустный':'улыбка');/* доказывает, что вырос, — грустит */p.sp=.0003;p.tx=s.x+(side=='l'?-1:1)*Math.max(.12,140/Math.max(AW,1));p.ty=s.y});
+    else if(aAct&&!holdA&&!/плох|уменьш|груст/i.test(aAct)){at(t,()=>{still();setFace(p,/доказ|оправд/i.test(aAct)?'грустный':'улыбка');/* доказывает, что вырос, — грустит */p.sp=.0003;p.tx=multi?cx+(side=='l'?-PO:PO):Math.max(.07,Math.min(.93,s.x+(side=='l'?-1:1)*Math.max(.12,140/Math.max(AW,1))));p.ty=s.y}); /* не уходит за край на телефоне */
       // доказательства — по одному, сеткой 2×2 ровно посередине между ним и триггером, на уровне груди
       if(/доказ|показыва/i.test(aAct))['💵','💳','📈','🔑'].forEach((e,k)=>at(t+2200+k*900,()=>{const [x1,y1]=feetPx(p),[x2]=feetPx(s),mx=(x1+x2)/2;
         proofs.push(prop(p,e,[mx+(k%2?15:-15),y1-82+(k>>1)*30]))}))}
@@ -1047,7 +1050,7 @@ const storyScene=(C,done)=>{const [i,role_,f0,said,a_,fa,aa,faa,b,fb,portal,toot
     if(aa){if(HOME&&/сует|вскак/i.test(aa)){at(t,()=>{stand();setFace(p,'грустный');roam(false)});wait(1400);at(t+1900,()=>{still();p.tx=hx();p.ty=cy})}ans(aa,'paa')} // суетится: вскочил с дивана и забегал
     // реакция_после_А: «Непутёвенький ты мой» — баблом; действие («успокаивается») — лицом
     const ra=C[12]||'';if(ra){const [,rb_]=actSplit(ra);if(rb_)sLine(rb_);else wait(2000)}
-    at(t,()=>{if(thinkA)p.el.classList.remove('talk','think');setFace(p,holdA||/доказ/i.test(aAct)?'грустный':'улыбка');/* доказывал — грустит и под «непутёвенький», до точки Б */sF(SCORN||faa||'растерянный')});wait(1600);
+    at(t,()=>{if(thinkA)p.el.classList.remove('talk','think');setFace(p,holdA||/доказ|оправд/i.test(aAct)?'грустный':'улыбка');/* доказывал — грустит и под «непутёвенький», до точки Б */sF(SCORN||faa||'растерянный')});wait(1600);
   }
   // 4. точка Б: носится, кричит, игрушки летят по всей квартире. Зуб мигает всё время, пока он в Б.
   if(b){
@@ -1078,7 +1081,7 @@ const storyScene=(C,done)=>{const [i,role_,f0,said,a_,fa,aa,faa,b,fb,portal,toot
       if(k%2==0){ // триггер: действие играет лицом, реплика — баблом
         if(/пятят/i.test(x))backP=true; // сценарий собирается заранее: толпе надо знать, что они отошли
         const lost=/замешательств|растерян/i.test(x),scared=/испуг|пятят/i.test(x),shock=/шок|больно|ошара|ступор/i.test(x),hurt=/обиж|обид|плач|слёз|слез/i.test(x)&&!/ярост|злит|бесит/i.test(x),
-          jaw=/челюст/i.test(x),face=jaw?'челюсть':/презр/i.test(x)?'презрение':shock?'шок':scared?'тревожный':lost?'растерянный':hurt?'очень грустный':ESC[Math.min(rage++,2)],rip=/разрыва|на куски|рвёт|порвал|трясут/i.test(x);
+          jaw=/челюст/i.test(x),face=jaw?'челюсть':/улыб/i.test(xa)?'улыбка':/презр/i.test(x)?'презрение':shock?'шок':scared?'тревожный':lost?'растерянный':hurt?'очень грустный':ESC[Math.min(rage++,2)],rip=/разрыва|на куски|рвёт|порвал|трясут/i.test(x);
         if(/лед[яе]н|в л[её]д|замерза/i.test(xa)){iceP=true;at(t,()=>sF('шок'));if(xb)sLine(xb);at(t-700,iceOn);wait(1900);return}
         if(/оттаива|оттаял/i.test(xa)){const f=ESC[Math.min(rage++,2)];at(t,()=>{iceOff();sF(f)});puffs(t,3);wait(2000);if(xb)sLine(xb);
           // «оттаивает и убегает: …» — сказал, рванул прочь от бани и растворился
@@ -1097,6 +1100,8 @@ const storyScene=(C,done)=>{const [i,role_,f0,said,a_,fa,aa,faa,b,fb,portal,toot
         if(/закипа|вскипа/i.test(xa)){at(t,()=>{SS.forEach(o=>{o.keep=false;o.el.classList.remove('talk')});hd.style.fill='#f3a29a'});puffs(t+200,5);wait(3300)}
         if(/отлета|улета/i.test(xa)){at(t,()=>{paceOff();SS.forEach(o=>{o.keep=false;o.tx=o.x;o.el.classList.remove('talk');o.el.style.setProperty('--fx',dT*220+'px');o.el.style.setProperty('--fr',dT*900+'deg');o.el.classList.add('flyoff')})});wait(1900)}
         if(/закипа|вскипа|отлета|улета/i.test(xa)){if(xb)sLine(xb);return}
+        // «глаза вытекают наружу, умирает» — глаза стекают, падает навзничь и остаётся лежать
+        if(/вытека/i.test(xa)){at(t,()=>{SS.forEach(o=>{o.keep=false;o.el.classList.remove('talk');o.el.style.setProperty('--fall',dT*88+'deg')});sF('вытекли')});if(/умира|пада/i.test(xa))at(t+2700,()=>sCl.add('fell'));wait(4200);if(xb)sLine(xb);return}
         const tab=xa.match(/табличк\S*\s*[«"„]([^»"“]{1,24})[»"“]/i);
         if(tab){at(t-200,()=>sign(tab[1]));wait(1400)} // табличка встаёт раньше, чем он к ней пойдёт
         if(xb)sLine(xb);else if(xa)wait(tab?4200:3400);else sLine(x);
@@ -1137,7 +1142,10 @@ const storyScene=(C,done)=>{const [i,role_,f0,said,a_,fa,aa,faa,b,fb,portal,toot
         if(HOME&&/мульт|телевиз/i.test(xa)){at(t,()=>{teleOn();setFace(p,'восторг')});wait(1500)}
         if(/швабр|метл/i.test(xa)){morph();wait(2700)} // «берёт швабру: …» — превращение, в руке швабра
         if(/очк/i.test(xa))at(t,()=>{setFace(p,'',true);p.el.classList.add('swag')}); // «надевает очки: …» — очки, качается вразвалку
-        if(xb){wait(hug?900:0);line(p,xb,'pb')}else wait(1900)}
+        // «машет рукой и уходит: …», «довольная, идёт дальше» — отмахивается и отходит от триггера, тот остаётся
+        if(/маш\S* рук|отмахива/i.test(xa))at(t,()=>{p.el.classList.add('hit');setTimeout(()=>p.el.classList.remove('hit'),1600)});
+        if(xb){wait(hug?900:0);line(p,xb,'pb')}else wait(1900);
+        if(/уход|ид[её]т дальше/i.test(xa)){at(xb?t-1500:t-1900,()=>{setFace(p,'восторг');p.sp=.00009;p.tx=Math.max(.05,Math.min(.95,hx()+out*(narrow?.12:.2)))});wait(1200)}}
       else line(p,x,'pb');
     });
   }
