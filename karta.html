@@ -47,7 +47,7 @@ svg{display:block}
 .pq{fill:#fff1a8;filter:drop-shadow(0 1.5px 1.5px rgba(40,40,60,.28))}.k1 .pq{fill:#ffd9e6}.k2 .pq{fill:#d9f2e6}
 .tx.pt{font:700 13px Inter,system-ui,sans-serif;stroke:none}.pp{fill:#fff;stroke:#8a8a99;stroke-width:1.4}
 .hl{fill:rgba(29,158,117,.1);stroke:var(--ok);stroke-width:2.4;stroke-dasharray:2 6;stroke-linecap:round}.hint{display:none}.drag .hint{display:block}.hint rect{fill:transparent;stroke:var(--mute);stroke-width:1.6;stroke-dasharray:1 6;stroke-linecap:round}.hint .hit rect{fill:rgba(29,158,117,.12);stroke:var(--ok)}.hint text{font:500 10.5px Inter,system-ui,sans-serif;fill:var(--mute);text-anchor:middle}.hint .hit text{fill:#0f6b4d;font-weight:700}
-@media(max-width:899px){main{padding:14px 12px 32px}}
+@media(max-width:899px){#map{touch-action:pan-x pan-y}#map svg{margin:0 auto}main{padding:14px 12px 32px}}
 </style>
 </head>
 <body>
@@ -65,7 +65,7 @@ svg{display:block}
 (()=>{
 const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',ED=/[?&]m=1/.test(location.search),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let D=null,ST=[],pos={},sel=null,busy=false,pts=[];
+let D=null,ST=[],pos={},sel=null,busy=false,Z=1,pinch=null,noDrag=()=>{},onDrag=()=>false,pts=[];
 // ссылка веб-приложения apps_script/karta.gs (…/exec)
 const KURL='https://script.google.com/macros/s/AKfycbwcPjA9BhcrXNfhpTlvm23wMsFbVEENlI12PFDYYIwPQ_RursRHaxbW_HCefH9fXw8bUw/exec';
 const LS='karta.v1',LP='karta.pass',ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
@@ -83,7 +83,7 @@ const act=(o,fn)=>{fn();redo();if(!KURL){ls(LS,JSON.stringify(L));return}
     if(e==='пароль'){pass='';ls(LP,null);can=false;gate()}
     if(!wait){setL(good);redo()}msg(e==='пароль'?'Пароль не подошёл, изменение не сохранено':'Не сохранилось: нет связи с таблицей. Попробуй ещё раз',true)})};
 const pull=()=>KURL?fetch(KURL,{cache:'no-store'}).then(r=>r.json()).then(s=>{if(!wait){setL(s);redo()}}).catch(()=>{if(ED)msg('Не удалось прочитать общие перестановки',true)}):Promise.resolve();
-const redo=()=>{if(!busy&&!document.querySelector('.fig.dr'))draw()};
+const redo=()=>{if(!busy&&!pinch&&!document.querySelector('.fig.dr'))draw()};
 // ручная перестановка живёт, пока данные не сдвинули человечка сами
 // своя техника позже вошла в основной список под тем же названием — ведём на неё
 const real=id=>{const a=L.add.find(a=>a.id===id),s=a&&D.stations.find(s=>s.t===a.t);return s?s.id:id};
@@ -184,8 +184,19 @@ const deco=()=>{const plate=(ts,c,px,py,rx,rot)=>{const b=ts.map(t=>t.getBBox())
   document.querySelectorAll('#map .sg').forEach((g,i)=>plate([...g.querySelectorAll('.tx')],'pq',7,4,2,[-2,1.5,-1,2][i%4]*(geo?1:.4)));
   document.querySelectorAll('#map .pt').forEach(t=>plate([t],'pp',11,5,14,0))};
 const draw=()=>{if(!D)return;ST=[...D.stations,...L.add.filter(a=>/^x/.test(a.id)&&!D.stations.some(s=>s.t===a.t))];const w=$('#map').clientWidth,v=innerWidth>=900?wide(w):tall(w);
-  $('#map').innerHTML=`<svg width="${v.W}" height="${v.H}" viewBox="0 0 ${v.W} ${v.H}" class="${can?'ed':''}" role="group" aria-label="Карта техник и участников"><g>${v.bg}</g><g id="wl"></g><g>${v.fg}</g></svg>`;deco();
-  const off0=D.people.filter(off).length,d=D.updated.split('-');$('#sub').textContent=`${D.people.length} человек на пути, ${off0} в ответвлениях. Обновлено ${d[2]}.${d[1]}. Нажми на человечка, чтобы открыть его карточку.`};
+  $('#map').innerHTML=`<svg width="${v.W}" height="${v.H}" viewBox="0 0 ${v.W} ${v.H}" class="${can?'ed':''}" role="group" aria-label="Карта техник и участников"><g>${v.bg}</g><g id="wl"></g><g>${v.fg}</g></svg>`;if(!geo&&Z!==1)setZ(Z);deco();
+  const off0=D.people.filter(off).length,d=D.updated.split('-');$('#sub').textContent=`${D.people.length} человек на пути, ${off0} в ответвлениях. Обновлено ${d[2]}.${d[1]}. Нажми на человечка, чтобы открыть его карточку.${geo?'':' Двумя пальцами карту можно уменьшить и увидеть целиком.'}`};
+
+/* телефон: два пальца уменьшают карту, пока не поместится целиком, и возвращают к обычному размеру (от обычного — крупнее, до 2×); точка между пальцами остаётся на месте */
+const zMin=()=>{const g=$('#map svg');return g?Math.min(1,(innerHeight-16)/g.viewBox.baseVal.height):1};
+const setZ=z=>{const g=$('#map svg'),b=g.viewBox.baseVal;Z=Math.max(zMin(),Math.min(2,z));g.setAttribute('width',b.width*Z);g.setAttribute('height',b.height*Z)};
+const two=e=>{const [a,b]=e.touches;return{x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}};
+$('#map').addEventListener('touchstart',e=>{if(geo||busy||e.touches.length!==2||!$('#map svg'))return;e.preventDefault();noDrag();const t=two(e),r=$('#map svg').getBoundingClientRect();pinch={d:t.d||1,z:Z,x:(t.x-r.left)/Z,y:(t.y-r.top)/Z}},{passive:false});
+$('#map').addEventListener('touchmove',e=>{if(!pinch&&onDrag())return e.preventDefault(); // ведущий тащит человечка: страница не прокручивается (touch-action внутри svg не действует)
+  if(!pinch||e.touches.length!==2)return;e.preventDefault();const t=two(e);setZ(Math.min(pinch.z<1?1:2,pinch.z*t.d/pinch.d));const r=$('#map svg').getBoundingClientRect();$('#map').scrollLeft+=r.left+pinch.x*Z-t.x;scrollBy(0,r.top+pinch.y*Z-t.y)},{passive:false});
+const endZ=e=>{if(!pinch||e.touches.length>1)return;pinch=null;if(Math.abs(Z-1)<.06)Z=1;const all=Z<zMin()*1.08;if(all)Z=zMin();draw();if(all&&Z<1)$('#map').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})};
+['touchend','touchcancel'].forEach(n=>$('#map').addEventListener(n,endZ));
+$('#map').addEventListener('gesturestart',e=>{if(!geo)e.preventDefault()}); // Safari: не увеличивать всю страницу
 
 /* действия ведущего с ответвлениями */
 const ask=(h,any)=>new Promise(ok=>{const d=$('#dl'),i=$('#dt');$('#dh').textContent=h;i.value='';i.placeholder=any?'Можно без подписи':'';d.returnValue='';$('#dc').onclick=()=>d.close('');d.onclose=()=>ok(d.returnValue==='ok'?i.value.replace(/[\s<>›]+/g,' ').replace(/^[=+@' -]+/,'').trim()||(any?'':null):null);d.showModal();i.focus()});
@@ -227,9 +238,9 @@ const who=e=>{const g=e.target.closest&&e.target.closest('.fig,.fl');return g&&{
 $('#map').addEventListener('keydown',e=>{const h=who(e);if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(h.p)}});
 $('#map').addEventListener('click',e=>{if(can)return;const h=who(e);if(h)open(h.p)});
 const gate=()=>{$('#ed').hidden=!can;$('#gp').hidden=can||!ED};
-if(ED){if(pass)can=true;gate();let dr=null;
-  const loc=e=>{const r=$('#map svg').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-  $('#map').addEventListener('pointerdown',e=>{if(!can||busy||e.target.closest('.op'))return;const h=who(e);if(!h)return;const [x,y]=loc(e),o=pos[h.p.n];dr={...h,x,y,ox:o.x,oy:o.y,go:false,f:geo&&off(h.p)?geo.o[h.p.n]:null};$('#map').setPointerCapture(e.pointerId)});
+if(ED){if(pass)can=true;gate();let dr=null;onDrag=()=>!!dr;noDrag=()=>{if(dr)dr.g.classList.remove('dr');dr=null};
+  const loc=e=>{const r=$('#map svg').getBoundingClientRect();const z=geo?1:Z;return[(e.clientX-r.left)/z,(e.clientY-r.top)/z]};
+  $('#map').addEventListener('pointerdown',e=>{if(!can||busy||pinch||e.target.closest('.op'))return;const h=who(e);if(!h)return;const [x,y]=loc(e),o=pos[h.p.n];dr={...h,x,y,ox:o.x,oy:o.y,go:false,f:geo&&off(h.p)?geo.o[h.p.n]:null};$('#map').setPointerCapture(e.pointerId)});
   $('#map').addEventListener('pointermove',e=>{if(!dr)return;const [x,y]=loc(e);if(!dr.go&&Math.hypot(x-dr.x,y-dr.y)<6)return;dr.go=true;dr.g.classList.add('dr');$('#map svg').classList.add('drag');dr.nx=dr.ox+x-dr.x;dr.ny=dr.oy+y-dr.y;dr.g.setAttribute('transform',`translate(${dr.nx} ${dr.ny})`);
     if(geo){const z=zoneAt(dr.nx,dr.ny);document.querySelectorAll('[data-z]').forEach(e=>e.classList.toggle('hit',!!z&&+e.dataset.z===z.i))}
     // ответвление едет целиком, пунктир тянется за ним от станции
