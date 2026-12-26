@@ -26,8 +26,8 @@ svg{display:block}
 .rd{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}.ds{stroke-dasharray:9 8}
 .st{fill:var(--bg);stroke:var(--ink);stroke-width:2.4}
 .tx{font:700 12.4px Inter,system-ui,sans-serif;fill:var(--ink)}.tx.big{font-size:15px}.mu{fill:var(--mute);font-weight:500}
-.nm{font:700 12.5px Inter,system-ui,sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
-.sd{font:500 12px Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.nm{font:700 11px Inter,system-ui,sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.sd{font:500 11.5px Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
 .fig{cursor:pointer}.fig .bo{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}.fig .fa{fill:none;stroke:#1d1d1d;stroke-width:2;stroke-linecap:round}
 .fig.on .he{stroke-width:6}.fl{cursor:pointer}.ed .fig,.ed .fl{cursor:grab;touch-action:none}.ed .fig.dr{cursor:grabbing;outline:none}.ed{user-select:none;-webkit-user-select:none}
 .mv .nm{text-decoration:underline dotted}
@@ -39,7 +39,7 @@ svg{display:block}
 #dl{border:2px solid var(--ink);border-radius:18px;background:var(--bg);color:var(--ink);padding:18px;width:min(380px,calc(100vw - 24px))}#dl::backdrop{background:rgba(40,40,50,.3)}
 #dl label{display:block;font:700 22px/1.15 Neucha,cursive;margin:0 0 10px}#dl input{width:100%;min-height:46px;padding:0 14px;border:2px solid var(--ink);border-radius:12px;font:16px Inter,system-ui,sans-serif;background:#fff;color:var(--ink)}#dl div,#pn .ac{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .op{cursor:pointer}.op:focus-visible{outline:3px solid var(--m)}.op path{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;fill:none}.tx{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
-.hint{display:none}.drag .hint{display:block}
+.hint{display:none}.drag .hint{display:block}.hint rect{fill:transparent;stroke:var(--mute);stroke-width:1.6;stroke-dasharray:1 6;stroke-linecap:round}.hint .hit rect{fill:rgba(29,158,117,.12);stroke:var(--ok)}.hint text{font:500 10.5px Inter,system-ui,sans-serif;fill:var(--mute);text-anchor:middle}.hint .hit text{fill:#0f6b4d;font-weight:700}
 @media(max-width:899px){main{padding:14px 12px 32px}#pn{position:fixed;left:8px;right:8px;bottom:8px;margin:0;max-height:62vh;overflow:auto;z-index:5}}
 </style>
 </head>
@@ -84,64 +84,87 @@ const at=p=>{const m=L.mv[p.n],to=m&&real(m.to);return m&&m.from===p.at&&(to==='
 const moved=p=>at(p)!==p.at;
 const el=(h,x,y)=>`<g transform="translate(${x} ${y})">${h}</g>`;
 const wrap=(t,n)=>{const o=[];let c='';t.split(' ').forEach(w=>{if(c&&(c+' '+w).length>n){o.push(c);c=w}else c=c?c+' '+w:w});return[...o,c]};
-const FH=62; // рост фигурки; (0,0) — ступни
+const FK0=.74,FH=46; // рост фигурки; (0,0) — ступни
 const fig=(p,x,y,side)=>{const i=D.people.indexOf(p);pos[p.n]={x,y};
-  return `<g class="fig${moved(p)?' mv':''}${sel===p.n?' on':''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(p.n)}" transform="translate(${x} ${y})"><rect x="-34" y="${-FH-4}" width="68" height="${FH+22}" fill="transparent"/><g class="in"><path class="bo" d="M0 -38V0M-11 -22H11M-12 0H12"/><circle class="he" cy="-49" r="11" fill="#f6d55c" stroke="var(--${p.g})" stroke-width="3.4"/><path class="fa" d="M-3.8 -53v3M3.8 -53v3M-5 -46Q0 -41 5 -46"/></g><text class="nm" ${side?`x="18" y="-14" style="text-anchor:start"`:`y="15"`}>${esc(p.n.normalize('NFD').replace(/\u0301/g,'').normalize('NFC'))}</text></g>`};
+  return `<g class="fig${moved(p)?' mv':''}${sel===p.n?' on':''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(p.n)}" transform="translate(${x} ${y})"><rect x="-26" y="${-FH-4}" width="52" height="${FH+20}" fill="transparent"/><g transform="scale(${FK0})"><g class="in"><path class="bo" d="M0 -38V0M-11 -22H11M-12 0H12"/><circle class="he" cy="-49" r="11" fill="#f6d55c" stroke="var(--${p.g})" stroke-width="3.4"/><path class="fa" d="M-3.8 -53v3M3.8 -53v3M-5 -46Q0 -41 5 -46"/></g></g><text class="nm" ${side?`x="18" y="-14" style="text-anchor:start"`:`y="12"`}>${esc(p.n.normalize('NFD').replace(/\u0301/g,'').normalize('NFC'))}</text></g>`};
 const my=s=>can&&L.add.some(a=>a.id===s.id)?` class="my" data-s="${s.id}" tabindex="0" role="button" aria-label="${esc(s.t)}: убрать"`:'';
 const at0=id=>D.people.filter(p=>at(p)===id);
-/* Ответвление — цепочка точек вниз от станции: сначала темы из таблицы (p.side), потом добавленные ведущим.
+/* Ответвление — цепочка точек от станции: сначала темы из таблицы (p.side), потом добавленные ведущим.
    Всё лежит в той же общей таблице (apps_script/karta.gs, без новых действий):
-   Техники: o<станция><6 знаков> «ник › точка» — добавленная точка; h… «ник › нет 24.12 мужчина» — убранная тема из таблицы;
-   Перестановки: «ник отлёт» r150d240 — место ответвления (1,5 шага вправо, 240 вниз; старое u = было вверх);
-                 «ник ветка» b1n3 — человечек на линии (b0) или на верхней ветке (b1 левая, b2 правая), а ответвление из 3 точек спрятано,
-                 пока в нём не появится новая точка. */
+   Техники: o<станция><6 знаков> «ник › точка» — добавленная точка (хвост « ·abc» — точка без подписи или с повторным названием, на карте не виден);
+            h… «ник › нет 24.12 мужчина» — убранная тема из таблицы;
+   Перестановки: «ник отлёт» r150d240 — место ответвления (1,5 шага вправо, 240 вниз; t — вверх; старое u = вниз);
+                 «ник ветка» b1n3 — человечек в зоне станции (b0 средняя, b1 левая, b2 правая), первые 3 точки ответвления убраны с карты:
+                 вернулся на путь — ответвление исчезло, ушёл снова — новое начинается с чистой точки. */
 const same=(a,b)=>a===b||(a==='diag'&&b==='start');
 const FK=p=>p.n+' отлёт',BK=p=>p.n+' ветка',SEP=' › ';
-const chainOf=p=>[...(moved(p)?[]:p.side.filter(a=>!L.add.some(h=>h.t===`${p.n}${SEP}нет ${a[1]} ${a[0]}`)).map(a=>({t:a[0],a}))),
-  ...L.add.filter(o=>o.t.startsWith(p.n+SEP)&&/^o.+.{6}$/.test(o.id)&&o.id.slice(1,-6)===at(p)).map(o=>({t:o.t.slice((p.n+SEP).length),o}))];
-const brM=p=>{const m=L.mv[BK(p)],v=m&&same(m.from,at(p))&&/^b([012])n(\d+)$/.exec(m.to);return v&&+v[2]>=chainOf(p).length?+v[1]:null};
-const br=p=>brM(p)||0,st=p=>ST.find(s=>s.id===at(p)),brT=p=>{const s=st(p);return s&&s.br&&br(p)?s.br[br(p)-1]:''};
-const off=p=>brM(p)===null&&chainOf(p).length>0;
-const fly=p=>{const m=L.mv[FK(p)],v=m&&same(m.from,at(p))&&/^([rl])(\d+)([ud])(\d+)$/.exec(m.to);return v?{dx:(v[1]==='l'?-1:1)*v[2]/100,dy:Math.max(150,+v[4])}:null};
-const plus=(x,y,op,label,i)=>`<g class="op" data-op="${op}"${i===undefined?'':` data-p="${i}"`} tabindex="0" role="button" aria-label="${esc(label)}" transform="translate(${x} ${y})"><circle r="20" fill="transparent"/><circle class="st" r="10"/><path d="M-5 0H5${op==='minus'?'':'M0 -5V5'}"/></g>`;
+const allOf=p=>[...(moved(p)?[]:p.side.filter(a=>!L.add.some(h=>h.t===`${p.n}${SEP}нет ${a[1]} ${a[0]}`)).map(a=>({t:a[0],a}))),
+  ...L.add.filter(o=>o.t.startsWith(p.n+SEP)&&/^o.+.{6}$/.test(o.id)&&o.id.slice(1,-6)===at(p)).map(o=>({t:o.t.slice((p.n+SEP).length).replace(/\s*·[a-z0-9]*$/,''),o}))];
+const brV=p=>{const m=L.mv[BK(p)];return m&&same(m.from,at(p))&&/^b([012])n(\d+)$/.exec(m.to)},chainOf=p=>{const v=brV(p);return allOf(p).slice(v?+v[2]:0)};
+const br=p=>{const v=brV(p);return v&&!chainOf(p).length?+v[1]:0},st=p=>ST.find(s=>s.id===at(p)),brT=p=>{const s=st(p);return s&&s.br&&br(p)?s.br[br(p)-1]:''};
+const off=p=>chainOf(p).length>0;
+const fly=p=>{const m=L.mv[FK(p)],v=m&&same(m.from,at(p))&&/^([rl])(\d+)([udt])(\d+)$/.exec(m.to);return v?{dx:(v[1]==='l'?-1:1)*v[2]/100,dy:(v[3]==='t'?-1:1)*Math.max(90,+v[4])}:null};
+const plus=(x,y,op,label,i)=>`<g class="op" data-op="${op}"${i===undefined?'':` data-p="${i}"`} tabindex="0" role="button" aria-label="${esc(label)}" transform="translate(${x} ${y})"><circle r="18" fill="transparent"/><circle class="st" r="10"/><path d="M-5 0H5${op==='minus'?'':'M0 -5V5'}"/></g>`;
 const pin=(x,y)=>`<path class="st" d="M${x} ${y}C${x-5} ${y-10} ${x-13} ${y-15} ${x-13} ${y-24}A13 13 0 0 1 ${x+13} ${y-24}C${x+13} ${y-15} ${x+5} ${y-10} ${x} ${y}Z"/><circle cx="${x}" cy="${y-24}" r="3.5" fill="#2a2a35"/>`;
-const STEP=46;
-// цепочка от верхней точки (0,0) вниз; крайняя точка у ведущего — плюс
-const links=p=>{const c=chainOf(p),n=c.length,i=D.people.indexOf(p),X=j=>j%2?12:0;let h='';
-  if(n>1)h+=`<path class="rd ds" d="M0 0${c.slice(1).map((_,j)=>`Q${X(j)+(j%2?-14:14)} ${j*STEP+STEP/2} ${X(j+1)} ${(j+1)*STEP}`).join('')}"/>`;
-  c.forEach((a,j)=>{const x=X(j),y=j*STEP,e=j===n-1&&can;h+=e?plus(x,y,'plus',p.n+': добавить точку',i)+plus(x-32,y,'minus',p.n+': убрать точку '+a.t,i):`<circle class="st" cx="${x}" cy="${y}" r="7"/>`;h+=`<text class="sd" x="${x+15}" y="${y+4}">${esc(a.t)}</text>`});
-  return{h,x:X(n-1),y:(n-1)*STEP}};
+const STEP=34;
+// цепочка от первой точки (0,0) вниз (v=1) или вверх (v=-1); крайняя точка у ведущего — плюс
+const links=(p,v=1)=>{const c=chainOf(p),n=c.length,i=D.people.indexOf(p),X=j=>j%2?10:0;let h='';
+  if(n>1)h+=`<path class="rd ds" d="M0 0${c.slice(1).map((_,j)=>`Q${X(j)+(j%2?-10:10)} ${v*(j*STEP+STEP/2)} ${X(j+1)} ${v*(j+1)*STEP}`).join('')}"/>`;
+  c.forEach((a,j)=>{const x=X(j),y=v*j*STEP;h+=j===n-1&&can?plus(x,y,'plus',p.n+': добавить точку',i):`<circle class="st" cx="${x}" cy="${y}" r="6.5"/>`;h+=`<text class="sd" x="${x+14}" y="${y+4}">${esc(a.t)}</text>`});
+  return{h,x:X(n-1),y:v*(n-1)*STEP,w:Math.max(...c.map((a,j)=>X(j)+14+a.t.length*6.4))}};
 let geo=null; // широкая карта: где линия, шаг и откуда растёт каждое ответвление
-const thread=(x,Y,ax,ay)=>{const s=ax<x-20?-1:1;return`M${x+7*s} ${Y+4}C${x+60*s} ${Y+8} ${x+54*s} ${Y+70} ${(x+54*s+ax)/2} ${Y+118}S${ax} ${ay-30} ${ax} ${ay}`};
+const thread=(x,Y,ax,ay)=>{const s=ax<x?-1:1,v=ay<Y?-1:1,h=Math.abs(ay-Y);return`M${x+6*s} ${Y+6*v}C${x+(ax-x)*.8} ${Y+9*v} ${ax} ${Y+v*h*.3} ${ax} ${ay-8*v}`};
 const START={id:'start',t:'Старт'};
 
-/* широкая карта: линия слева направо, над ней человечки, под ней ответвления */
+/* широкая карта: линия слева направо. До паспорта зуба у станции одна зона — над ней. У станций с двумя ветками (s.br) зон три:
+   средняя у самой линии и две по бокам подальше; станции чередуются — у одной зоны сверху, у следующей снизу, поэтому боковым хватает места.
+   Кто вынесен за зоны, тот в стороне: своя точка и свой пунктир. Все y ниже считаются от линии, Y прибавляется в конце. */
 const wide=W0=>{
-  const all=[START,...ST],G=Math.max(107,Math.min(150,(W0-180)/all.length)),X=i=>62+i*G,W=Math.max(W0,X(all.length-1)+165),RW=FH+20;
-  // над линией: каждый встаёт в нижний ряд, где имя ни на кого не налезает; верхние ветки — чуть левее и правее станции
-  const rows=[],up=[],half=p=>Math.max(34,p.n.length*3.9+5);
-  const put=(p,x,from)=>{let k=from;while((rows[k]||[]).some(q=>Math.abs(q.x-x)<q.w+half(p)))k++;(rows[k]=rows[k]||[]).push({x,w:half(p)});up.push([p,x,k])};
-  all.forEach((s,i)=>at0(s.id).filter(p=>!off(p)&&!br(p)).forEach(p=>put(p,X(i),i?0:.5)));
-  all.forEach((s,i)=>at0(s.id).filter(p=>!off(p)&&br(p)).forEach(p=>put(p,X(i)+(br(p)===1?-42:42),1)));
-  const Y=Math.max(240,...up.map(u=>(u[2]+1)*RW+30))+10;let bg='',fg='',th='',low=Y+170;
-  up.forEach(([p,x,k])=>{fg+=fig(p,x,Y-28-k*RW)});
-  bg+=`<path class="rd" d="M${X(0)} ${Y}H${X(all.length-1)+24}"/><path class="rd ds" d="M${X(all.length-1)+34} ${Y}H${W-68}"/>`;
+  const all=[START,...ST],G=Math.max(107,Math.min(150,(W0-180)/all.length)),X=i=>62+i*G,W=Math.max(W0,X(all.length-1)+165),RW=FH+17,half=p=>Math.max(16,p.n.length*3.4+4);
+  const figs=[],box=[],Z=[],det=[],comm=all.filter(s=>s.br),dir=s=>s.br&&comm.indexOf(s)%2?1:-1;
+  const rowsOf=(ps,w)=>{const R=[];let u=1e9;ps.forEach(p=>{const q=2*half(p);if(u+q>w){R.push([]);u=0}R[R.length-1].push(p);u+=q});return R};
+  const cluster=(ps,cx,w,base,d)=>rowsOf(ps,w).forEach((r,k)=>{let x=cx-r.reduce((a,p)=>a+half(p),0);r.forEach(p=>{const q=half(p),y=base+d*k*RW;figs.push([p,x+q,y]);box.push([x,y-FH-4,x+2*q,y+14]);x+=2*q})});
+  const mid=s=>s?at0(s.id).filter(p=>!off(p)&&!br(p)):[],nMid=s=>s?rowsOf(mid(s),G-4).length:0;
+  all.forEach((s,i)=>{const x=X(i),d=dir(s),b0=!i?-55:d<0?-26:22+FH;cluster(mid(s),x,i?G-4:G+8,b0,d);
+    if(!s.br){Z.push({id:s.id,b:0,x0:i?x-G/2:0,x1:x+G/2,y0:-9999,y1:40,h:Math.max(2,nMid(s))*RW+30});return}
+    // боковые зоны начинаются за средней, а рядом с обычной станцией — и за её человечками
+    const n=Math.max(1,...[s,all[i-1],all[i+1]].filter(q=>q&&(q===s||dir(q)===d)).map(nMid)),e=n*RW+(d<0?22:28),sd=[1,2].map(b=>at0(s.id).filter(p=>!off(p)&&br(p)===b)),H=Math.max(2,...sd.map(a=>rowsOf(a,G-8).length))*RW+34;
+    Z.push({id:s.id,b:0,x0:x-G/2,x1:x+G/2,y0:d<0?-e:-60,y1:d<0?40:e,s:1});
+    sd.forEach((a,j)=>{const cx=x+(j?1:-1)*G/2;cluster(a,cx,G-8,d<0?-e-14:e+FH+18,d);Z.push({id:s.id,b:j+1,t:s.br[j],x0:cx-G/2+2,x1:cx+G/2-2,y0:d<0?-e-H:e,y1:d<0?-e:e+H,s:1})})});
+  // подписи станций: напротив зон, чтобы человечки их не закрывали
+  const lab=all.map((s,i)=>{if(!i){box.push([20,4,104,34]);return[]}const l=wrap(s.t,13),d=dir(s);return l.map((t,j)=>{const y=d<0?28+j*15:-20-(l.length-1-j)*15;box.push([X(i)-t.length*3.7,y-12,X(i)+t.length*3.7,y+4]);return[t,y]})});
+  const ps=D.passports.map(o=>{const k=all.findIndex(s=>s.id===o.after);if(k<0)return null;const x=k===all.length-1?(X(k)+W-56)/2:X(k)+G/2,w=o.t.length*4.6;box.push([x-4,-20,x+4,100],[x-w,106,x+w,130]);return{x,t:o.t}}).filter(Boolean);
+  // ответвления: у каждого человечка своё; закреплённые сначала, остальным ищем свободное место
+  const L1=all.flatMap((s,i)=>at0(s.id).filter(off).map(p=>({p,x:X(i),i,f:fly(p)}))).sort((a,b)=>!a.f-!b.f);
+  L1.forEach(o=>{const v=o.f&&o.f.dy<0?-1:1,l=links(o.p,v),q=half(o.p),bx=(ax,ay)=>{const a=ay,b=ay+l.y,fy=v>0?b+FH+16:b-26;return[[ax-12,Math.min(a,b)-11,ax+l.w,Math.max(a,b)+11],[ax+l.x-q,fy-FH-4,ax+l.x+q,fy+14]]};
+    const ok=(ax,ay)=>bx(ax,ay).every(a=>!box.some(b=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3])),cl=ax=>Math.max(44,Math.min(W-90,ax));let ax,ay,k=0;
+    if(o.f){ax=cl(o.x+o.f.dx*G);ay=o.f.dy;while(!ok(ax,ay)&&k++<60)ay+=v*10}
+    else out:for(ay=84;ay<900;ay+=14)for(const t of[.3,-.35,.75,-.8]){ax=cl(o.x+t*G);if(ok(ax,ay))break out}
+    box.push(...bx(ax,ay));det.push({...o,v,l,ax,ay})});
+  // ведущему оставляем место под все зоны и ещё немного, чтобы было куда вынести
+  const zs0=can?Z.filter(z=>z.s):[],top=Math.min(-150,...box.map(b=>b[1]),...zs0.map(z=>z.y0-50)),low=Math.max(170,...box.map(b=>b[3]),...zs0.map(z=>z.y1+110)),Y=Math.round(16-top);let bg='',fg='',th='',zs='';
+  figs.forEach(([p,x,y])=>{fg+=fig(p,x,Y+y)});
+  const eX=X(all.length-1);
+  bg+=`<path class="rd" d="M${X(0)} ${Y}H${eX+24}"/><path class="rd ds" d="M${eX+34} ${Y}H${W-84}"/><path class="rd" d="M${W-84} ${Y-6}L${W-75} ${Y}L${W-84} ${Y+6}"/>`;
   bg+=can?plus(W-56,Y,'new','Новая техника')+`<text class="tx" x="${W-56}" y="${Y+30}" text-anchor="middle">новая тема</text>`:`<circle class="st" cx="${W-56}" cy="${Y}" r="9" style="stroke:var(--ok)"/><text class="tx" x="${W-56}" y="${Y+30}" text-anchor="middle" style="fill:var(--ok)">регенерация</text>`;
-  D.passports.forEach(o=>{const k=all.findIndex(s=>s.id===o.after);if(k<0)return;const px=k===all.length-1?(X(k)+W-56)/2:X(k)+G/2;bg+=`<path class="rd ds" d="M${px} ${Y-34}V${Y+100}"/><text class="tx big" x="${px}" y="${Y+124}" text-anchor="middle">${esc(o.t)}</text>`});
-  geo={Y,G,W,o:{}};pts=[];all.forEach((s,i)=>{const x=X(i);pts.push({id:s.id,x,y:Y,br:s.br});
-    if(s.br&&can)bg+=`<g class="hint">${s.br.map((t,j)=>{const q=j?1:-1;return`<path class="rd" d="M${x} ${Y-8}L${x+42*q} ${Y-96}"/><circle class="st" cx="${x+42*q}" cy="${Y-102}" r="6"/>`}).join('')}</g>`;
-    bg+=i?`<g${my(s)}><circle class="st" cx="${x}" cy="${Y}" r="8"/>`+wrap(s.t,13).map((l,j)=>`<text class="tx" x="${x}" y="${Y+28+j*16}" text-anchor="middle">${esc(l)}</text>`).join('')+'</g>':pin(x,Y)+`<text class="tx big" x="${x}" y="${Y+28}" text-anchor="middle">Старт</text>`;
-    let y=Y+158;at0(s.id).filter(off).forEach(p=>{const f=fly(p),l=links(p),ax=f?Math.max(60,Math.min(W-110,x+f.dx*G)):x+(i?0:14),ay=f?Y+f.dy:y,id=D.people.indexOf(p);geo.o[p.n]={x,ax,ay};
-      th+=`<path class="rd ds" data-l="${id}" d="${thread(x,Y,ax,ay)}"/>`;bg+=`<g class="fl" data-i="${id}" transform="translate(${ax} ${ay})">${l.h}</g>`;fg+=fig(p,ax+l.x,ay+l.y+FH+26);const e=ay+l.y+FH+60;if(!f)y=e+24;low=Math.max(low,e)})});
-  return{W,H:low+20,bg:th+bg,fg}};
+  ps.forEach(o=>{bg+=`<path class="rd ds" d="M${o.x} ${Y-16}V${Y+100}"/><text class="tx big" x="${o.x}" y="${Y+124}" text-anchor="middle">${esc(o.t)}</text>`});
+  pts=[];geo={Y,G,W,o:{},Z:Z.map(z=>({...z,y0:z.y0+Y,y1:z.y1+Y}))};
+  if(can)geo.Z.forEach((z,i)=>{const y0=z.s?z.y0:Y-z.h;zs+=`<g data-z="${i}"><rect x="${z.x0+3}" y="${y0+2}" width="${z.x1-z.x0-6}" height="${z.y1-y0-4}" rx="10"/>${z.t?wrap(z.t,16).map((t,j,a)=>`<text x="${(z.x0+z.x1)/2}" y="${z.y0<Y?y0+15+j*12:z.y1-8-(a.length-1-j)*12}">${esc(t)}</text>`).join(''):''}</g>`});
+  all.forEach((s,i)=>{const x=X(i);pts.push({id:s.id,x,y:Y});
+    bg+=i?`<g${my(s)}><circle class="st" cx="${x}" cy="${Y}" r="8"/>`+lab[i].map(([t,y])=>`<text class="tx" x="${x}" y="${Y+y}" text-anchor="middle">${esc(t)}</text>`).join('')+'</g>':pin(x,Y)+`<text class="tx big" x="${x}" y="${Y+28}" text-anchor="middle">Старт</text>`});
+  det.forEach(({p,x,ax,ay,v,l})=>{const id=D.people.indexOf(p);ay+=Y;geo.o[p.n]={x,ax,ay};
+    th+=`<path class="rd ds" data-l="${id}" d="${thread(x,Y,ax,ay)}"/>`;bg+=`<g class="fl" data-i="${id}" transform="translate(${ax} ${ay})">${l.h}</g>`;fg+=fig(p,ax+l.x,ay+l.y+(v>0?FH+16:-26))});
+  return{W,H:Y+low+20,bg:`<g class="hint">${zs}</g>`+th+bg,fg}};
+// зона под человечком: боковые и средние зоны станций с ветками главнее
+const zoneAt=(x,y)=>{x=Math.max(1,Math.min(geo.Z.reduce((a,z)=>Math.max(a,z.x1),0)-1,x));y-=FH/2;const i=[...geo.Z.keys()].filter(i=>{const z=geo.Z[i];return x>=z.x0&&x<z.x1&&y>=z.y0&&y<z.y1}).sort((a,b)=>(geo.Z[b].s||0)-(geo.Z[a].s||0))[0];return i===undefined?null:{...geo.Z[i],i}};
 
 /* телефон: линия сверху вниз, человечки в ряд под названием станции, ответвление — цепочкой под ними */
 const tall=W=>{geo=null;const all=[START,...ST],x0=22,CW=88,per=Math.max(2,Math.floor((W-54)/CW));let y=44,bg='',fg='';const y0=y;pts=[];
   all.forEach((s,i)=>{pts.push({id:s.id,x:x0,y});bg+=i?`<g${my(s)}><circle class="st" cx="${x0}" cy="${y}" r="8"/>`+wrap(s.t,34).map((l,j)=>`<text class="tx big" x="46" y="${y+5+j*18}">${esc(l)}</text>`).join('')+'</g>':pin(x0,y)+`<text class="tx big" x="46" y="${y+5}">Старт</text>`;
     const L0=at0(s.id),on=L0.filter(p=>!off(p)),o=L0.filter(off);let b=y+14+(wrap(s.t,34).length-1)*18;
-    on.forEach((p,j)=>{fg+=fig(p,46+CW*(j%per)+CW/2-6,b+FH+6+Math.floor(j/per)*(FH+30))});b+=Math.ceil(on.length/per)*(FH+30);
+    on.forEach((p,j)=>{fg+=fig(p,46+CW*(j%per)+CW/2-6,b+FH+6+Math.floor(j/per)*(FH+24))});b+=Math.ceil(on.length/per)*(FH+24);
     o.forEach(p=>{const l=links(p),Y=b+30;bg+=`<path class="rd ds" d="M${x0+6} ${y+8}Q${x0+10} ${Y-6} 92 ${Y}"/><g class="fl" data-i="${D.people.indexOf(p)}" transform="translate(92 ${Y})">${l.h}</g>`;
-      const fy=Math.max(Y+l.y+18,Y+FH-14);fg+=fig(p,W-62,fy);b=fy+26});
+      const fy=Math.max(Y+l.y+12,Y+FH-10);fg+=fig(p,W-62,fy);b=fy+26});
     y=b+26;
     D.passports.filter(o=>o.after===s.id).forEach(o=>{bg+=`<path class="rd ds" d="M4 ${y-6}H${W-14-o.t.length*8.6}"/><text class="tx big" x="${W-6}" y="${y-1}" text-anchor="end">${esc(o.t)}</text>`;y+=30})});
   const e=pts[pts.length-1].y;bg=`<path class="rd" d="M${x0} ${y0}V${e+18}"/><path class="rd ds" d="M${x0} ${e+26}V${y}"/>`+bg+(can?plus(x0,y+10,'new','Новая техника')+`<text class="tx big" x="46" y="${y+15}">новая тема</text>`:`<circle class="st" cx="${x0}" cy="${y+10}" r="9" style="stroke:var(--ok)"/><text class="tx big" x="46" y="${y+15}" style="fill:var(--ok)">регенерация</text>`);
@@ -152,25 +175,27 @@ const draw=()=>{if(!D)return;ST=[...D.stations,...L.add.filter(a=>/^x/.test(a.id
   const off0=D.people.filter(off).length,d=D.updated.split('-');$('#sub').textContent=`${D.people.length} человек на пути, ${off0} в ответвлениях. Обновлено ${d[2]}.${d[1]}. Нажми на человечка, чтобы увидеть, что он прошёл.`};
 
 /* действия ведущего с ответвлениями */
-const ask=h=>new Promise(ok=>{const d=$('#dl'),i=$('#dt');$('#dh').textContent=h;i.value='';d.returnValue='';$('#dc').onclick=()=>d.close('');d.onclose=()=>ok(d.returnValue==='ok'?i.value.replace(/[\s<>›]+/g,' ').replace(/^[=+@' -]+/,'').trim()||null:null);d.showModal();i.focus()});
-const sec=()=>Math.floor(Date.now()/1000).toString(36).slice(-6).padStart(6,'0');
+const ask=(h,any)=>new Promise(ok=>{const d=$('#dl'),i=$('#dt');$('#dh').textContent=h;i.value='';i.placeholder=any?'Можно без подписи':'';d.returnValue='';$('#dc').onclick=()=>d.close('');d.onclose=()=>ok(d.returnValue==='ok'?i.value.replace(/[\s<>›]+/g,' ').replace(/^[=+@' -]+/,'').trim()||(any?'':null):null);d.showModal();i.focus()});
+let secN=0; // две точки за одну секунду не должны получить один номер
+const sec=()=>(secN=Math.max(secN+1,Math.floor(Date.now()/1000))).toString(36).slice(-6).padStart(6,'0');
 const addE=a=>act({op:'add',...a},()=>L.add.push(a)),drop=a=>act({op:'del',id:a.id},()=>{L.add=L.add.filter(x=>x.id!==a.id)});
 const unhide=p=>{if(L.mv[BK(p)])act({op:'unmv',n:BK(p)},()=>{delete L.mv[BK(p)]})};
-const setBr=(p,b)=>{const k=BK(p),n=chainOf(p).length;if(!b&&!n)return unhide(p);const from=at(p),to=`b${b}n${n}`;act({op:'mv',n:k,from,to},()=>{L.mv[k]={from,to}})};
-const addPt=async p=>{const t=await ask(chainOf(p).length?`${p.n}: куда дальше?`:`${p.n}: куда ответвление?`);if(!t)return false;const full=(p.n+SEP+t).slice(0,60).trim();
-  if(L.add.some(a=>a.t===full)){msg('Такая точка у этого человечка уже есть',true);return false}
-  unhide(p);addE({id:'o'+at(p)+sec(),t:full});return true};
+const setBr=(p,b)=>{const k=BK(p),n=allOf(p).length;if(!b&&!n)return unhide(p);const from=at(p),to=`b${b}n${n}`;act({op:'mv',n:k,from,to},()=>{L.mv[k]={from,to}})};
+// точка без подписи или с повторным названием получает невидимый хвост « ·abc»: таблица не хранит одинаковых строк
+const ptN=(p,t)=>{const f=(p.n+SEP+t).slice(0,50).trim();return t&&!L.add.some(a=>a.t===f)?f:`${p.n+SEP+t.slice(0,50-(p.n+SEP).length)} ·${sec().slice(-4)}`.replace(/ +/g,' ')};
+const addPt=async p=>{const t=await ask(chainOf(p).length?`${p.n}: куда дальше?`:`${p.n}: куда в сторону?`,true);if(t===null)return false;addE({id:'o'+at(p)+sec(),t:ptN(p,t)});return true};
+const namePt=async p=>{const a=chainOf(p).pop(),t=a&&a.o&&await ask(`${p.n}: как подписать точку?`);if(!t)return;drop(a.o);addE({id:'o'+at(p)+sec(),t:ptN(p,t)})};
 const cutPt=p=>{const c=chainOf(p).pop();if(!c)return;if(c.o)drop(c.o);else addE({id:'h'+sec(),t:`${p.n}${SEP}нет ${c.a[1]} ${c.a[0]}`})};
 const opClick=async e=>{const g=e.target.closest&&e.target.closest('.op');if(!g||!can||busy)return;e.preventDefault();e.stopPropagation();const p=D.people[+g.dataset.p];
-  if(g.dataset.op==='plus')return addPt(p);if(g.dataset.op==='minus')return cutPt(p);
+  if(g.dataset.op==='plus')return addPt(p);
   const t=await ask('Новая тема на линии');if(!t)return;if(ST.some(s=>s.t===t))return msg('Такая техника уже есть',true);addE({id:'x'+Date.now().toString(36),t});$('#map').scrollLeft=9999};
-const panel=p=>{sel=p.n;const id=at(p),i=ST.findIndex(s=>s.id===id),s=ST[i],gap=ST.filter((s,j)=>j<i&&!(s.id in p.done)),nx=gap[0]||ST.find((s,j)=>j>i&&!(s.id in p.done)),c=chainOf(p),o=off(p);
-  const ac=!can?'':`<div class="ac">${o?'<button data-a="plus">+ точка</button><button data-a="minus">− точка</button><button data-a="b0">Вернуть на линию</button>':c.length?'<button data-a="open">В ответвление</button>':'<button data-a="plus">+ ответвление</button>'}${s&&s.br?s.br.map((t,j)=>br(p)===j+1?'':`<button data-a="b${j+1}">↑ ${esc(t)}</button>`).join('')+(br(p)?'<button data-a="b0">Вернуть на линию</button>':''):''}</div>`;
-  $('#pn').hidden=false;$('#pn').innerHTML=`<button class="x" type="button" aria-label="Закрыть">×</button><h2>${esc(p.n)}</h2><p><b>Сейчас:</b> ${s?esc(s.t):'на старте, диагностика пройдена'}${br(p)?`, ветка «${esc(brT(p))}»`:''}${o?`. ${p.g==='m'?'Отлетел':'Отлетела'} в сторону: ${c.map(a=>esc(a.t)).join(' → ')}`:''}</p>${ac}`+(nx?`<p><b>Дальше:</b> ${esc(nx.t)}${gap.length?' (пропущено по дороге)':''}</p>`:'<p><b>Дальше:</b> новая техника</p>')+
+const panel=p=>{sel=p.n;const id=at(p),i=ST.findIndex(s=>s.id===id),s=ST[i],gap=ST.filter((s,j)=>j<i&&!(s.id in p.done)),nx=gap[0]||ST.find((s,j)=>j>i&&!(s.id in p.done)),c=chainOf(p),o=off(p),nm=a=>esc(a.t||'точка без подписи');
+  const ac=!can?'':`<div class="ac">${o?'<button data-a="plus">+ точка</button><button data-a="minus">− точка</button>'+(c[c.length-1].t?'':'<button data-a="name">Подписать точку</button>')+'<button data-a="b0">Вернуть на линию</button>':'<button data-a="plus">+ ответвление</button>'+(allOf(p).length?'<button data-a="open">Прошлое ответвление</button>':'')}${s&&s.br?s.br.map((t,j)=>br(p)===j+1?'':`<button data-a="b${j+1}">${esc(t)}</button>`).join('')+(br(p)?'<button data-a="b0">Вернуть на линию</button>':''):''}</div>`;
+  $('#pn').hidden=false;$('#pn').innerHTML=`<button class="x" type="button" aria-label="Закрыть">×</button><h2>${esc(p.n)}</h2><p><b>Сейчас:</b> ${s?esc(s.t):'на старте, диагностика пройдена'}${br(p)?`, ветка «${esc(brT(p))}»`:''}${o?`. ${p.g==='m'?'Отлетел':'Отлетела'} в сторону: ${c.map(nm).join(' → ')}`:''}</p>${ac}`+(nx?`<p><b>Дальше:</b> ${esc(nx.t)}${gap.length?' (пропущено по дороге)':''}</p>`:'<p><b>Дальше:</b> новая техника</p>')+
     `<ol>${ST.map((s,j)=>s.id in p.done?`<li>✓ ${esc(s.t)} <span>${p.done[s.id]}</span></li>`:j<i?`<li>○ ${esc(s.t)} <span>пропущено</span></li>`:'').join('')}</ol>`+
     (p.side.length?`<p><b>Темы в стороне:</b> ${p.side.map(a=>`${esc(a[2])} <span style="color:var(--mute)">${a[1]}</span>`).join('; ')}</p>`:'')+(p.tso.length?`<p><b>То самое ощущение:</b> ${p.tso.join(', ')}</p>`:'')+
     `<a class="b" href="./#p=${encodeURIComponent(p.n.normalize('NFD').replace(/\u0301/g,'').normalize('NFC').replace(/ /g,'_'))}">Открыть карточку</a>`;
-  $('#pn').querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;if(a==='plus')await addPt(p);else if(a==='minus')cutPt(p);else if(a==='open')unhide(p);else setBr(p,+a[1]);if(sel===p.n)panel(p)});
+  $('#pn').querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;if(a==='plus')await addPt(p);else if(a==='minus')cutPt(p);else if(a==='name')await namePt(p);else if(a==='open')unhide(p);else setBr(p,+a[1]);if(sel===p.n)panel(p)});
   $('#pn .x').onclick=()=>{$('#pn').hidden=true;sel=null;draw()};if(!busy)draw()};
 const who=e=>{const g=e.target.closest&&e.target.closest('.fig,.fl');return g&&{g:document.querySelector(`.fig[data-i="${g.dataset.i}"]`),p:D.people[+g.dataset.i]}};
 $('#map').addEventListener('keydown',e=>{const h=who(e);if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();panel(h.p)}});
@@ -180,18 +205,20 @@ if(ED){if(pass)can=true;gate();let dr=null;
   const loc=e=>{const r=$('#map svg').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
   $('#map').addEventListener('pointerdown',e=>{if(!can||busy||e.target.closest('.op'))return;const h=who(e);if(!h)return;const [x,y]=loc(e),o=pos[h.p.n];dr={...h,x,y,ox:o.x,oy:o.y,go:false,f:geo&&off(h.p)?geo.o[h.p.n]:null};$('#map').setPointerCapture(e.pointerId)});
   $('#map').addEventListener('pointermove',e=>{if(!dr)return;const [x,y]=loc(e);if(!dr.go&&Math.hypot(x-dr.x,y-dr.y)<6)return;dr.go=true;dr.g.classList.add('dr');$('#map svg').classList.add('drag');dr.nx=dr.ox+x-dr.x;dr.ny=dr.oy+y-dr.y;dr.g.setAttribute('transform',`translate(${dr.nx} ${dr.ny})`);
+    if(geo){const z=zoneAt(dr.nx,dr.ny);document.querySelectorAll('[data-z]').forEach(e=>e.classList.toggle('hit',!!z&&+e.dataset.z===z.i))}
     // ответвление едет целиком, пунктир тянется за ним от станции
     if(dr.f){const f=dr.f,i=dr.g.dataset.i,ax=f.ax+x-dr.x,ay=f.ay+y-dr.y;$(`.fl[data-i="${i}"]`).setAttribute('transform',`translate(${ax} ${ay})`);$(`[data-l="${i}"]`).setAttribute('d',thread(f.x,geo.Y,ax,ay))}});
   $('#map').addEventListener('pointercancel',()=>{dr=null;draw()});
   $('#map').addEventListener('pointerup',async()=>{if(!dr)return;const d=dr,p=d.p;dr=null;if(!d.go)return panel(p);d.g.classList.remove('dr');
-    const w=!!geo,t=pts.reduce((a,b)=>w?(Math.abs(b.x-d.nx)<Math.abs(a.x-d.nx)?b:a):(b.y<=d.ny-20?b:a),pts[0]);
-    if(w&&d.ny>geo.Y+50){ // под путь: ответвление от своей станции встаёт там, где отпустили
-      const s=pts.find(q=>q.id===at(p)),y0=d.f?d.f.ay+d.ny-d.oy:d.ny-FH-26,ax=d.f?d.f.ax+d.nx-d.ox:d.nx,q=Math.round((Math.max(60,Math.min(geo.W-110,ax))-s.x)/geo.G*100),to=(q<0?'l':'r')+Math.abs(q)+'d'+Math.round(Math.max(150,Math.min(700,y0-geo.Y)));
+    const w=!!geo,z=w&&zoneAt(d.nx,d.ny);
+    if(w&&!z){ // мимо всех зон: в стороне от своей станции, точка встаёт там, где отпустили
+      const s=pts.find(q=>q.id===at(p)),v=d.ny-FH/2<geo.Y?-1:1,sv=d.f&&(d.f.ay<geo.Y?-1:1)===v,y0=sv?d.f.ay+d.ny-d.oy:v>0?d.ny-FH-16:d.ny+26,ax=sv?d.f.ax+d.nx-d.ox:d.nx,q=Math.round((Math.max(44,Math.min(geo.W-90,ax))-s.x)/geo.G*100),to=(q<0?'l':'r')+Math.abs(q)+(v<0?'t':'d')+Math.round(Math.max(90,Math.min(700,v*(y0-geo.Y))));
       if(!chainOf(p).length&&!await addPt(p))return draw();
-      unhide(p);const from=at(p);act({op:'mv',n:FK(p),from,to},()=>{L.mv[FK(p)]={from,to}})}
-    else{if(t.id!==at(p)){if(t.id===p.at)act({op:'unmv',n:p.n},()=>{delete L.mv[p.n]});else act({op:'mv',n:p.n,from:p.at,to:t.id},()=>{L.mv[p.n]={from:p.at,to:t.id}})}
-      // над станцией с двумя ветками: левее — первая, правее — вторая, ровно над ней — просто на линии
-      if(w){const v=d.nx-t.x,b=t.br&&d.ny<geo.Y-70&&Math.abs(v)>14?(v<0?1:2):0;if(b!==br(p)||off(p))setBr(p,b);else draw()}else draw()}
+      const from=at(p);act({op:'mv',n:FK(p),from,to},()=>{L.mv[FK(p)]={from,to}})}
+    else{const t=z||pts.reduce((a,b)=>b.y<=d.ny-20?b:a,pts[0]);
+      if(t.id!==at(p)){if(t.id===p.at)act({op:'unmv',n:p.n},()=>{delete L.mv[p.n]});else act({op:'mv',n:p.n,from:p.at,to:t.id},()=>{L.mv[p.n]={from:p.at,to:t.id}})}
+      // в зону вернулся — ответвление с карты уходит
+      if(w&&(z.b!==br(p)||off(p)))setBr(p,z.b);else draw()}
     if(sel)panel(D.people.find(p=>p.n===sel))});
   $('#map').addEventListener('click',opClick);$('#map').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')opClick(e)});
   $('#rs').onclick=()=>{const ex=L.add.filter(a=>/^[oh]/.test(a.id));if((Object.keys(L.mv).length||ex.length)&&confirm('Вернуть всех туда, где они стоят по таблице калибровок? Точки ответвлений, которые ты добавил, исчезнут.')){act({op:'unmvall'},()=>{L.mv={}});ex.forEach(drop)}};
@@ -201,7 +228,7 @@ if(ED){if(pass)can=true;gate();let dr=null;
   $('#gp').onsubmit=async e=>{e.preventDefault();pass=$('#pw').value.trim();if(!pass)return;msg('Проверяю пароль…');try{const a=await post({op:'check'});if(!a.ok)throw a.err;ls(LP,pass);$('#pw').value='';can=true;setL(a.state);gate();redo();msg('Можно двигать: изменения увидят все');lift()}catch(x){pass='';msg(x==='пароль'?'Пароль не подошёл':'Нет связи с таблицей. Попробуй ещё раз',true)}};
   // то, что было расставлено в этом браузере до общего сохранения, — один раз в пустую общую карту
   const lift=()=>{if(!old||Object.keys(L.mv).length||L.add.length)return;const o=old;old=null;ls(LS,null);(o.add||[]).forEach(a=>act({op:'add',id:a.id,t:a.t},()=>L.add.push(a)));Object.entries(o.mv||{}).forEach(([n,m])=>act({op:'mv',n,from:m.from,to:m.to},()=>{L.mv[n]=m}))};
-  $('#cp').onclick=async()=>{const nm=id=>(ST.find(s=>s.id===id)||{t:'старт'}).t,a=[...L.add.filter(x=>/^x/.test(x.id)).map(x=>'Новая техника: '+x.t),...D.people.filter(moved).map(p=>`${p.n} → ${nm(at(p))}`),...D.people.filter(p=>br(p)).map(p=>`${p.n}: ветка «${brT(p)}»`),...D.people.filter(off).map(p=>`${p.n} в стороне: ${chainOf(p).map(c=>c.t).join(' → ')}`)];
+  $('#cp').onclick=async()=>{const nm=id=>(ST.find(s=>s.id===id)||{t:'старт'}).t,a=[...L.add.filter(x=>/^x/.test(x.id)).map(x=>'Новая техника: '+x.t),...D.people.filter(moved).map(p=>`${p.n} → ${nm(at(p))}`),...D.people.filter(p=>br(p)).map(p=>`${p.n}: ветка «${brT(p)}»`),...D.people.filter(off).map(p=>`${p.n} в стороне: ${chainOf(p).map(c=>c.t||'точка без подписи').join(' → ')}`)];
     const t=a.join('\n')||'Перестановок нет';try{await navigator.clipboard.writeText(t);$('#cp').textContent='Скопировано'}catch(e){prompt('Скопируй текст',t)}setTimeout(()=>$('#cp').textContent='Скопировать перестановки',1800)}}
 
 /* звук: низкий гул из-под земли и глоток, всё синтезируется на месте */
