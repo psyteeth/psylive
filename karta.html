@@ -19,7 +19,7 @@ h1{font:700 clamp(28px,4vw,40px)/1.1 Neucha,cursive;margin:0 auto 0 0}
 button,.b{min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);font:700 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 button:focus-visible,.fig:focus-visible{outline:3px solid var(--m);outline-offset:2px}
 .sub{margin:0 0 8px;color:var(--mute);font-size:15px}
-#ed,#gp{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}#ed[hidden],#gp[hidden]{display:none}#ms:empty{display:none}.ed .my{cursor:pointer}
+#ed,#gp{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}#ed[hidden],#gp[hidden]{display:none}#ms:empty{display:none}[data-my]{cursor:pointer}
 #ed input,#gp input{min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:12px;font:16px Inter,system-ui,sans-serif;background:#fff;color:var(--ink);flex:0 1 240px;min-width:0}
 #map{display:block;width:100%;overflow-x:auto}
 svg{display:block}
@@ -41,6 +41,11 @@ svg{display:block}
 #dl{border:2px solid var(--ink);border-radius:18px;background:var(--bg);color:var(--ink);padding:18px;width:min(380px,calc(100vw - 24px))}#dl::backdrop{background:rgba(40,40,50,.3)}
 #dl label{display:block;font:700 22px/1.15 Neucha,cursive;margin:0 0 10px}#dl input{width:100%;min-height:46px;padding:0 14px;border:2px solid var(--ink);border-radius:12px;font:16px Inter,system-ui,sans-serif;background:#fff;color:var(--ink)}#dl div,#pn .ac{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .op{cursor:pointer}.op:focus-visible{outline:3px solid var(--m)}.op path{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;fill:none}.tx{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.rd{stroke-width:2}.fig .bo{stroke-width:2.3}.nm{font-weight:600}
+/* техники — бумажные стикеры (цвет = этап: до паспорта зуба, до паспорта коммуникации, после), паспорта — белые плашки; рамки ставит deco() */
+.tx{font:400 14.5px Neucha,cursive}.tx.big{font-size:17px}.sd{font:400 14px Neucha,cursive}.sg .tx{stroke:none}
+.pq{fill:#fff1a8;filter:drop-shadow(0 1.5px 1.5px rgba(40,40,60,.28))}.k1 .pq{fill:#ffd9e6}.k2 .pq{fill:#d9f2e6}
+.tx.pt{font:700 13px Inter,system-ui,sans-serif;stroke:none}.pp{fill:#fff;stroke:#8a8a99;stroke-width:1.4}
 .hl{fill:rgba(29,158,117,.1);stroke:var(--ok);stroke-width:2.4;stroke-dasharray:2 6;stroke-linecap:round}.hint{display:none}.drag .hint{display:block}.hint rect{fill:transparent;stroke:var(--mute);stroke-width:1.6;stroke-dasharray:1 6;stroke-linecap:round}.hint .hit rect{fill:rgba(29,158,117,.12);stroke:var(--ok)}.hint text{font:500 10.5px Inter,system-ui,sans-serif;fill:var(--mute);text-anchor:middle}.hint .hit text{fill:#0f6b4d;font-weight:700}
 @media(max-width:899px){main{padding:14px 12px 32px}}
 </style>
@@ -89,7 +94,8 @@ const wrap=(t,n)=>{const o=[];let c='';t.split(' ').forEach(w=>{if(c&&(c+' '+w).
 const FK0=.74,FH=46; // рост фигурки; (0,0) — ступни
 const fig=(p,x,y,side)=>{const i=D.people.indexOf(p);pos[p.n]={x,y};
   return `<g class="fig${moved(p)?' mv':''}${sel===p.n?' on':''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(p.n)}" transform="translate(${x} ${y})"><rect x="-26" y="${-FH-4}" width="52" height="${FH+20}" fill="transparent"/>${sel===p.n?`<circle class="hl" cy="${-FH/2+4}" r="36"/>`:''}<g transform="scale(${FK0})"><g class="in"><path class="bo" d="M0 -38V0M-11 -22H11M-12 0H12"/><circle class="he" cy="-49" r="11" fill="#f6d55c" stroke="var(--${p.g})" stroke-width="3.4"/><path class="fa" d="M-3.8 -53v3M3.8 -53v3M-5 -46Q0 -41 5 -46"/></g></g><text class="nm" ${side?`x="18" y="-14" style="text-anchor:start"`:`y="12"`}>${esc(p.n.normalize('NFD').replace(/\u0301/g,'').normalize('NFC'))}</text></g>`};
-const my=s=>can&&L.add.some(a=>a.id===s.id)?` class="my" data-s="${s.id}" tabindex="0" role="button" aria-label="${esc(s.t)}: убрать"`:'';
+const my=s=>can&&L.add.some(a=>a.id===s.id)?` data-my data-s="${s.id}" tabindex="0" role="button" aria-label="${esc(s.t)}: убрать"`:'';
+const stage=i=>{const a=[START,...ST];return D.passports.filter(o=>{const k=a.findIndex(s=>s.id===o.after);return k>=0&&k<i}).length};
 const at0=id=>D.people.filter(p=>at(p)===id);
 /* Ответвление — цепочка точек от станции: сначала темы из таблицы (p.side), потом добавленные ведущим.
    Всё лежит в той же общей таблице (apps_script/karta.gs, без новых действий):
@@ -134,7 +140,7 @@ const wide=W0=>{
     Z.push({id:s.id,b:0,x0:x-G/2,x1:x+G/2,y0:d<0?-e:-60,y1:d<0?40:e,s:1});
     sd.forEach((a,j)=>{const cx=x+(j?1:-1)*G/2;cluster(a,cx,G-8,d<0?-e-14:e+FH+18,d);Z.push({id:s.id,b:j+1,t:s.br[j],x0:cx-G/2+2,x1:cx+G/2-2,y0:d<0?-e-H:e,y1:d<0?-e:e+H,s:1})})});
   // подписи станций: напротив зон, чтобы человечки их не закрывали
-  const lab=all.map((s,i)=>{if(!i){box.push([20,4,104,34]);return[]}const l=wrap(s.t,13),d=dir(s);return l.map((t,j)=>{const y=d<0?28+j*15:-20-(l.length-1-j)*15;box.push([X(i)-t.length*3.7,y-12,X(i)+t.length*3.7,y+4]);return[t,y]})});
+  const lab=all.map((s,i)=>{if(!i){box.push([20,4,104,34]);return[]}const l=wrap(s.t,13),d=dir(s);return l.map((t,j)=>{const y=d<0?31+j*15:-22-(l.length-1-j)*15;box.push([X(i)-t.length*3.7-4,y-17,X(i)+t.length*3.7+4,y+9]);return[t,y]})});
   const ps=D.passports.map(o=>{const k=all.findIndex(s=>s.id===o.after);if(k<0)return null;const x=k===all.length-1?(X(k)+W-56)/2:X(k)+G/2,w=o.t.length*4.6;box.push([x-4,-20,x+4,100],[x-w,106,x+w,130]);return{x,t:o.t}}).filter(Boolean);
   // ответвления: у каждого человечка своё; закреплённые сначала, остальным ищем свободное место
   const L1=all.flatMap((s,i)=>at0(s.id).filter(off).map(p=>({p,x:X(i),i,f:fly(p)}))).sort((a,b)=>!a.f-!b.f);
@@ -149,11 +155,11 @@ const wide=W0=>{
   const eX=X(all.length-1);
   bg+=`<path class="rd" d="M${X(0)} ${Y}H${eX+24}"/><path class="rd ds" d="M${eX+34} ${Y}H${W-84}"/><path class="rd" d="M${W-84} ${Y-6}L${W-75} ${Y}L${W-84} ${Y+6}"/>`;
   bg+=can?plus(W-56,Y,'new','Новая техника')+`<text class="tx" x="${W-56}" y="${Y+30}" text-anchor="middle">новая тема</text>`:`<circle class="st" cx="${W-56}" cy="${Y}" r="9" style="stroke:var(--ok)"/><text class="tx" x="${W-56}" y="${Y+30}" text-anchor="middle" style="fill:var(--ok)">регенерация</text>`;
-  ps.forEach(o=>{bg+=`<path class="rd ds" d="M${o.x} ${Y-16}V${Y+100}"/><text class="tx big" x="${o.x}" y="${Y+124}" text-anchor="middle">${esc(o.t)}</text>`});
+  ps.forEach(o=>{bg+=`<path class="rd ds" d="M${o.x} ${Y-16}V${Y+100}"/><text class="tx pt" x="${o.x}" y="${Y+124}" text-anchor="middle">${esc(o.t)}</text>`});
   pts=[];geo={Y,G,W,o:{},Z:Z.map(z=>({...z,y0:z.y0+Y,y1:z.y1+Y}))};
   if(can)geo.Z.forEach((z,i)=>{const y0=z.s?z.y0:Y-z.h;zs+=`<g data-z="${i}"><rect x="${z.x0+3}" y="${y0+2}" width="${z.x1-z.x0-6}" height="${z.y1-y0-4}" rx="10"/>${z.t?wrap(z.t,16).map((t,j,a)=>`<text x="${(z.x0+z.x1)/2}" y="${z.y0<Y?y0+15+j*12:z.y1-8-(a.length-1-j)*12}">${esc(t)}</text>`).join(''):''}</g>`});
   all.forEach((s,i)=>{const x=X(i);pts.push({id:s.id,x,y:Y});
-    bg+=i?`<g${my(s)}><circle class="st" cx="${x}" cy="${Y}" r="8"/>`+lab[i].map(([t,y])=>`<text class="tx" x="${x}" y="${Y+y}" text-anchor="middle">${esc(t)}</text>`).join('')+'</g>':pin(x,Y)+`<text class="tx big" x="${x}" y="${Y+28}" text-anchor="middle">Старт</text>`});
+    bg+=i?`<g class="sg k${stage(i)}"${my(s)}><circle class="st" cx="${x}" cy="${Y}" r="8"/>`+lab[i].map(([t,y])=>`<text class="tx" x="${x}" y="${Y+y}" text-anchor="middle">${esc(t)}</text>`).join('')+'</g>':pin(x,Y)+`<text class="tx big" x="${x}" y="${Y+28}" text-anchor="middle">Старт</text>`});
   det.forEach(({p,x,ax,ay,v,l})=>{const id=D.people.indexOf(p);ay+=Y;geo.o[p.n]={x,ax,ay};
     th+=`<path class="rd ds" data-l="${id}" d="${thread(x,Y,ax,ay)}"/>`;bg+=`<g class="fl" data-i="${id}" transform="translate(${ax} ${ay})">${l.h}</g>`;fg+=fig(p,ax+l.x,ay+l.y+(v>0?FH+16:-26))});
   return{W,H:Y+low+20,bg:`<g class="hint">${zs}</g>`+th+bg,fg}};
@@ -162,18 +168,23 @@ const zoneAt=(x,y)=>{x=Math.max(1,Math.min(geo.Z.reduce((a,z)=>Math.max(a,z.x1),
 
 /* телефон: линия сверху вниз, человечки в ряд под названием станции, ответвление — цепочкой под ними */
 const tall=W=>{geo=null;const all=[START,...ST],x0=22,CW=88,per=Math.max(2,Math.floor((W-54)/CW));let y=44,bg='',fg='';const y0=y;pts=[];
-  all.forEach((s,i)=>{pts.push({id:s.id,x:x0,y});bg+=i?`<g${my(s)}><circle class="st" cx="${x0}" cy="${y}" r="8"/>`+wrap(s.t,34).map((l,j)=>`<text class="tx big" x="46" y="${y+5+j*18}">${esc(l)}</text>`).join('')+'</g>':pin(x0,y)+`<text class="tx big" x="46" y="${y+5}">Старт</text>`;
+  all.forEach((s,i)=>{pts.push({id:s.id,x:x0,y});bg+=i?`<g class="sg k${stage(i)}"${my(s)}><circle class="st" cx="${x0}" cy="${y}" r="8"/>`+wrap(s.t,34).map((l,j)=>`<text class="tx big" x="46" y="${y+5+j*18}">${esc(l)}</text>`).join('')+'</g>':pin(x0,y)+`<text class="tx big" x="46" y="${y+5}">Старт</text>`;
     const L0=at0(s.id),on=L0.filter(p=>!off(p)),o=L0.filter(off);let b=y+14+(wrap(s.t,34).length-1)*18;
     on.forEach((p,j)=>{fg+=fig(p,46+CW*(j%per)+CW/2-6,b+FH+6+Math.floor(j/per)*(FH+24))});b+=Math.ceil(on.length/per)*(FH+24);
     o.forEach(p=>{const l=links(p),Y=b+30;bg+=`<path class="rd ds" d="M${x0+6} ${y+8}Q${x0+10} ${Y-6} 92 ${Y}"/><g class="fl" data-i="${D.people.indexOf(p)}" transform="translate(92 ${Y})">${l.h}</g>`;
       const fy=Math.max(Y+l.y+12,Y+FH-10);fg+=fig(p,W-62,fy);b=fy+26});
     y=b+26;
-    D.passports.filter(o=>o.after===s.id).forEach(o=>{bg+=`<path class="rd ds" d="M4 ${y-6}H${W-14-o.t.length*8.6}"/><text class="tx big" x="${W-6}" y="${y-1}" text-anchor="end">${esc(o.t)}</text>`;y+=30})});
+    D.passports.filter(o=>o.after===s.id).forEach(o=>{bg+=`<path class="rd ds" d="M4 ${y-6}H${W-34-o.t.length*7.8}"/><text class="tx pt" x="${W-16}" y="${y-1}" text-anchor="end">${esc(o.t)}</text>`;y+=30})});
   const e=pts[pts.length-1].y;bg=`<path class="rd" d="M${x0} ${y0}V${e+18}"/><path class="rd ds" d="M${x0} ${e+26}V${y}"/>`+bg+(can?plus(x0,y+10,'new','Новая техника')+`<text class="tx big" x="46" y="${y+15}">новая тема</text>`:`<circle class="st" cx="${x0}" cy="${y+10}" r="9" style="stroke:var(--ok)"/><text class="tx big" x="46" y="${y+15}" style="fill:var(--ok)">регенерация</text>`);
   return{W,H:y+44,bg,fg}};
 
+// рамки под подписями: размер берём с уже нарисованного текста, стикеры чуть повёрнуты
+const deco=()=>{const plate=(ts,c,px,py,rx,rot)=>{const b=ts.map(t=>t.getBBox()),x=Math.min(...b.map(q=>q.x))-px,y=Math.min(...b.map(q=>q.y))-py,w=Math.max(...b.map(q=>q.x+q.width))+px-x,h=Math.max(...b.map(q=>q.y+q.height))+py-y,g=document.createElementNS(NS,'g');
+    g.innerHTML=`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;if(rot)g.setAttribute('transform',`rotate(${rot} ${x+w/2} ${y+h/2})`);ts[0].before(g);g.append(...ts)};
+  document.querySelectorAll('#map .sg').forEach((g,i)=>plate([...g.querySelectorAll('.tx')],'pq',7,4,2,[-2,1.5,-1,2][i%4]*(geo?1:.4)));
+  document.querySelectorAll('#map .pt').forEach(t=>plate([t],'pp',11,5,14,0))};
 const draw=()=>{if(!D)return;ST=[...D.stations,...L.add.filter(a=>/^x/.test(a.id)&&!D.stations.some(s=>s.t===a.t))];const w=$('#map').clientWidth,v=innerWidth>=900?wide(w):tall(w);
-  $('#map').innerHTML=`<svg width="${v.W}" height="${v.H}" viewBox="0 0 ${v.W} ${v.H}" class="${can?'ed':''}" role="group" aria-label="Карта техник и участников"><g>${v.bg}</g><g id="wl"></g><g>${v.fg}</g></svg>`;
+  $('#map').innerHTML=`<svg width="${v.W}" height="${v.H}" viewBox="0 0 ${v.W} ${v.H}" class="${can?'ed':''}" role="group" aria-label="Карта техник и участников"><g>${v.bg}</g><g id="wl"></g><g>${v.fg}</g></svg>`;deco();
   const off0=D.people.filter(off).length,d=D.updated.split('-');$('#sub').textContent=`${D.people.length} человек на пути, ${off0} в ответвлениях. Обновлено ${d[2]}.${d[1]}. Нажми на человечка, чтобы открыть его карточку.`};
 
 /* действия ведущего с ответвлениями */
@@ -238,7 +249,7 @@ if(ED){if(pass)can=true;gate();let dr=null;
   $('#map').addEventListener('click',opClick);$('#map').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')opClick(e)});
   $('#rs').onclick=()=>{const ex=L.add.filter(a=>/^[oh]/.test(a.id));if((Object.keys(L.mv).length||ex.length)&&confirm('Вернуть всех туда, где они стоят по таблице калибровок? Точки ответвлений, которые ты добавил, исчезнут.')){act({op:'unmvall'},()=>{L.mv={}});ex.forEach(drop)}};
   // лишнюю технику убирает нажатие на её название
-  const dropT=e=>{const g=e.target.closest&&e.target.closest('.my');if(!g||!can||busy)return;const a=L.add.find(a=>a.id===g.dataset.s);if(a&&confirm(`Убрать с карты технику «${a.t}»?`))act({op:'del',id:a.id},()=>{L.add=L.add.filter(x=>x!==a);Object.keys(L.mv).forEach(n=>{if(L.mv[n].to===a.id)delete L.mv[n]})})};
+  const dropT=e=>{const g=e.target.closest&&e.target.closest('[data-my]');if(!g||!can||busy)return;const a=L.add.find(a=>a.id===g.dataset.s);if(a&&confirm(`Убрать с карты технику «${a.t}»?`))act({op:'del',id:a.id},()=>{L.add=L.add.filter(x=>x!==a);Object.keys(L.mv).forEach(n=>{if(L.mv[n].to===a.id)delete L.mv[n]})})};
   $('#map').addEventListener('click',dropT);$('#map').addEventListener('keydown',e=>{if(e.key==='Enter')dropT(e)});
   $('#gp').onsubmit=async e=>{e.preventDefault();pass=$('#pw').value.trim();if(!pass)return;msg('Проверяю пароль…');try{const a=await post({op:'check'});if(!a.ok)throw a.err;ls(LP,pass);$('#pw').value='';can=true;setL(a.state);gate();redo();msg('Можно двигать: изменения увидят все');lift()}catch(x){pass='';msg(x==='пароль'?'Пароль не подошёл':'Нет связи с таблицей. Попробуй ещё раз',true)}};
   // то, что было расставлено в этом браузере до общего сохранения, — один раз в пустую общую карту
@@ -275,6 +286,7 @@ const worm=()=>{if(busy||!D)return;const C=D.people.filter(p=>p.tso.length&&pos[
 $('#wb').onclick=worm;
 if(!RM){const auto=()=>{setTimeout(()=>{if(!document.hidden&&!document.querySelector('.dr')&&$('#pn').hidden&&innerWidth>=900)worm();auto()},26000+Math.random()*16000)};auto()}
 document.addEventListener('visibilitychange',()=>{if(D&&!document.hidden)pull()});
+document.fonts&&document.fonts.load('400 15px Neucha','Я').then(()=>redo()).catch(()=>{});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>busy||draw(),120)});
 fetch('data/map.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;
   // ссылка из карточки персонажа: karta.html#p=Ник — человечек обведён и виден на экране
