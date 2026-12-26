@@ -26,8 +26,10 @@ STATIONS = [
     ("razdr", "ТСО: раздражение и чмошничество, тревога, дефект", r"раздражение|чмошничеств|тревога и переживани"),
 ]
 PASSPORTS = [{"after": "zalupa", "t": "паспорт зуба"}, {"after": "razdr", "t": "паспорт коммуникации"}]
-# две известные ветки вверх от станции (левая, правая): на карте не нарисованы, туда ставят человечка
+# две боковые зоны станции (левая, правая)
 BRANCHES = {"put": ["Путь лоха", "Путь героя"], "pyh": ["Пыхтение дракона", "Угроза эго"], "obraz": ["Образ эго", "т.А + угроза эго"], "pole": ["Поле невыносимости и растоптанности", "Эго задето"], "razdr": ["Раздражение и чмошничество", "Тревога и переживание"]}
+# зона по названию последней калибровки на станции; подошли обе или ни одной — средняя
+BR_RX = {"put": (r"путь лоха", r"путь героя"), "pyh": (r"пыхтение", r"угроза эго"), "obraz": (r"образ эго", r"угроза эго"), "pole": (r"поле невыносимости", r"эго задето"), "razdr": (r"раздражение|чмошничеств", r"тревога")}
 OWN = {"pole", "razdr"}  # узнаются по названию; пометка «т.А + угроза эго» в них не означает станцию obraz
 # поле карточки заполнено — техника пройдена, даже если калибровки с датой нет
 CARD = {"spaj": ("все_СП", "все_АЖ"), "ochl": ("ОЧЛ",), "dofa": ("дофаминовая_ID",), "zub": ("зачем_зуб",), "zalupa": ("залупа",), "put": ("путь_лоха_героя",), "obraz": ("эго_образ",)}
@@ -73,14 +75,14 @@ def build(sh):
             hidden += 1
             continue
         same = lambda r: r["ник_tg"].strip().lower() == tg.lower()
-        done, dates, tso = {}, {}, []
+        done, dates, names, tso = {}, {}, {}, []
         for r in filter(same, cal):
             d = day(r["дата"])
             if r["техника"].strip() == "то_самое_ощущение" and d:
                 tso.append(d)
             for i in match(r["название"], r["техника"]):
-                if d and (i not in dates or d > dates[i]):
-                    dates[i] = d
+                if d and (i not in dates or d >= dates[i]):
+                    dates[i], names[i] = d, r["название"].lower()
                 done.setdefault(i, "")
         for r in filter(same, cards):
             for i, f in CARD.items():
@@ -99,17 +101,23 @@ def build(sh):
         if at == "diag":  # прошли только диагностику — собираются на старте
             at = "start"
         last = max((dates[i] for i in main), default=SEASON)
-        side = []
+        side, back = [], last  # back — когда последний раз был на пути: тема станции в «Пути» тоже возвращает на линию
         for r in filter(same, path):
             d, t = day(r["дата"]), r["тема"].strip()
             if not d or d <= last or r["тренер"].strip() != "Антон" or r["на_сайт"].strip().lower() != "да" or not t:
                 continue
-            if match(t, "") or re.search(r"угроза эго|смайлик", t.lower()):
+            if match(t, ""):
+                back = max(back, d)
                 continue
-            label = next((n for rx, n in SIDE if re.search(rx, t.lower())), "своя тема")
+            if re.search(r"угроза эго|смайлик", t.lower()):
+                continue
+            label = next((n for rx, n in SIDE if re.search(rx, t.lower())), None) or re.split(r"[:,.«]", t)[0].strip().lower()[:24] or "своя тема"
             side.append([label, d.strftime("%d.%m"), t])
-        side.sort(key=lambda x: day(x[1]))
-        people.append({"n": nick, "g": "m" if u["пол"].strip().lower().startswith("м") else "f", "at": at, "done": done, "side": side, "tso": [d.strftime("%d.%m") for d in sorted(tso)]})
+        side = sorted((x for x in side if day(x[1]) > back), key=lambda x: day(x[1]))
+        side = [x for k, x in enumerate(side) if not k or side[k - 1][0] != x[0]]  # одна и та же тема подряд — одна точка
+        hit = [bool(re.search(rx, names.get(at, ""))) for rx in BR_RX.get(at, ())]
+        br = hit.index(True) + 1 if sum(hit) == 1 else 0
+        people.append({"n": nick, "g": "m" if u["пол"].strip().lower().startswith("м") else "f", "at": at, **({"br": br} if br else {}), "done": done, "side": side, "tso": [d.strftime("%d.%m") for d in sorted(tso)]})
     return {"updated": dt.date.today().isoformat(), "stations": [{"id": i, "t": t, **({"br": BRANCHES[i]} if i in BRANCHES else {})} for i, t, _ in STATIONS], "passports": PASSPORTS, "people": people}, hidden
 
 

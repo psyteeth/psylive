@@ -101,7 +101,7 @@ const FK=p=>p.n+' отлёт',BK=p=>p.n+' ветка',SEP=' › ';
 const allOf=p=>[...(moved(p)?[]:p.side.filter(a=>!L.add.some(h=>h.t===`${p.n}${SEP}нет ${a[1]} ${a[0]}`)).map(a=>({t:a[0],a}))),
   ...L.add.filter(o=>o.t.startsWith(p.n+SEP)&&/^o.+.{6}$/.test(o.id)&&o.id.slice(1,-6)===at(p)).map(o=>({t:o.t.slice((p.n+SEP).length).replace(/\s*·[a-z0-9]*$/,''),o}))];
 const brV=p=>{const m=L.mv[BK(p)];return m&&same(m.from,at(p))&&/^b([012])n(\d+)$/.exec(m.to)},chainOf=p=>{const v=brV(p);return allOf(p).slice(v?+v[2]:0)};
-const br=p=>{const v=brV(p);return v&&!chainOf(p).length?+v[1]:0},st=p=>ST.find(s=>s.id===at(p)),brT=p=>{const s=st(p);return s&&s.br&&br(p)?s.br[br(p)-1]:''};
+const br=p=>{const v=brV(p);return chainOf(p).length?0:v?+v[1]:moved(p)?0:p.br||0} /* p.br — зона по названию калибровки, пока ведущий не поставил иначе */,st=p=>ST.find(s=>s.id===at(p)),brT=p=>{const s=st(p);return s&&s.br&&br(p)?s.br[br(p)-1]:''};
 const off=p=>chainOf(p).length>0;
 const fly=p=>{const m=L.mv[FK(p)],v=m&&same(m.from,at(p))&&/^([rl])(\d+)([udt])(\d+)$/.exec(m.to);return v?{dx:(v[1]==='l'?-1:1)*v[2]/100,dy:(v[3]==='t'?-1:1)*Math.max(90,+v[4])}:null};
 const plus=(x,y,op,label,i)=>`<g class="op" data-op="${op}"${i===undefined?'':` data-p="${i}"`} tabindex="0" role="button" aria-label="${esc(label)}" transform="translate(${x} ${y})"><circle r="18" fill="transparent"/><circle class="st" r="10"/><path d="M-5 0H5${op==='minus'?'':'M0 -5V5'}"/></g>`;
@@ -180,7 +180,7 @@ let secN=0; // две точки за одну секунду не должны 
 const sec=()=>(secN=Math.max(secN+1,Math.floor(Date.now()/1000))).toString(36).slice(-6).padStart(6,'0');
 const addE=a=>act({op:'add',...a},()=>L.add.push(a)),drop=a=>act({op:'del',id:a.id},()=>{L.add=L.add.filter(x=>x.id!==a.id)});
 const unhide=p=>{if(L.mv[BK(p)])act({op:'unmv',n:BK(p)},()=>{delete L.mv[BK(p)]})};
-const setBr=(p,b)=>{const k=BK(p),n=allOf(p).length;if(!b&&!n)return unhide(p);const from=at(p),to=`b${b}n${n}`;act({op:'mv',n:k,from,to},()=>{L.mv[k]={from,to}})};
+const setBr=(p,b)=>{const k=BK(p),n=allOf(p).length;if(b===(moved(p)?0:p.br||0)&&!n)return L.mv[BK(p)]?unhide(p):redo();const from=at(p),to=`b${b}n${n}`;act({op:'mv',n:k,from,to},()=>{L.mv[k]={from,to}})};
 // точка без подписи или с повторным названием получает невидимый хвост « ·abc»: таблица не хранит одинаковых строк
 const ptN=(p,t)=>{const f=(p.n+SEP+t).slice(0,50).trim();return t&&!L.add.some(a=>a.t===f)?f:`${p.n+SEP+t.slice(0,50-(p.n+SEP).length)} ·${sec().slice(-4)}`.replace(/ +/g,' ')};
 const addPt=async p=>{const t=await ask(chainOf(p).length?`${p.n}: куда дальше?`:`${p.n}: куда в сторону?`,true);if(t===null)return false;addE({id:'o'+at(p)+sec(),t:ptN(p,t)});return true};
