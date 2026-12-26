@@ -39,6 +39,9 @@ h1{font:400 30px/1.15 Neucha,Inter,sans-serif;margin:18px 0 4px}
 .sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform .2s}
 .sw:checked{background:#bfe6f7}.sw:checked::after{transform:translateX(22px)}
 .warn{font-size:14px;color:var(--mute);background:#fff8d6;border:2px dashed #e0b100;border-radius:12px;padding:10px 14px;margin:0 0 16px}
+.pv{display:block;flex:none;width:46px;height:46px;margin-right:14px;border-radius:50%;border:2px solid var(--ink);background:radial-gradient(circle at 40% 35%,#d9f1fb,var(--acc2) 60%,#6fb9df);transform:scale(.55)} /* темп: шарик дышит в выбранном ритме */
+#safe{text-align:center;padding:8vh 6px 0}#safe .ico{font-size:64px;line-height:1;margin-bottom:14px}#safe h2{font:400 28px/1.2 Neucha,Inter,sans-serif;margin:0 0 16px}
+#safe p{margin:0 auto 14px;max-width:34em;font-size:16px}#safe .end{font-weight:700;margin:20px auto 26px}
 .hist{margin:18px 0 0;font-size:14px;color:var(--mute)}
 .hist b{color:var(--ink)}
 /* сессия */
@@ -99,6 +102,7 @@ h1{font:400 30px/1.15 Neucha,Inter,sans-serif;margin:18px 0 4px}
       <div class="row"><span class="lb" id="l-br">Вдохов в раунде</span><div class="step" role="group" aria-labelledby="l-br"><button type="button" data-k="breaths" data-d="-5" aria-label="меньше">−</button><output id="o-breaths"></output><button type="button" data-k="breaths" data-d="5" aria-label="больше">+</button></div></div>
       <div class="row"><span class="lb" id="l-rd">Раундов</span><div class="step" role="group" aria-labelledby="l-rd"><button type="button" data-k="rounds" data-d="-1" aria-label="меньше">−</button><output id="o-rounds"></output><button type="button" data-k="rounds" data-d="1" aria-label="больше">+</button></div></div>
       <div class="row"><span class="lb" id="l-pc">Темп</span><div class="seg" id="pace" role="group" aria-labelledby="l-pc"><button type="button" data-v="slow">медленно</button><button type="button" data-v="mid">средне</button><button type="button" data-v="fast">быстро</button></div></div>
+      <div class="row"><span class="lb">Так дышим <small style="color:var(--mute)">вдох — выдох</small></span><i class="pv" id="pv" aria-hidden="true"></i></div>
       <div class="row"><label for="s-voice">Голос</label><input class="sw" type="checkbox" id="s-voice"></div>
       <div class="row"><label for="s-breath">Звук дыхания</label><input class="sw" type="checkbox" id="s-breath"></div>
       <div class="row"><label for="s-music">Музыка</label><input class="sw" type="checkbox" id="s-music"></div>
@@ -122,6 +126,19 @@ h1{font:400 30px/1.15 Neucha,Inter,sans-serif;margin:18px 0 4px}
     <button class="btn main" id="start" type="button">Начать</button>
     <p class="hist" id="hist"></p>
     <p class="hist" style="font-size:12px">Голос и музыка — свои.</p>
+  </section>
+
+  <section id="safe" hidden>
+    <div class="ico" aria-hidden="true">🫁</div>
+    <h2>Безопасность дыхательной практики</h2>
+    <p>Сядьте или лягте в спокойном безопасном месте.</p>
+    <p>Не делайте практику в воде — в бассейне, ванне, душе, — за рулём, когда управляете чем-либо, стоя или без присмотра, если вы новичок.</p>
+    <p>Не терпите через силу. Захотелось вдохнуть — вдыхайте. Покалывание и лёгкое головокружение бывают, это нормально; если стало плохо — остановитесь и дышите спокойно.</p>
+    <p>При беременности, эпилепсии, болезнях сердца и давления сначала посоветуйтесь с врачом.</p>
+    <p>Наращивайте постепенно, от раза к разу.</p>
+    <p class="end">Сил, спокойствия и новых правил коммуникации!</p>
+    <button class="btn main" id="safe-ok" type="button">Понятно, начинаем</button>
+    <button class="btn ghost" id="safe-back" type="button" style="margin-top:6px">← назад</button>
   </section>
 
   <section id="ses" hidden aria-live="polite">
@@ -167,7 +184,10 @@ const ruN=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20
 const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
 /* ——— настройки ——— */
-function drawSet(){
+let pvA=null;function pvDraw(){const el=$('#pv');if(!el||!el.animate)return;const [ti,te]=PACE[S.pace]||PACE.mid;pvA&&pvA.cancel();
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  pvA=el.animate([{transform:'scale(.5)'},{transform:'scale(1.05)',offset:ti/(ti+te)},{transform:'scale(.5)'}],{duration:(ti+te)*1000,iterations:Infinity,easing:'ease-in-out'})}
+function drawSet(){pvDraw();
   $('#o-breaths').textContent=S.breaths;$('#o-rounds').textContent=S.rounds;
   document.querySelectorAll('#pace button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.pace));
   document.querySelectorAll('#scnm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.scn));
@@ -303,7 +323,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='
 /* ——— сессия: фазы breathe → hold → rec → (gap) → breathe … → done ——— */
 let run=null,raf=0;
 const ball=$('#ball'),big=$('#big');
-function show(id){['setup','ses','res'].forEach(x=>$('#'+x).hidden=x!==id);$('#back').hidden=id=='ses';scrollTo(0,0)}
+function show(id){['setup','safe','ses','res'].forEach(x=>$('#'+x).hidden=x!==id);$('#back').hidden=id=='ses'||id=='safe';scrollTo(0,0)}
 function start(){A.init();A.resume();say('start');A.music(S.music);wake(true);
   // «греющий» пустой вызов речи: iOS разрешает озвучку только из нажатия
   run={round:1,holds:[],phase:'intro',t0:performance.now(),paused:0,pauseAt:0,n:0,mark:0};show('ses');setPhase('intro');loop()}
@@ -389,7 +409,9 @@ function resFinish(){RA.pause();scnStop();cancelAnimationFrame(raf);run=null;wak
     $('#rsub').textContent=`Вы дышали ${min} ${ruN(min,'минуту','минуты','минут')}. Похвалите себя за этот опыт.`;$('#rtab').innerHTML='';show('res')}else{drawSet();show('setup')}}
 RA.addEventListener('ended',()=>{if(run&&run.res){resT=RA.duration;resFinish()}});
 $('#back15').onclick=()=>{RA.currentTime=Math.max(0,RA.currentTime-15)};
-$('#start').onclick=()=>{recUnlock(S.mode=='wh'?'start':'');ev((S.mode=='res'?'ресурсное':'вимхоф')+'/старт'+(S.mode=='wh'?'/сценки-'+S.scn:S.mode=='res'?'/сценки-'+S.rscn:''));S.mode=='res'?resStart():S.mode=='own'?ownStart():start()};$('#again').onclick=()=>{drawSet();show('setup')};
+$('#start').onclick=()=>{if(S.mode=='res')return go();show('safe')};$('#safe-back').onclick=()=>show('setup');$('#safe-ok').onclick=()=>go();
+function go(){recUnlock(S.mode=='wh'?'start':'');ev((S.mode=='res'?'ресурсное':'вимхоф')+'/старт'+(S.mode=='wh'?'/сценки-'+S.scn:S.mode=='res'?'/сценки-'+S.rscn:''));S.mode=='res'?resStart():S.mode=='own'?ownStart():start()}
+$('#again').onclick=()=>{drawSet();show('setup')};
 $('#pause').onclick=()=>run&&run.res?resPause():pause();$('#next').onclick=endHold;$('#stop').onclick=()=>run&&run.res?resFinish():finish();
 $('#stage').onclick=()=>run&&run.res?resPause():endHold();$('#stage').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();endHold()}};
 // с карточки: breath.html#from=<страница карточки> — «назад» ведёт туда
