@@ -23,14 +23,15 @@ STATIONS = [
     ("pyh", "Пыхтение Д. / угроза эго", r"пыхтение дракона"),
     ("obraz", "Образ эго, т.\u00a0А + угроза эго", r"образ эго|т\.а ?\+ ?угроза эго|^угроза эго"),
     ("pole", "Поле невыносимости, эго задето", r"поле невыносимости|эго задето"),
-    ("razdr", "То самое раздражение и чмошничество", r"раздражение"),
+    ("razdr", "ТСО: раздражение и чмошничество, тревога, дефект", r"раздражение|чмошничеств|тревога и переживани"),
 ]
-PASSPORT_AFTER = "zalupa"
+PASSPORTS = [{"after": "zalupa", "t": "паспорт зуба"}, {"after": "razdr", "t": "паспорт коммуникации"}]
+# две известные ветки вверх от станции (левая, правая): на карте не нарисованы, туда ставят человечка
+BRANCHES = {"put": ["Путь лоха", "Путь героя"], "pyh": ["Пыхтение дракона", "Угроза эго"], "obraz": ["Образ эго", "т.А + угроза эго"], "pole": ["Поле невыносимости и растоптанности", "Эго задето"], "razdr": ["Раздражение и чмошничество", "Тревога и переживание"]}
 OWN = {"pole", "razdr"}  # узнаются по названию; пометка «т.А + угроза эго» в них не означает станцию obraz
 # поле карточки заполнено — техника пройдена, даже если калибровки с датой нет
 CARD = {"spaj": ("все_СП", "все_АЖ"), "ochl": ("ОЧЛ",), "dofa": ("дофаминовая_ID",), "zub": ("зачем_зуб",), "zalupa": ("залупа",), "put": ("путь_лоха_героя",), "obraz": ("эго_образ",)}
 SEASON = dt.date(2026, 12, 1)  # маршрут начался в декабре; более ранние калибровки засчитаны, но человечка вперёд не двигают
-AWAY = {"ушёл", "после_диагностики"}  # «после_диагностики» — не оплатил, на карте его нет
 SIDE = [(r"\bмуж(?!чин)", "муж"), (r"мужчин|отношени", "мужчина"), (r"мам", "мама"), (r"пап|отец|отц", "папа"), (r"отверженност", "отверженность"), (r"страх", "страх потерять"), (r"деньг", "деньги")]
 
 
@@ -65,7 +66,7 @@ def build(sh):
     people, hidden = [], 0
     for u in rows(sh, "Участники"):
         tg, nick = u["ник_tg"].strip(), u["персонаж"].strip()
-        if not tg.startswith("@") or not nick or u.get("статус", "").strip() in AWAY:
+        if not tg.startswith("@") or not nick or u.get("статус", "").strip() == "ушёл":
             continue
         if u["показ_на_сайте"].strip().lower() != "да":
             hidden += 1
@@ -92,6 +93,8 @@ def build(sh):
         at = main[-1] if main else ("diag" if "diag" in done else "")
         if not at:  # диагностику ещё не прошёл — на карту не ставим
             continue
+        if at == "diag":  # прошли только диагностику — собираются на старте
+            at = "start"
         last = max((dates[i] for i in main), default=SEASON)
         side = []
         for r in filter(same, path):
@@ -104,7 +107,7 @@ def build(sh):
             side.append([label, d.strftime("%d.%m"), t])
         side.sort(key=lambda x: day(x[1]))
         people.append({"n": nick, "g": "m" if u["пол"].strip().lower().startswith("м") else "f", "at": at, "done": done, "side": side, "tso": [d.strftime("%d.%m") for d in sorted(tso)]})
-    return {"updated": dt.date.today().isoformat(), "stations": [{"id": i, "t": t} for i, t, _ in STATIONS], "passport": PASSPORT_AFTER, "people": people}, hidden
+    return {"updated": dt.date.today().isoformat(), "stations": [{"id": i, "t": t, **({"br": BRANCHES[i]} if i in BRANCHES else {})} for i, t, _ in STATIONS], "passports": PASSPORTS, "people": people}, hidden
 
 
 if __name__ == "__main__":
@@ -120,5 +123,5 @@ if __name__ == "__main__":
     print(f"{len(out['people'])} человечков, скрыто показом «нет»: {hidden}")
     for p in out["people"]:
         k = [s["id"] for s in out["stations"]]
-        gap = [i for i in k[: k.index(p["at"]) if p["at"] else 0] if i not in p["done"]]
+        gap = [i for i in k[: k.index(p["at"]) if p["at"] in k else 0] if i not in p["done"]]
         print(f"{p['n']:15} {p['at']:7} пропуски {gap} в сторону {[x[0] for x in p['side']]} ТСО {p['tso']}")
