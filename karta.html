@@ -29,7 +29,7 @@ svg{display:block}
 .nm{font:700 11px Inter,system-ui,sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
 .sd{font:500 11.5px Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
 .fig{cursor:pointer}.fig .bo{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}.fig .fa{fill:none;stroke:#1d1d1d;stroke-width:2;stroke-linecap:round}
-.fig.on .he{stroke-width:6}.fl{cursor:pointer}.ed .fig,.ed .fl{cursor:grab;touch-action:none}.ed .fig.dr{cursor:grabbing;outline:none}.ed{user-select:none;-webkit-user-select:none}
+.fl{cursor:pointer}.ed .fig,.ed .fl{cursor:grab;touch-action:none}.ed .fig.dr{cursor:grabbing;outline:none}.ed{user-select:none;-webkit-user-select:none}
 .mv .nm{text-decoration:underline dotted}
 #pn{margin:16px 0 0;border:2px solid var(--ink);border-radius:18px;background:var(--bg);overflow:clip;scroll-margin-top:8px}
 #pn[hidden]{display:none}#pn h2{font:700 26px/1.1 Neucha,cursive;margin:0 auto 0 0}#pn p{margin:0 0 6px}
@@ -210,6 +210,8 @@ const panel=p=>{sel=p.n;const id=at(p),i=ST.findIndex(s=>s.id===id),s=ST[i],gap=
   $('#pn').querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;if(a==='plus')await addPt(p);else if(a==='minus')cutPt(p);else if(a==='name')await namePt(p);else if(a==='open')unhide(p);else setBr(p,+a[1]);if(sel===p.n)panel(p)});
   if(!busy)draw()};
 $('#pn .x').onclick=()=>{const n=sel;unpanel();sel=n;draw();see()}; // после закрытия человечек остаётся обведён: видно, где он на карте
+// нажатие в свободное место, когда карточка закрыта, снимает зелёную обводку
+document.addEventListener('click',e=>{if(sel&&!busy&&$('#pn').hidden&&!e.target.closest('.fig,.fl,.op,#pn,#dl,button,a,input')){sel=null;draw()}});
 const who=e=>{const g=e.target.closest&&e.target.closest('.fig,.fl');return g&&{g:document.querySelector(`.fig[data-i="${g.dataset.i}"]`),p:D.people[+g.dataset.i]}};
 $('#map').addEventListener('keydown',e=>{const h=who(e);if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(h.p)}});
 $('#map').addEventListener('click',e=>{if(can)return;const h=who(e);if(h)open(h.p)});
