@@ -31,16 +31,18 @@ svg{display:block}
 .fig{cursor:pointer}.fig .bo{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}.fig .fa{fill:none;stroke:#1d1d1d;stroke-width:2;stroke-linecap:round}
 .fig.on .he{stroke-width:6}.fl{cursor:pointer}.ed .fig,.ed .fl{cursor:grab;touch-action:none}.ed .fig.dr{cursor:grabbing;outline:none}.ed{user-select:none;-webkit-user-select:none}
 .mv .nm{text-decoration:underline dotted}
-#pn{margin:16px 0 0;padding:16px 18px;border:2px solid var(--ink);border-radius:18px;background:var(--bg);max-width:760px;position:relative}
-#pn[hidden]{display:none}#pn h2{font:700 26px/1.1 Neucha,cursive;margin:0 50px 8px 0}#pn p{margin:0 0 8px}
-#pn .x{position:absolute;right:10px;top:10px;width:44px;padding:0;justify-content:center;font-size:20px}
+#pn{margin:16px 0 0;border:2px solid var(--ink);border-radius:18px;background:var(--bg);overflow:clip;scroll-margin-top:8px}
+#pn[hidden]{display:none}#pn h2{font:700 26px/1.1 Neucha,cursive;margin:0 auto 0 0}#pn p{margin:0 0 6px}
+#pn .top{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;padding:8px 14px;background:var(--bg);border-bottom:2px solid var(--ink)}#pn .inf{padding:10px 14px 6px}
+#pn iframe{display:block;width:100%;height:min(900px,88vh);height:min(900px,88svh);border:0;border-top:2px dashed var(--ink);background:var(--bg)}
+#pn summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}#pn summary::before{content:'▸';margin-right:8px}#pn details[open] summary::before{content:'▾'}
 #pn ol{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px;font-size:15px}
 #pn li span{color:var(--mute)}
 #dl{border:2px solid var(--ink);border-radius:18px;background:var(--bg);color:var(--ink);padding:18px;width:min(380px,calc(100vw - 24px))}#dl::backdrop{background:rgba(40,40,50,.3)}
 #dl label{display:block;font:700 22px/1.15 Neucha,cursive;margin:0 0 10px}#dl input{width:100%;min-height:46px;padding:0 14px;border:2px solid var(--ink);border-radius:12px;font:16px Inter,system-ui,sans-serif;background:#fff;color:var(--ink)}#dl div,#pn .ac{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .op{cursor:pointer}.op:focus-visible{outline:3px solid var(--m)}.op path{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;fill:none}.tx{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
-.hint{display:none}.drag .hint{display:block}.hint rect{fill:transparent;stroke:var(--mute);stroke-width:1.6;stroke-dasharray:1 6;stroke-linecap:round}.hint .hit rect{fill:rgba(29,158,117,.12);stroke:var(--ok)}.hint text{font:500 10.5px Inter,system-ui,sans-serif;fill:var(--mute);text-anchor:middle}.hint .hit text{fill:#0f6b4d;font-weight:700}
-@media(max-width:899px){main{padding:14px 12px 32px}#pn{position:fixed;left:8px;right:8px;bottom:8px;margin:0;max-height:62vh;overflow:auto;z-index:5}}
+.hl{fill:rgba(29,158,117,.1);stroke:var(--ok);stroke-width:2.4;stroke-dasharray:2 6;stroke-linecap:round}.hint{display:none}.drag .hint{display:block}.hint rect{fill:transparent;stroke:var(--mute);stroke-width:1.6;stroke-dasharray:1 6;stroke-linecap:round}.hint .hit rect{fill:rgba(29,158,117,.12);stroke:var(--ok)}.hint text{font:500 10.5px Inter,system-ui,sans-serif;fill:var(--mute);text-anchor:middle}.hint .hit text{fill:#0f6b4d;font-weight:700}
+@media(max-width:899px){main{padding:14px 12px 32px}}
 </style>
 </head>
 <body>
@@ -51,7 +53,7 @@ svg{display:block}
 <div id="ed" hidden><button id="cp" type="button">Скопировать перестановки</button><button id="rs" type="button">Вернуть по таблице</button></div>
 <p class="sub" id="ms" role="status"></p>
 <div id="map"></div>
-<section id="pn" hidden aria-live="polite"></section>
+<section id="pn" hidden aria-label="Карточка персонажа"><div class="top"><h2></h2><button class="x" type="button">× закрыть</button></div><div class="inf"></div></section>
 <dialog id="dl"><form method="dialog"><label for="dt" id="dh"></label><input id="dt" maxlength="40" autocomplete="off"><div><button value="ok">Готово</button><button value="" type="button" id="dc">Отмена</button></div></form></dialog>
 </main>
 <script>
@@ -86,7 +88,7 @@ const el=(h,x,y)=>`<g transform="translate(${x} ${y})">${h}</g>`;
 const wrap=(t,n)=>{const o=[];let c='';t.split(' ').forEach(w=>{if(c&&(c+' '+w).length>n){o.push(c);c=w}else c=c?c+' '+w:w});return[...o,c]};
 const FK0=.74,FH=46; // рост фигурки; (0,0) — ступни
 const fig=(p,x,y,side)=>{const i=D.people.indexOf(p);pos[p.n]={x,y};
-  return `<g class="fig${moved(p)?' mv':''}${sel===p.n?' on':''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(p.n)}" transform="translate(${x} ${y})"><rect x="-26" y="${-FH-4}" width="52" height="${FH+20}" fill="transparent"/><g transform="scale(${FK0})"><g class="in"><path class="bo" d="M0 -38V0M-11 -22H11M-12 0H12"/><circle class="he" cy="-49" r="11" fill="#f6d55c" stroke="var(--${p.g})" stroke-width="3.4"/><path class="fa" d="M-3.8 -53v3M3.8 -53v3M-5 -46Q0 -41 5 -46"/></g></g><text class="nm" ${side?`x="18" y="-14" style="text-anchor:start"`:`y="12"`}>${esc(p.n.normalize('NFD').replace(/\u0301/g,'').normalize('NFC'))}</text></g>`};
+  return `<g class="fig${moved(p)?' mv':''}${sel===p.n?' on':''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(p.n)}" transform="translate(${x} ${y})"><rect x="-26" y="${-FH-4}" width="52" height="${FH+20}" fill="transparent"/>${sel===p.n?`<circle class="hl" cy="${-FH/2+4}" r="36"/>`:''}<g transform="scale(${FK0})"><g class="in"><path class="bo" d="M0 -38V0M-11 -22H11M-12 0H12"/><circle class="he" cy="-49" r="11" fill="#f6d55c" stroke="var(--${p.g})" stroke-width="3.4"/><path class="fa" d="M-3.8 -53v3M3.8 -53v3M-5 -46Q0 -41 5 -46"/></g></g><text class="nm" ${side?`x="18" y="-14" style="text-anchor:start"`:`y="12"`}>${esc(p.n.normalize('NFD').replace(/\u0301/g,'').normalize('NFC'))}</text></g>`};
 const my=s=>can&&L.add.some(a=>a.id===s.id)?` class="my" data-s="${s.id}" tabindex="0" role="button" aria-label="${esc(s.t)}: убрать"`:'';
 const at0=id=>D.people.filter(p=>at(p)===id);
 /* Ответвление — цепочка точек от станции: сначала темы из таблицы (p.side), потом добавленные ведущим.
@@ -172,7 +174,7 @@ const tall=W=>{geo=null;const all=[START,...ST],x0=22,CW=88,per=Math.max(2,Math.
 
 const draw=()=>{if(!D)return;ST=[...D.stations,...L.add.filter(a=>/^x/.test(a.id)&&!D.stations.some(s=>s.t===a.t))];const w=$('#map').clientWidth,v=innerWidth>=900?wide(w):tall(w);
   $('#map').innerHTML=`<svg width="${v.W}" height="${v.H}" viewBox="0 0 ${v.W} ${v.H}" class="${can?'ed':''}" role="group" aria-label="Карта техник и участников"><g>${v.bg}</g><g id="wl"></g><g>${v.fg}</g></svg>`;
-  const off0=D.people.filter(off).length,d=D.updated.split('-');$('#sub').textContent=`${D.people.length} человек на пути, ${off0} в ответвлениях. Обновлено ${d[2]}.${d[1]}. Нажми на человечка, чтобы увидеть, что он прошёл.`};
+  const off0=D.people.filter(off).length,d=D.updated.split('-');$('#sub').textContent=`${D.people.length} человек на пути, ${off0} в ответвлениях. Обновлено ${d[2]}.${d[1]}. Нажми на человечка, чтобы открыть его карточку.`};
 
 /* действия ведущего с ответвлениями */
 const ask=(h,any)=>new Promise(ok=>{const d=$('#dl'),i=$('#dt');$('#dh').textContent=h;i.value='';i.placeholder=any?'Можно без подписи':'';d.returnValue='';$('#dc').onclick=()=>d.close('');d.onclose=()=>ok(d.returnValue==='ok'?i.value.replace(/[\s<>›]+/g,' ').replace(/^[=+@' -]+/,'').trim()||(any?'':null):null);d.showModal();i.focus()});
@@ -189,17 +191,28 @@ const cutPt=p=>{const c=chainOf(p).pop();if(!c)return;if(c.o)drop(c.o);else addE
 const opClick=async e=>{const g=e.target.closest&&e.target.closest('.op');if(!g||!can||busy)return;e.preventDefault();e.stopPropagation();const p=D.people[+g.dataset.p];
   if(g.dataset.op==='plus')return addPt(p);
   const t=await ask('Новая тема на линии');if(!t)return;if(ST.some(s=>s.t===t))return msg('Такая техника уже есть',true);addE({id:'x'+Date.now().toString(36),t});$('#map').scrollLeft=9999};
+const flat=n=>n.normalize('NFD').replace(/\u0301/g,'').normalize('NFC'),nk=n=>flat(n).toLowerCase().replace(/ё/g,'е').replace(/[\s_-]+/g,' ').trim();
+/* карточка персонажа — та же, что на площадке: index.html?emb=1 в рамке под картой; при перерисовке панели рамка не перезагружается */
+let fr=null,frN='';
+const card=p=>{const u='./?emb=1#p='+encodeURIComponent(flat(p.n).replace(/ /g,'_'));if(fr&&frN===p.n)return;frN=p.n;
+  if(fr){fr.hidden=false;fr.contentWindow.location.replace(u);return}
+  fr=document.createElement('iframe');fr.title='Карточка персонажа';fr.src=u;$('#pn').append(fr)};
+const unpanel=()=>{$('#pn').hidden=true;if(fr)fr.remove();fr=null;frN='';sel=null;draw()};
+const see=()=>{const g=document.querySelector('.fig.on');if(g)g.scrollIntoView({behavior:RM?'auto':'smooth',block:'center',inline:'center'})};
+addEventListener('message',e=>{if(e.origin!==location.origin||!fr||e.source!==fr.contentWindow||!e.data)return;const m=e.data.psy,n=sel;
+  if(m==='none')fr.hidden=true;else if(m==='close'||m==='map'){unpanel();sel=n;draw();see()}});
+const open=p=>{panel(p);card(p);$('#pn').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
 const panel=p=>{sel=p.n;const id=at(p),i=ST.findIndex(s=>s.id===id),s=ST[i],gap=ST.filter((s,j)=>j<i&&!(s.id in p.done)),nx=gap[0]||ST.find((s,j)=>j>i&&!(s.id in p.done)),c=chainOf(p),o=off(p),nm=a=>esc(a.t||'точка без подписи');
   const ac=!can?'':`<div class="ac">${o?'<button data-a="plus">+ точка</button><button data-a="minus">− точка</button>'+(c[c.length-1].t?'':'<button data-a="name">Подписать точку</button>')+'<button data-a="b0">Вернуть на линию</button>':'<button data-a="plus">+ ответвление</button>'+(allOf(p).length?'<button data-a="open">Прошлое ответвление</button>':'')}${s&&s.br?s.br.map((t,j)=>br(p)===j+1?'':`<button data-a="b${j+1}">${esc(t)}</button>`).join('')+(br(p)?'<button data-a="b0">Вернуть на линию</button>':''):''}</div>`;
-  $('#pn').hidden=false;$('#pn').innerHTML=`<button class="x" type="button" aria-label="Закрыть">×</button><h2>${esc(p.n)}</h2><p><b>Сейчас:</b> ${s?esc(s.t):('на старте'+('diag' in p.done?', диагностика пройдена':''))}${br(p)?`, ветка «${esc(brT(p))}»`:''}${o?`. ${p.g==='m'?'Отлетел':'Отлетела'} в сторону: ${c.map(nm).join(' → ')}`:''}</p>${ac}`+(nx?`<p><b>Дальше:</b> ${esc(nx.t)}${gap.length?' (пропущено по дороге)':''}</p>`:'<p><b>Дальше:</b> новая техника</p>')+
-    `<ol>${ST.map((s,j)=>s.id in p.done?`<li>✓ ${esc(s.t)} <span>${p.done[s.id]}</span></li>`:j<i?`<li>○ ${esc(s.t)} <span>пропущено</span></li>`:'').join('')}</ol>`+
-    (p.side.length?`<p><b>Темы в стороне:</b> ${p.side.map(a=>`${esc(a[2])} <span style="color:var(--mute)">${a[1]}</span>`).join('; ')}</p>`:'')+(p.tso.length?`<p><b>То самое ощущение:</b> ${p.tso.join(', ')}</p>`:'')+
-    `<a class="b" href="./#p=${encodeURIComponent(p.n.normalize('NFD').replace(/\u0301/g,'').normalize('NFC').replace(/ /g,'_'))}">Открыть карточку</a>`;
+  $('#pn').hidden=false;$('#pn h2').textContent=p.n;$('#pn .inf').innerHTML=`<p><b>Сейчас:</b> ${s?esc(s.t):('на старте'+('diag' in p.done?', диагностика пройдена':''))}${br(p)?`, зона «${esc(brT(p))}»`:''}${o?`. ${p.g==='m'?'Отлетел':'Отлетела'} в сторону: ${c.map(nm).join(' → ')}`:''}${nx?`. <b>Дальше:</b> ${esc(nx.t)}${gap.length?' (пропущено по дороге)':''}`:'. <b>Дальше:</b> новая техника'}</p>${ac}`+
+    `<details><summary>Что пройдено на пути</summary><ol>${ST.map((s,j)=>s.id in p.done?`<li>✓ ${esc(s.t)} <span>${p.done[s.id]}</span></li>`:j<i?`<li>○ ${esc(s.t)} <span>пропущено</span></li>`:'').join('')}</ol>`+
+    (p.side.length?`<p><b>Темы в стороне:</b> ${p.side.map(a=>`${esc(a[2])} <span style="color:var(--mute)">${a[1]}</span>`).join('; ')}</p>`:'')+(p.tso.length?`<p><b>То самое ощущение:</b> ${p.tso.join(', ')}</p>`:'')+'</details>';
   $('#pn').querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;if(a==='plus')await addPt(p);else if(a==='minus')cutPt(p);else if(a==='name')await namePt(p);else if(a==='open')unhide(p);else setBr(p,+a[1]);if(sel===p.n)panel(p)});
-  $('#pn .x').onclick=()=>{$('#pn').hidden=true;sel=null;draw()};if(!busy)draw()};
+  if(!busy)draw()};
+$('#pn .x').onclick=()=>{const n=sel;unpanel();sel=n;draw();see()}; // после закрытия человечек остаётся обведён: видно, где он на карте
 const who=e=>{const g=e.target.closest&&e.target.closest('.fig,.fl');return g&&{g:document.querySelector(`.fig[data-i="${g.dataset.i}"]`),p:D.people[+g.dataset.i]}};
-$('#map').addEventListener('keydown',e=>{const h=who(e);if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();panel(h.p)}});
-$('#map').addEventListener('click',e=>{if(can)return;const h=who(e);if(h)panel(h.p)});
+$('#map').addEventListener('keydown',e=>{const h=who(e);if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(h.p)}});
+$('#map').addEventListener('click',e=>{if(can)return;const h=who(e);if(h)open(h.p)});
 const gate=()=>{$('#ed').hidden=!can;$('#gp').hidden=can||!ED};
 if(ED){if(pass)can=true;gate();let dr=null;
   const loc=e=>{const r=$('#map svg').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -209,7 +222,7 @@ if(ED){if(pass)can=true;gate();let dr=null;
     // ответвление едет целиком, пунктир тянется за ним от станции
     if(dr.f){const f=dr.f,i=dr.g.dataset.i,ax=f.ax+x-dr.x,ay=f.ay+y-dr.y;$(`.fl[data-i="${i}"]`).setAttribute('transform',`translate(${ax} ${ay})`);$(`[data-l="${i}"]`).setAttribute('d',thread(f.x,geo.Y,ax,ay))}});
   $('#map').addEventListener('pointercancel',()=>{dr=null;draw()});
-  $('#map').addEventListener('pointerup',async()=>{if(!dr)return;const d=dr,p=d.p;dr=null;if(!d.go)return panel(p);d.g.classList.remove('dr');
+  $('#map').addEventListener('pointerup',async()=>{if(!dr)return;const d=dr,p=d.p;dr=null;if(!d.go)return open(p);d.g.classList.remove('dr');
     const w=!!geo,z=w&&zoneAt(d.nx,d.ny);
     if(w&&!z){ // мимо всех зон: в стороне от своей станции, точка встаёт там, где отпустили
       const s=pts.find(q=>q.id===at(p)),v=d.ny-FH/2<geo.Y?-1:1,sv=d.f&&(d.f.ay<geo.Y?-1:1)===v,y0=sv?d.f.ay+d.ny-d.oy:v>0?d.ny-FH-16:d.ny+26,ax=sv?d.f.ax+d.nx-d.ox:d.nx,q=Math.round((Math.max(44,Math.min(geo.W-90,ax))-s.x)/geo.G*100),to=(q<0?'l':'r')+Math.abs(q)+(v<0?'t':'d')+Math.round(Math.max(90,Math.min(700,v*(y0-geo.Y))));
@@ -219,7 +232,7 @@ if(ED){if(pass)can=true;gate();let dr=null;
       if(t.id!==at(p)){if(t.id===p.at)act({op:'unmv',n:p.n},()=>{delete L.mv[p.n]});else act({op:'mv',n:p.n,from:p.at,to:t.id},()=>{L.mv[p.n]={from:p.at,to:t.id}})}
       // в зону вернулся — ответвление с карты уходит
       if(w&&(z.b!==br(p)||off(p)))setBr(p,z.b);else draw()}
-    if(sel)panel(D.people.find(p=>p.n===sel))});
+    if(sel&&!$('#pn').hidden)panel(D.people.find(p=>p.n===sel))});
   $('#map').addEventListener('click',opClick);$('#map').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')opClick(e)});
   $('#rs').onclick=()=>{const ex=L.add.filter(a=>/^[oh]/.test(a.id));if((Object.keys(L.mv).length||ex.length)&&confirm('Вернуть всех туда, где они стоят по таблице калибровок? Точки ответвлений, которые ты добавил, исчезнут.')){act({op:'unmvall'},()=>{L.mv={}});ex.forEach(drop)}};
   // лишнюю технику убирает нажатие на её название
@@ -261,7 +274,9 @@ $('#wb').onclick=worm;
 if(!RM){const auto=()=>{setTimeout(()=>{if(!document.hidden&&!document.querySelector('.dr')&&$('#pn').hidden&&innerWidth>=900)worm();auto()},26000+Math.random()*16000)};auto()}
 document.addEventListener('visibilitychange',()=>{if(D&&!document.hidden)pull()});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>busy||draw(),120)});
-fetch('data/map.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;draw();pull()}).catch(()=>{$('#sub').textContent='Карта не загрузилась. Обнови страницу.'});
+fetch('data/map.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;
+  // ссылка из карточки персонажа: karta.html#p=Ник — человечек обведён и виден на экране
+  const m=/^#p=(.+)$/.exec(location.hash);let h='';try{h=m?nk(decodeURIComponent(m[1])):''}catch(e){}const p=h&&d.people.find(p=>nk(p.n)===h);if(p)sel=p.n;draw();if(p)see();pull().then(()=>p&&see())}).catch(()=>{$('#sub').textContent='Карта не загрузилась. Обнови страницу.'});
 })();
 </script>
 </body>
